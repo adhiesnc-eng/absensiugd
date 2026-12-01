@@ -323,7 +323,7 @@
 
     const ADMIN_PIN = "UGD2026";
     const QR_VALID_TOKEN = "ABSEN-UGD-SHIFT-VALID";
-    const WA_WEBHOOK_URL = "https://script.google.com/macros/s/GANTI_DEPLOYMENT_ID/exec";
+    const WA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz4lDvCLUDXxQaVMNLA14dulLIVMtOemJkyWSSJxWLoPEVh1UxH8waIJ2JQ4X-mNm_C/exec";
     const ADMIN_SESSION_KEY = "ugd_admin_auth_v1";
     const ADMIN_VERSION_KEY = "ugd_admin_app_version_v1";
 
@@ -695,10 +695,6 @@
     window.resendWaId = async function (idUnik) {
       const user = allUsers.find((u) => u.id_unik === idUnik);
       if (!user || !user.no_wa) return;
-      if (!WA_WEBHOOK_URL || WA_WEBHOOK_URL.includes("GANTI_DEPLOYMENT_ID")) {
-        showToast("Atur WA_WEBHOOK_URL terlebih dahulu.", "warning");
-        return;
-      }
       try {
         await fetch(WA_WEBHOOK_URL, {
           method: "POST",

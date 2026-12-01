@@ -10,7 +10,6 @@
   <meta name="apple-mobile-web-app-title" content="Absen UGD" />
   <title>Absensi Masuk UGD — Perawat & Bidan</title>
 
-  <!-- Manifest eksternal (opsional jika di-upload) + Fallback otomatis via JS -->
   <link id="pwaManifestLink" rel="manifest" href="manifest.json" />
   <link id="appleIconLink" rel="apple-touch-icon" href="" />
 
@@ -184,7 +183,6 @@
           </p>
         </div>
 
-        <!-- Auth Tabs -->
         <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90">
           <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow transition">
             Masuk ID Unik
@@ -203,7 +201,6 @@
             <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">ID Unik dikirim otomatis ke WhatsApp setelah pendaftaran.</p>
           </div>
 
-          <!-- CENTANG "SAYA BUKAN ROBOT" -->
           <div onclick="toggleRobotCheck()" role="checkbox" aria-checked="false" tabindex="0" id="robotBox"
             class="select-none cursor-pointer rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-4 py-3.5 flex items-center justify-between active:scale-[0.99] transition">
             <div class="flex items-center gap-3.5">
@@ -275,8 +272,6 @@
 
         <!-- PAGE 1: TAMPILAN DEPAN ABSENSI MASUK -->
         <div id="page-home" class="space-y-4">
-
-          <!-- KARTU UTAMA ABSENSI MASUK -->
           <div class="rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 p-5 text-white shadow-xl space-y-4">
             <div class="flex items-center justify-between gap-2">
               <span class="px-3 py-1 rounded-full bg-white/20 text-[11px] font-extrabold tracking-wide uppercase">
@@ -299,7 +294,6 @@
               </button>
             </div>
 
-            <!-- Box Status Absen Masuk Shift Ini -->
             <div id="homeAbsenStatusBox" class="rounded-2xl bg-white/10 border border-white/15 p-3.5 flex items-center justify-between gap-3">
               <div>
                 <p class="text-[11px] text-emerald-100/80">Status Absensi Masuk</p>
@@ -310,14 +304,12 @@
               </span>
             </div>
 
-            <!-- Input Catatan Singkat Sebelum Scan -->
             <div>
               <label class="block text-[11px] font-semibold text-emerald-100/90 mb-1">Catatan Shift / Operan (Opsional)</label>
               <input id="homeCatatanInput" type="text" placeholder="Contoh: Masuk jaga / Tukar shift / Catatan operan"
                 class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950/35 border border-white/15 text-xs text-white placeholder:text-emerald-100/50 focus:outline-none focus:ring-2 focus:ring-white/40" />
             </div>
 
-            <!-- Tombol Utama Absen Masuk Scan QR -->
             <button id="btnHomeAbsenMasuk" onclick="openScanWithHomeNote()"
               class="w-full py-3.5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-900 font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 active:scale-[0.99] transition">
               <span>📷</span>
@@ -325,7 +317,6 @@
             </button>
           </div>
 
-          <!-- Ringkasan Jumlah Shift Saya Bulan Ini -->
           <div class="grid grid-cols-3 gap-2.5">
             <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
               <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pagi</p>
@@ -344,7 +335,6 @@
             </div>
           </div>
 
-          <!-- Daftar Petugas Sudah Absen Masuk di Shift Aktif -->
           <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
             <div class="flex items-center justify-between">
               <div>
@@ -460,7 +450,7 @@
       </section>
     </main>
 
-    <!-- BOTTOM NAVIGATION (MOBILE APP STYLE) -->
+    <!-- BOTTOM NAVIGATION -->
     <nav id="bottomNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 dark:bg-slate-900/95 glass-card border-t border-slate-200 dark:border-slate-800 px-2 py-2">
       <div class="grid grid-cols-4 gap-1">
         <button data-nav="home" onclick="openTab('home')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-emerald-500">
@@ -483,7 +473,7 @@
     </nav>
   </div>
 
-  <!-- PWA MANIFEST + ICON + SERVICE WORKER COMPATIBILITY (HP BARU & HP LAMA) -->
+  <!-- PWA MANIFEST + ICON + SERVICE WORKER COMPATIBILITY -->
   <script>
     (function setupUniversalPwa() {
       var svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
@@ -575,12 +565,12 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "GANTI_API_KEY_FIREBASE",
-      authDomain: "GANTI_PROJECT_ID.firebaseapp.com",
-      projectId: "GANTI_PROJECT_ID",
-      storageBucket: "GANTI_PROJECT_ID.appspot.com",
-      messagingSenderId: "GANTI_SENDER_ID",
-      appId: "GANTI_APP_ID"
+      apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
+      authDomain: "absensiugd-46b97.firebaseapp.com",
+      projectId: "absensiugd-46b97",
+      storageBucket: "absensiugd-46b97.firebasestorage.app",
+      messagingSenderId: "1019622789771",
+      appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
     };
 
     const LOCAL_APP_VERSION = "1.0.0";

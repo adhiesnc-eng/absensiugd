@@ -215,7 +215,7 @@
 
           <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
             <p class="font-extrabold text-slate-900 dark:text-white">2. Sekali Absen Per Shift (Tanpa Masuk & Pulang)</p>
-            <p>Petugas cukup melakukan <b>1x scan QR UGD</b> untuk setiap shift yang dijalani. Tidak ada pemisahan absen datang dan pulang.</p>
+            <p>Petugas cukup melakukan <b>1x scan QR UGD</b> lewat menu <b>Scan QR</b> untuk setiap shift yang dijalani. Tidak ada pemisahan absen datang dan pulang.</p>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
@@ -228,8 +228,8 @@
           </div>
 
           <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
-            <p class="font-extrabold text-slate-900 dark:text-white">4. Auto-Deteksi Tanggal Sama & Anti-Dobel Shift</p>
-            <p>Jika Anda sudah absen pada tanggal shift yang sama (misal Pagi lalu mau Siang/Malam), pop-up notifikasi otomatis muncul. Scan ganda pada shift & tanggal yang sama tetap ditolak.</p>
+            <p class="font-extrabold text-slate-900 dark:text-white">4. Catatan Sesama Petugas & Auto-Deteksi Tanggal Sama</p>
+            <p>Gunakan kolom catatan di beranda untuk memberi info/operan ke sesama perawat atau bidan. Jika sudah absen di tanggal shift yang sama, pop-up notifikasi otomatis muncul.</p>
           </div>
         </div>
 
@@ -380,17 +380,24 @@
               </span>
             </div>
 
-            <div>
-              <label class="block text-[11px] font-semibold text-emerald-100/90 mb-1">Catatan Shift / Operan (Opsional)</label>
-              <input id="homeCatatanInput" type="text" placeholder="Contoh: Masuk jaga / Tukar shift / Catatan operan"
-                class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-950/35 border border-white/15 text-xs text-white placeholder:text-emerald-100/50 focus:outline-none focus:ring-2 focus:ring-white/40" />
+            <div class="space-y-2">
+              <label for="homeCatatanInput" class="block text-[11px] font-bold text-emerald-100">
+                Catatan untuk Sesama Petugas (Perawat / Bidan)
+              </label>
+              <div class="flex items-center gap-2">
+                <input id="homeCatatanInput" type="text"
+                  oninput="syncColleagueNoteToScan()"
+                  placeholder="Contoh: Operan pasien ruang tindakan / Bantu cek VK / Tukar jaga"
+                  class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-slate-950/35 border border-white/15 text-xs text-white placeholder:text-emerald-100/50 focus:outline-none focus:ring-2 focus:ring-white/40" />
+                <button id="btnSaveColleagueNote" type="button" onclick="saveColleagueNote()"
+                  class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-950 font-extrabold text-xs shadow active:scale-95 transition">
+                  Simpan Catatan
+                </button>
+              </div>
+              <p class="text-[10px] text-emerald-100/80">
+                Catatan tampil pada daftar petugas jaga & terbawa otomatis saat scan QR di menu bawah.
+              </p>
             </div>
-
-            <button id="btnHomeAbsenMasuk" onclick="openScanWithHomeNote()"
-              class="w-full py-3.5 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-900 font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 active:scale-[0.99] transition">
-              <span>📷</span>
-              <span>Absen Masuk (Scan QR)</span>
-            </button>
           </div>
 
           <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
@@ -507,8 +514,10 @@
             </p>
 
             <div>
-              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Catatan Shift / Operan (Opsional)</label>
-              <input id="scanCatatan" type="text" placeholder="Contoh: Masuk jaga / Tukar shift / Catatan operan"
+              <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Catatan untuk Sesama Petugas (Perawat / Bidan)</label>
+              <input id="scanCatatan" type="text"
+                oninput="syncColleagueNoteFromScan()"
+                placeholder="Contoh: Operan pasien ruang tindakan / Bantu cek VK / Tukar jaga"
                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
 
@@ -765,6 +774,7 @@
     const SESSION_KEY = "ugd_shift_session_v1";
     const DEVICE_KEY = "ugd_shift_device_v1";
     const VERSION_KEY = "ugd_shift_app_version_v1";
+    const NOTE_KEY = "ugd_colleague_note_v1";
 
     let currentUser = null;
     let activeVersion = LOCAL_APP_VERSION;
@@ -862,6 +872,61 @@
         jamRange: "20:00–08:00 (Lanjut Dini Hari)"
       };
     }
+
+    window.syncColleagueNoteToScan = function () {
+      const homeEl = document.getElementById("homeCatatanInput");
+      const scanEl = document.getElementById("scanCatatan");
+      if (homeEl && scanEl) {
+        scanEl.value = homeEl.value;
+      }
+      if (homeEl) {
+        localStorage.setItem(NOTE_KEY, homeEl.value);
+      }
+    };
+
+    window.syncColleagueNoteFromScan = function () {
+      const homeEl = document.getElementById("homeCatatanInput");
+      const scanEl = document.getElementById("scanCatatan");
+      if (homeEl && scanEl) {
+        homeEl.value = scanEl.value;
+      }
+      if (scanEl) {
+        localStorage.setItem(NOTE_KEY, scanEl.value);
+      }
+    };
+
+    window.saveColleagueNote = async function () {
+      const homeEl = document.getElementById("homeCatatanInput");
+      if (!homeEl) return;
+      const noteText = homeEl.value.trim();
+      localStorage.setItem(NOTE_KEY, noteText);
+      syncColleagueNoteToScan();
+
+      if (!currentUser) {
+        showToast("Catatan tersimpan di perangkat.", "success");
+        return;
+      }
+
+      const ctx = getShiftContext(new Date());
+      const docId = buildAttendanceDocId(currentUser.id_unik, ctx.tanggalShift, ctx.shift);
+      const docRef = doc(db, "absensi", docId);
+
+      try {
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          await setDoc(docRef, {
+            catatan: noteText,
+            catatan_updated_at: new Date().toISOString()
+          }, { merge: true });
+          showToast("Catatan untuk sesama petugas diperbarui di daftar jaga.", "success");
+        } else {
+          showToast("Catatan disimpan. Akan otomatis ikut saat scan QR shift ini.", "info");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Catatan tersimpan di HP, gagal sinkron ke Firebase.", "warning");
+      }
+    };
 
     function updateClockAndShiftUI() {
       const now = new Date();
@@ -1163,29 +1228,17 @@
       document.getElementById("profIdUnik").textContent = userData.id_unik;
       document.getElementById("profWa").textContent = userData.no_wa;
 
+      const savedNote = localStorage.getItem(NOTE_KEY) || "";
+      if (savedNote) {
+        document.getElementById("homeCatatanInput").value = savedNote;
+        document.getElementById("scanCatatan").value = savedNote;
+      }
+
       prepareScanDefaults();
       subscribeLiveShiftBoard();
       subscribeMyHistory();
       openTab("home");
     }
-
-    window.openScanWithHomeNote = async function () {
-      const homeNote = document.getElementById("homeCatatanInput").value.trim();
-      if (homeNote) {
-        document.getElementById("scanCatatan").value = homeNote;
-      }
-      openTab("scan");
-      const sameDateRecords = getSameDateRecords();
-      if (sameDateRecords.length > 0) {
-        const shift = document.getElementById("scanShiftSelect").value;
-        const tanggalShift = document.getElementById("scanTanggalShift").value;
-        openSameDatePopup(tanggalShift, shift, sameDateRecords, () => {
-          startQrScanner();
-        });
-      } else {
-        startQrScanner();
-      }
-    };
 
     window.openTab = function (tabName) {
       ["home", "scan", "history", "profile"].forEach((t) => {
@@ -1330,7 +1383,6 @@
         const listEl = document.getElementById("liveDutyList");
         const statusEl = document.getElementById("myCurrentShiftStatus");
         const badgeEl = document.getElementById("myCurrentShiftBadge");
-        const btnHome = document.getElementById("btnHomeAbsenMasuk");
 
         const dateRows = [];
         const activeShiftRows = [];
@@ -1354,12 +1406,15 @@
           statusEl.textContent = `Sedang jaga • ${myEntry.jam_scan}`;
           badgeEl.textContent = "Sedang jaga";
           badgeEl.className = "px-2.5 py-1 rounded-xl bg-emerald-400/25 text-emerald-100 text-[11px] font-bold";
-          btnHome.innerHTML = `<span>✅</span><span>Sedang jaga (${ctx.shift})</span>`;
+          const homeNoteEl = document.getElementById("homeCatatanInput");
+          if (homeNoteEl && document.activeElement !== homeNoteEl && typeof myEntry.catatan === "string" && myEntry.catatan) {
+            homeNoteEl.value = myEntry.catatan;
+            syncColleagueNoteToScan();
+          }
         } else {
           statusEl.textContent = `Belum Absen Masuk (${ctx.shift})`;
-          badgeEl.textContent = "Siap Scan";
+          badgeEl.textContent = "Menu Scan QR";
           badgeEl.className = "px-2.5 py-1 rounded-xl bg-amber-400/20 text-amber-200 text-[11px] font-bold";
-          btnHome.innerHTML = `<span>📷</span><span>Absen Masuk (Scan QR)</span>`;
         }
 
         if (activeShiftRows.length === 0) {
@@ -1567,6 +1622,7 @@
         if (navigator.vibrate) navigator.vibrate(60);
         document.getElementById("scanCatatan").value = "";
         document.getElementById("homeCatatanInput").value = "";
+        localStorage.removeItem(NOTE_KEY);
         lastNotifiedSameDateKey = "";
         await checkDuplicateBeforeScan(false);
 

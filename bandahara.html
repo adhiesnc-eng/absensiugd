@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d9488" />
-  <title>Kalender Jaga Mingguan (Excel) — Bu Karo & Bidkor</title>
+  <meta name="theme-color" content="#059669" />
+  <title>Panel Bendahara — Pencairan Uang Jaga UGD</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
@@ -23,246 +24,208 @@
       max-width: 100vw;
       overflow-x: clip;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #fafaf9;
-      color: #1c1917;
-    }
-    .soft-card {
-      background: #ffffff;
-      border: 1px solid #e7e5e4;
-      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.06);
-    }
-    .excel-table th, .excel-table td {
-      border: 1px solid #e7e5e4;
-    }
-    .sticky-name-col {
-      position: sticky;
-      left: 0;
-      z-index: 10;
     }
     @media print {
-      @page {
-        size: A4 landscape;
-        margin: 8mm;
-      }
       .no-print { display: none !important; }
-      html, body {
-        width: 100% !important;
-        max-width: none !important;
-        overflow: visible !important;
-        background: #ffffff !important;
-        color: #0f172a !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      #koordDashboard {
-        width: 100% !important;
-        max-width: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .soft-card {
-        box-shadow: none !important;
-        border: 1px solid #cbd5e1 !important;
-      }
-      .overflow-x-auto {
-        overflow: visible !important;
-      }
-      .sticky-name-col {
-        position: static !important;
-        background: #f8fafc !important;
-        color: #0f172a !important;
-        min-width: 130px !important;
-      }
-      .excel-table {
-        width: 100% !important;
-        table-layout: fixed !important;
-        font-size: 9px !important;
-      }
-      .excel-table th, .excel-table td {
-        border: 1px solid #94a3b8 !important;
-        color: #0f172a !important;
-        padding: 4px 3px !important;
-        min-width: 0 !important;
-        word-wrap: break-word;
-      }
-      .excel-table button {
-        padding: 2px 3px !important;
-        font-size: 9px !important;
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
-      }
+      body { background: #fff !important; color: #000 !important; }
     }
   </style>
 </head>
-<body class="bg-[#fafaf9] text-stone-800 min-h-screen">
+<body class="bg-slate-950 text-slate-100 min-h-screen transition-colors">
 
   <!-- TOAST -->
   <div id="toast" class="fixed top-4 right-4 z-50 max-w-sm hidden no-print">
-    <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 border">
+    <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 border">
       <span id="toastIcon">ℹ️</span>
       <span id="toastMsg">Pesan</span>
     </div>
   </div>
 
-  <!-- LOGIN GATE BU KARO & BIDKOR -->
-  <section id="koordAuthGate" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-teal-50/70 via-[#fafaf9] to-amber-50/50">
-    <form id="koordLoginForm" onsubmit="handleKoordLogin(event)" class="soft-card w-full max-w-md rounded-3xl p-6 sm:p-7 space-y-4">
-      <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center font-extrabold text-white shadow-md shadow-teal-600/20">
-          KJD
+  <!-- BENDAHARA LOGIN GATE -->
+  <section id="bendaharaAuthGate" class="min-h-screen flex items-center justify-center p-4">
+    <form id="bendaharaLoginForm" onsubmit="handleBendaharaLogin(event)" class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white shadow-lg shadow-emerald-500/20">
+          BND
         </div>
         <div>
-          <span class="inline-block px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-bold">Jadwal Jaga UGD</span>
-          <h1 class="text-base sm:text-lg font-extrabold text-stone-900">Kalender Jaga Mingguan</h1>
-          <p class="text-xs text-stone-500">Format Excel Per 1 Minggu • Bu Karo & Bidkor</p>
+          <h1 class="text-base font-extrabold text-white">Panel Bendahara UGD</h1>
+          <p class="text-xs text-slate-400">Pembagian & Pencairan Uang Jaga Bulanan</p>
         </div>
       </div>
 
       <div>
-        <label class="block text-xs font-bold text-stone-700 mb-1.5">Peran Koordinator</label>
-        <select id="koordRoleSelect" class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-500/40">
-          <option value="Bu Karo & Bidkor">Bu Karo & Bidkor (Semua Jaga)</option>
-          <option value="Bu Karo">Bu Karo (Koordinator Perawat UGD)</option>
-          <option value="Bidkor">Bidkor (Koordinator Bidan Jaga)</option>
-        </select>
+        <label class="block text-xs font-bold text-slate-300 mb-1">PIN Akses Bendahara</label>
+        <input id="bendaharaPinInput" type="password" required placeholder="Masukkan PIN Bendahara"
+          class="w-full px-4 py-3 rounded-2xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <p class="text-[11px] text-slate-400 mt-1">Default PIN: <span class="font-mono text-emerald-400">BND2026</span> (ubah di konfigurasi kode).</p>
       </div>
 
-      <div>
-        <label class="block text-xs font-bold text-stone-700 mb-1.5">PIN Akses Koordinator</label>
-        <input id="koordPinInput" type="password" required placeholder="Masukkan PIN Bu Karo / Bidkor"
-          class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
-        <p class="text-[11px] text-stone-500 mt-1">Default PIN: <span class="font-mono font-bold text-teal-700">JAGA2026</span> (ubah di konfigurasi kode).</p>
-      </div>
-
-      <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-extrabold text-sm shadow-md shadow-teal-600/20 transition active:scale-[0.99]">
-        Buka Kalender Mingguan
+      <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition">
+        Masuk Panel Bendahara
       </button>
     </form>
   </section>
 
-  <!-- MAIN KALENDER JAGA DASHBOARD -->
-  <section id="koordDashboard" class="hidden w-full max-w-7xl mx-auto p-3 sm:p-6 space-y-5">
+  <!-- MAIN BENDAHARA DASHBOARD -->
+  <section id="bendaharaDashboard" class="hidden w-full max-w-6xl mx-auto p-3 sm:p-6 space-y-5">
 
-    <!-- HEADER -->
-    <header class="soft-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4 sm:p-5 no-print">
-      <div class="flex items-center gap-3.5 min-w-0">
-        <div class="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center font-extrabold text-white shadow-md shadow-teal-600/20">
-          KJD
+    <!-- TOP BAR -->
+    <header class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-slate-900 border border-slate-800 p-4 no-print">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white">
+          BND
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-extrabold text-stone-900 truncate">Kalender Jaga Mingguan (Excel)</h1>
-            <span id="koordActiveRoleBadge" class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80 text-xs font-bold">Bu Karo & Bidkor</span>
-            <span id="koordVersionTag" class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-mono font-bold">v1.0.0</span>
+            <h1 class="text-base sm:text-lg font-extrabold text-white truncate">Pencairan Uang Jaga Bulanan UGD</h1>
+            <span id="bendaharaVersionTag" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-mono font-bold">v1.0.0</span>
           </div>
-          <p class="text-xs text-stone-500 truncate mt-0.5">Kolom A: Nama Petugas • Kolom B+: Tanggal Per 1 Minggu (P=Pagi, S=Siang, M=Malam)</p>
+          <p id="bendaharaSyncInfo" class="text-xs text-slate-400 truncate">Sinkron real-time Firebase (users, absensi & pencairan_jaga)</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button onclick="saveScheduleToFirestore(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-          💾 Simpan Jadwal
+        <button onclick="saveMonthlyPayoutBatch(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+          💾 Simpan Rekap Cair
         </button>
-        <button onclick="exportWeeklyExcelCSV()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold border border-stone-200 transition active:scale-95">
+        <button onclick="exportPayoutCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
           ⬇️ Export CSV
         </button>
-        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200/80 transition active:scale-95">
-          🖨️ Cetak / PDF
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
+          🖨️ Cetak
         </button>
-        <button onclick="koordLogout()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200/70 transition active:scale-95">
+        <button onclick="bendaharaLogout()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition">
           Keluar
         </button>
       </div>
     </header>
 
-    <!-- KONTROL BULAN, NAVIGASI 1 MINGGU & FILTER -->
-    <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-4 no-print">
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div class="flex flex-wrap items-end gap-2.5">
-          <div>
-            <label class="block text-[11px] font-bold text-stone-500 mb-1">Bulan</label>
-            <input id="bulanJadwalInput" type="month" onchange="onBulanJadwalChange()"
-              class="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-500/30" />
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-stone-500 mb-1">Pilih Minggu (1 Minggu)</label>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="stepWeek(-1)" class="px-2.5 py-2 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-bold text-stone-700 transition">
-                ◀
-              </button>
-              <select id="weekIndexSelect" onchange="renderWeeklyExcelTable()"
-                class="px-3 py-2 rounded-xl bg-teal-50/80 border border-teal-200 text-xs font-bold text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500/30">
-                <option value="0">Minggu ke-1 (Tgl 1–7)</option>
-                <option value="1">Minggu ke-2 (Tgl 8–14)</option>
-                <option value="2">Minggu ke-3 (Tgl 15–21)</option>
-                <option value="3">Minggu ke-4 (Tgl 22–28)</option>
-                <option value="4">Minggu ke-5 (Tgl 29–Akhir)</option>
-              </select>
-              <button type="button" onclick="stepWeek(1)" class="px-2.5 py-2 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-bold text-stone-700 transition">
-                ▶
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-stone-500 mb-1">Profesi</label>
-            <select id="filterProfesiKalender" onchange="renderWeeklyExcelTable()"
-              class="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-500/30">
-              <option value="ALL">Semua (Perawat & Bidan)</option>
-              <option value="Perawat UGD">Bu Karo — Perawat UGD</option>
-              <option value="Bidan Jaga">Bidkor — Bidan Jaga</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-stone-500 mb-1">Cari Nama</label>
-            <input id="cariPetugasKalender" type="text" oninput="renderWeeklyExcelTable()" placeholder="Cari nama petugas..."
-              class="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-800 w-44 sm:w-52 focus:outline-none focus:ring-2 focus:ring-teal-500/30" />
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="autoFillWeekRotation()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs font-bold transition active:scale-95">
-            🔄 Auto-Isi Minggu Ini
-          </button>
-          <button onclick="clearCurrentWeekSchedule()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold transition active:scale-95">
-            🗑️ Kosongkan Minggu Ini
-          </button>
-        </div>
+    <!-- KPI RINGKASAN PENCAIRAN -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Total Dana Bulanan</p>
+        <p id="kpiDanaBulanan" class="text-lg sm:text-xl font-extrabold text-white mt-1">Rp 0</p>
+        <p id="kpiPeriodeLabel" class="text-[11px] text-emerald-400 mt-0.5">Periode -</p>
       </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500 pt-2.5 border-t border-stone-100">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 font-semibold"><b>P</b> = Pagi (08:00–14:00)</span>
-          <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200/70 font-semibold"><b>S</b> = Siang (14:00–20:00)</span>
-          <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-semibold"><b>M</b> = Malam (20:00–08:00)</span>
-          <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 font-semibold"><b>✓</b> = Sudah absen masuk</span>
-        </div>
-        <span id="activeWeekRangeBadge" class="font-mono font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">Rentang: -</span>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Total Shift Terabsen</p>
+        <p id="kpiTotalShiftBulan" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-1">0 Shift</p>
+        <p id="kpiShiftDetail" class="text-[11px] text-slate-400 mt-0.5">P 0 • S 0 • M 0</p>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Total Dibagikan</p>
+        <p id="kpiTotalDibagikan" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">Rp 0</p>
+        <p id="kpiPetugasAktif" class="text-[11px] text-slate-400 mt-0.5">0 petugas jaga</p>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Sisa / Selisih Dana</p>
+        <p id="kpiSisaDana" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-1">Rp 0</p>
+        <p id="kpiStatusCairSummary" class="text-[11px] text-slate-400 mt-0.5">0 cair • 0 belum cair</p>
       </div>
     </div>
 
-    <!-- TABEL KALENDER MODEL EXCEL (KOLOM A: NAMA, KOLOM B+: TANGGAL PER 1 MINGGU) -->
-    <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-3">
+    <!-- PANEL PENGATURAN PERIODE & FORMULA PEMBAGIAN -->
+    <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 id="excelSheetTitle" class="text-sm sm:text-base font-extrabold text-stone-900">Sheet Kalender Jaga Mingguan</h2>
-          <p class="text-xs text-stone-500">Klik sel tanggal pada baris nama petugas untuk mengubah shift ( - → P → S → M → - )</p>
+          <h2 class="text-sm font-extrabold text-white">Pengaturan Bulan & Skema Pembagian Uang Jaga</h2>
+          <p class="text-xs text-slate-400">
+            Pilih mode pembagian: <b>Tarif per Shift</b> (otomatis hitung per Pagi/Siang/Malam) atau <b>Bagi Rata Proporsional Dana</b> (total dana dibagi sesuai proporsi jumlah shift).
+          </p>
         </div>
-        <span id="excelStaffCountBadge" class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/70 text-[11px] font-bold">
+        <button onclick="markAllPaid(true)" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold transition">
+          ✅ Tandai Semua Cair
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Bulan Pencairan</label>
+          <input id="bulanPencairan" type="month" onchange="onBulanPencairanChange()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Mode Pembagian</label>
+          <select id="modePembagian" onchange="onModePembagianChange()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white">
+            <option value="tarif_shift">Tarif per Shift (Rp)</option>
+            <option value="proporsional_dana">Bagi Dana Proporsional</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Total Dana Bulanan (Rp)</label>
+          <input id="totalDanaInput" type="number" min="0" step="1000" value="6000000" oninput="recalculatePayout()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-white" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Tarif Shift Pagi (Rp)</label>
+          <input id="tarifPagiInput" type="number" min="0" step="1000" value="100000" oninput="recalculatePayout()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-amber-300" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Tarif Shift Siang (Rp)</label>
+          <input id="tarifSiangInput" type="number" min="0" step="1000" value="100000" oninput="recalculatePayout()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-sky-300" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Tarif Shift Malam (Rp)</label>
+          <input id="tarifMalamInput" type="number" min="0" step="1000" value="125000" oninput="recalculatePayout()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-indigo-300" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filterProfesiBendahara" onchange="recalculatePayout()"
+            class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white">
+            <option value="ALL">Semua Profesi</option>
+            <option value="Perawat UGD">Perawat UGD</option>
+            <option value="Bidan Jaga">Bidan Jaga</option>
+          </select>
+          <input id="cariPetugasBendahara" type="text" oninput="recalculatePayout()" placeholder="Cari nama / ID unik..."
+            class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white w-48 sm:w-60" />
+        </div>
+
+        <button onclick="applyEqualTarifAllShifts()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">
+          Samakan Tarif Semua Shift (Rp 100.000)
+        </button>
+      </div>
+    </div>
+
+    <!-- TABEL RINCIAN PEMBAGIAN UANG JAGA PER PETUGAS -->
+    <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">Daftar Pembagian Uang Jaga Per Petugas</h3>
+          <p id="payoutTableSubtitle" class="text-xs text-slate-400">Otomatis tersinkron dari data absensi masuk bulanan</p>
+        </div>
+        <span id="payoutCountBadge" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
           0 Petugas
         </span>
       </div>
 
-      <div class="overflow-x-auto rounded-2xl border border-stone-200">
-        <table id="weeklyExcelTable" class="excel-table w-full text-left text-xs border-collapse">
-          <thead id="weeklyExcelHead" class="bg-stone-100/90 text-stone-700 font-extrabold">
-            <tr><th class="p-3">Kolom A: Nama</th></tr>
+      <div class="overflow-x-auto rounded-2xl border border-slate-800">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-800/90 text-slate-300 font-bold">
+            <tr>
+              <th class="py-3 px-3">Petugas</th>
+              <th class="py-3 px-3 text-center">Pagi</th>
+              <th class="py-3 px-3 text-center">Siang</th>
+              <th class="py-3 px-3 text-center">Malam</th>
+              <th class="py-3 px-3 text-center">Total Shift</th>
+              <th class="py-3 px-3 text-right">Nominal Cair</th>
+              <th class="py-3 px-3 text-center">Status Cair</th>
+              <th class="py-3 px-3 text-center no-print">Aksi</th>
+            </tr>
           </thead>
-          <tbody id="weeklyExcelBody" class="divide-y divide-stone-200 bg-white text-stone-800">
-            <tr><td class="p-6 text-center text-stone-400">Memuat tabel mingguan...</td></tr>
+          <tbody id="payoutTableBody" class="divide-y divide-slate-800 text-slate-200">
+            <tr><td colspan="8" class="py-6 text-center text-slate-400">Memuat data rekap absensi...</td></tr>
           </tbody>
         </table>
       </div>
@@ -286,23 +249,26 @@
       appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
     };
 
-    const KOORD_PIN = "JAGA2026";
-    const KOORD_SESSION_KEY = "ugd_koord_auth_v1";
-    const KOORD_ROLE_KEY = "ugd_koord_role_v1";
+    const BENDAHARA_PIN = "BND2026";
+    const WA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz4lDvCLUDXxQaVMNLA14dulLIVMtOemJkyWSSJxWLoPEVh1UxH8waIJ2JQ4X-mNm_C/exec";
+    const BENDAHARA_SESSION_KEY = "ugd_bendahara_auth_v1";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
     let usersList = [];
     let attendanceList = [];
-    let monthScheduleMap = {};
+    let payoutRowsCache = [];
+    let paidStatusMap = {};
     let unsubUsers = null;
     let unsubAtt = null;
-    let unsubSched = null;
     let unsubVer = null;
+    let unsubMonthPayout = null;
 
-    const SHIFT_CYCLE = ["", "Pagi", "Siang", "Malam"];
-    const SHIFT_SHORT = { Pagi: "P", Siang: "S", Malam: "M" };
+    function formatRupiah(num) {
+      const n = Number(num || 0);
+      return "Rp " + Math.round(n).toLocaleString("id-ID");
+    }
 
     function getCurrentYearMonth() {
       const now = new Date();
@@ -311,424 +277,403 @@
       return `${y}-${m}`;
     }
 
-    function getCurrentWeekIndexInMonth() {
-      const dayOfMonth = new Date().getDate();
-      return Math.min(4, Math.floor((dayOfMonth - 1) / 7));
-    }
-
-    function getWeekDates(bulan, weekIdx) {
-      const [yearStr, monthStr] = bulan.split("-");
-      const year = Number(yearStr);
-      const monthIndex = Number(monthStr) - 1;
-      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-
-      const startDay = weekIdx * 7 + 1;
-      if (startDay > daysInMonth) return [];
-      const endDay = Math.min(daysInMonth, startDay + 6);
-
-      const list = [];
-      for (let d = startDay; d <= endDay; d++) {
-        const dt = new Date(year, monthIndex, d);
-        const dayStr = String(d).padStart(2, "0");
-        const dateStr = `${yearStr}-${monthStr}-${dayStr}`;
-        const weekdayLabel = dt.toLocaleDateString("id-ID", { weekday: "short" });
-        list.push({
-          dayNum: d,
-          dateStr,
-          headerLabel: `${dayStr}/${monthStr} (${weekdayLabel})`
-        });
-      }
-      return list;
-    }
-
     window.showToast = function (msg, type = "info") {
       const toast = document.getElementById("toast");
       const box = document.getElementById("toastBox");
       const icon = document.getElementById("toastIcon");
       const text = document.getElementById("toastMsg");
       const styles = {
-        success: "bg-emerald-50 text-emerald-800 border-emerald-200",
-        error: "bg-rose-50 text-rose-800 border-rose-200",
-        warning: "bg-amber-50 text-amber-800 border-amber-200",
-        info: "bg-white text-stone-800 border-stone-200"
+        success: "bg-emerald-950 text-emerald-200 border-emerald-500/40",
+        error: "bg-rose-950 text-rose-200 border-rose-500/40",
+        warning: "bg-amber-950 text-amber-200 border-amber-500/40",
+        info: "bg-slate-900 text-slate-100 border-slate-700"
       };
       const icons = { success: "✅", error: "⛔", warning: "⚠️", info: "ℹ️" };
-      box.className = `px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 border ${styles[type] || styles.info}`;
+      box.className = `px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 border ${styles[type] || styles.info}`;
       icon.textContent = icons[type] || "ℹ️";
       text.textContent = msg;
       toast.classList.remove("hidden");
-      clearTimeout(window._kjdToast);
-      window._kjdToast = setTimeout(() => toast.classList.add("hidden"), 3000);
+      clearTimeout(window._bndToast);
+      window._bndToast = setTimeout(() => toast.classList.add("hidden"), 3200);
     };
 
-    window.handleKoordLogin = function (e) {
+    window.handleBendaharaLogin = function (e) {
       e.preventDefault();
-      const pin = document.getElementById("koordPinInput").value.trim();
-      const role = document.getElementById("koordRoleSelect").value;
-      if (pin !== KOORD_PIN) {
-        showToast("PIN Koordinator salah!", "error");
+      const pin = document.getElementById("bendaharaPinInput").value.trim();
+      if (pin !== BENDAHARA_PIN) {
+        showToast("PIN Bendahara salah!", "error");
         return;
       }
-      sessionStorage.setItem(KOORD_SESSION_KEY, "1");
-      sessionStorage.setItem(KOORD_ROLE_KEY, role);
-      openKoordDashboard(role);
-      showToast(`Masuk sebagai ${role}.`, "success");
+      sessionStorage.setItem(BENDAHARA_SESSION_KEY, "1");
+      openBendaharaDashboard();
+      showToast("Berhasil masuk Panel Bendahara UGD.", "success");
     };
 
-    window.koordLogout = function () {
-      sessionStorage.removeItem(KOORD_SESSION_KEY);
-      sessionStorage.removeItem(KOORD_ROLE_KEY);
+    window.bendaharaLogout = function () {
+      sessionStorage.removeItem(BENDAHARA_SESSION_KEY);
       if (unsubUsers) unsubUsers();
       if (unsubAtt) unsubAtt();
-      if (unsubSched) unsubSched();
       if (unsubVer) unsubVer();
-      document.getElementById("koordDashboard").classList.add("hidden");
-      document.getElementById("koordAuthGate").classList.remove("hidden");
-      document.getElementById("koordPinInput").value = "";
+      if (unsubMonthPayout) unsubMonthPayout();
+      document.getElementById("bendaharaDashboard").classList.add("hidden");
+      document.getElementById("bendaharaAuthGate").classList.remove("hidden");
+      document.getElementById("bendaharaPinInput").value = "";
     };
 
-    function openKoordDashboard(role) {
-      document.getElementById("koordAuthGate").classList.add("hidden");
-      document.getElementById("koordDashboard").classList.remove("hidden");
-      document.getElementById("koordActiveRoleBadge").textContent = role;
+    function openBendaharaDashboard() {
+      document.getElementById("bendaharaAuthGate").classList.add("hidden");
+      document.getElementById("bendaharaDashboard").classList.remove("hidden");
 
-      const profFilter = document.getElementById("filterProfesiKalender");
-      if (role === "Bu Karo") {
-        profFilter.value = "Perawat UGD";
-      } else if (role === "Bidkor") {
-        profFilter.value = "Bidan Jaga";
-      } else {
-        profFilter.value = "ALL";
-      }
-
-      const bulanInput = document.getElementById("bulanJadwalInput");
-      if (!bulanInput.value) {
+      const bulanInput = document.getElementById("bulanPencairan");
+      if (bulanInput && !bulanInput.value) {
         bulanInput.value = getCurrentYearMonth();
       }
-      document.getElementById("weekIndexSelect").value = String(getCurrentWeekIndexInMonth());
 
-      subscribeKoordStreams(bulanInput.value);
+      subscribeBendaharaStreams();
+      subscribeMonthPayoutDoc(bulanInput.value || getCurrentYearMonth());
     }
 
-    window.stepWeek = function (delta) {
-      const sel = document.getElementById("weekIndexSelect");
-      const next = Math.min(4, Math.max(0, Number(sel.value) + delta));
-      sel.value = String(next);
-      renderWeeklyExcelTable();
+    window.onBulanPencairanChange = function () {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      subscribeMonthPayoutDoc(bulan);
+      recalculatePayout();
     };
 
-    window.onBulanJadwalChange = function () {
-      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
-      subscribeScheduleDoc(bulan);
-      renderWeeklyExcelTable();
-    };
-
-    function subscribeScheduleDoc(bulan) {
-      if (unsubSched) unsubSched();
-      unsubSched = onSnapshot(doc(db, "jadwal_jaga", bulan), (snap) => {
+    function subscribeMonthPayoutDoc(bulan) {
+      if (unsubMonthPayout) unsubMonthPayout();
+      unsubMonthPayout = onSnapshot(doc(db, "pencairan_jaga", bulan), (snap) => {
         if (!snap.exists()) {
-          monthScheduleMap = {};
-          renderWeeklyExcelTable();
+          recalculatePayout();
           return;
         }
         const data = snap.data();
-        monthScheduleMap = (data && typeof data.days === "object" && data.days !== null) ? data.days : {};
-        renderWeeklyExcelTable();
+        if (typeof data.total_dana === "number") {
+          document.getElementById("totalDanaInput").value = data.total_dana;
+        }
+        if (data.mode_pembagian) {
+          document.getElementById("modePembagian").value = data.mode_pembagian;
+        }
+        if (Array.isArray(data.rincian)) {
+          data.rincian.forEach((item) => {
+            if (item && item.id_unik) {
+              paidStatusMap[`${bulan}_${item.id_unik}`] = Boolean(item.is_cair);
+            }
+          });
+        }
+        recalculatePayout();
       });
     }
 
-    function subscribeKoordStreams(bulan) {
+    function subscribeBendaharaStreams() {
       if (unsubUsers) unsubUsers();
       if (unsubAtt) unsubAtt();
       if (unsubVer) unsubVer();
 
       unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
         usersList = snap.docs.map((d) => d.data());
-        renderWeeklyExcelTable();
+        recalculatePayout();
       });
 
       unsubAtt = onSnapshot(collection(db, "absensi"), (snap) => {
         attendanceList = snap.docs.map((d) => d.data());
-        renderWeeklyExcelTable();
+        recalculatePayout();
       });
 
       unsubVer = onSnapshot(doc(db, "config", "app_version"), (snap) => {
         if (snap.exists()) {
           const v = String(snap.data().version || "1.0.0").trim();
-          const tag = document.getElementById("koordVersionTag");
+          const tag = document.getElementById("bendaharaVersionTag");
           if (tag) tag.textContent = v.startsWith("v") ? v : `v${v}`;
         }
       });
-
-      subscribeScheduleDoc(bulan);
     }
 
-    function getAssignedShiftForStaff(dateStr, idUnik) {
-      const dayObj = monthScheduleMap[dateStr];
-      if (!dayObj) return "";
-      for (const shf of ["Pagi", "Siang", "Malam"]) {
-        const arr = Array.isArray(dayObj[shf]) ? dayObj[shf] : [];
-        if (arr.some((item) => item.id_unik === idUnik)) {
-          return shf;
-        }
-      }
-      return "";
-    }
+    window.onModePembagianChange = function () {
+      recalculatePayout();
+    };
 
-    function setAssignedShiftForStaff(dateStr, staffObj, newShift) {
-      if (!monthScheduleMap[dateStr]) {
-        monthScheduleMap[dateStr] = { Pagi: [], Siang: [], Malam: [] };
-      }
-      ["Pagi", "Siang", "Malam"].forEach((shf) => {
-        const curr = Array.isArray(monthScheduleMap[dateStr][shf]) ? monthScheduleMap[dateStr][shf] : [];
-        monthScheduleMap[dateStr][shf] = curr.filter((x) => x.id_unik !== staffObj.id_unik);
-      });
+    window.applyEqualTarifAllShifts = function () {
+      document.getElementById("modePembagian").value = "tarif_shift";
+      document.getElementById("tarifPagiInput").value = 100000;
+      document.getElementById("tarifSiangInput").value = 100000;
+      document.getElementById("tarifMalamInput").value = 100000;
+      recalculatePayout();
+      showToast("Tarif semua shift diatur ke Rp 100.000.", "info");
+    };
 
-      if (newShift) {
-        if (!Array.isArray(monthScheduleMap[dateStr][newShift])) {
-          monthScheduleMap[dateStr][newShift] = [];
-        }
-        monthScheduleMap[dateStr][newShift].push({
-          id_unik: staffObj.id_unik,
-          nama: staffObj.nama,
-          profesi: staffObj.profesi || "Petugas UGD"
-        });
-      }
-    }
-
-    function isStaffAttended(dateStr, shift, idUnik) {
-      if (!shift) return false;
-      return attendanceList.some((a) =>
-        a.tanggal_shift === dateStr &&
-        a.shift === shift &&
-        a.id_unik === idUnik
+    window.togglePaidStatus = async function (idUnik) {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      const key = `${bulan}_${idUnik}`;
+      const nextVal = !paidStatusMap[key];
+      paidStatusMap[key] = nextVal;
+      recalculatePayout();
+      await saveMonthlyPayoutBatch(false);
+      showToast(
+        `Status ${idUnik} (${bulan}) diperbarui: ${nextVal ? "SUDAH CAIR" : "BELUM CAIR"}.`,
+        nextVal ? "success" : "info"
       );
-    }
-
-    window.cycleStaffShiftCell = async function (dateStr, idUnik) {
-      const staffObj = usersList.find((u) => u.id_unik === idUnik);
-      if (!staffObj) return;
-
-      const currentShift = getAssignedShiftForStaff(dateStr, idUnik);
-      const idx = SHIFT_CYCLE.indexOf(currentShift);
-      const nextShift = SHIFT_CYCLE[(idx + 1) % SHIFT_CYCLE.length];
-
-      setAssignedShiftForStaff(dateStr, staffObj, nextShift);
-      renderWeeklyExcelTable();
-      await saveScheduleToFirestore(false);
     };
 
-    window.renderWeeklyExcelTable = function () {
-      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
-      const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
-      const profFilter = document.getElementById("filterProfesiKalender").value;
-      const searchQ = document.getElementById("cariPetugasKalender").value.trim().toLowerCase();
-
-      const weekDates = getWeekDates(bulan, weekIdx);
-      const rangeBadge = document.getElementById("activeWeekRangeBadge");
-      const sheetTitle = document.getElementById("excelSheetTitle");
-
-      if (weekDates.length === 0) {
-        rangeBadge.textContent = "Rentang: Tidak ada hari di minggu ini";
-        document.getElementById("weeklyExcelHead").innerHTML = `<tr><th class="p-3">Nama Petugas</th></tr>`;
-        document.getElementById("weeklyExcelBody").innerHTML = `<tr><td class="p-6 text-center text-stone-400">Bulan ini tidak memiliki tanggal pada minggu ke-${weekIdx + 1}. Pilih minggu sebelumnya.</td></tr>`;
-        return;
-      }
-
-      const firstDate = weekDates[0].dateStr;
-      const lastDate = weekDates[weekDates.length - 1].dateStr;
-      rangeBadge.textContent = `Rentang: ${firstDate} s/d ${lastDate}`;
-      sheetTitle.textContent = `Kalender Jaga Bulan ${bulan} • Minggu ke-${weekIdx + 1} (${firstDate} s/d ${lastDate})`;
-
-      const filteredStaff = [...usersList]
-        .filter((u) => u && u.id_unik)
-        .filter((u) => {
-          if (profFilter !== "ALL" && u.profesi !== profFilter) return false;
-          if (searchQ && !`${u.nama} ${u.id_unik} ${u.profesi}`.toLowerCase().includes(searchQ)) return false;
-          return true;
-        })
-        .sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
-
-      document.getElementById("excelStaffCountBadge").textContent = `${filteredStaff.length} Petugas`;
-
-      const theadHtml = `
-        <tr>
-          <th class="sticky-name-col bg-stone-100 p-3 min-w-[190px] sm:min-w-[230px] text-teal-800">
-            Kolom A: Nama Petugas
-          </th>
-          ${weekDates.map((wd) => `
-            <th class="p-2.5 text-center min-w-[92px] sm:min-w-[108px]">
-              <div class="text-stone-800 font-extrabold">${wd.headerLabel}</div>
-              <div class="text-[10px] font-mono text-stone-500">${wd.dateStr}</div>
-            </th>
-          `).join("")}
-          <th class="p-2.5 text-center min-w-[84px] text-teal-800">Total Minggu</th>
-        </tr>
-      `;
-      document.getElementById("weeklyExcelHead").innerHTML = theadHtml;
-
-      if (filteredStaff.length === 0) {
-        document.getElementById("weeklyExcelBody").innerHTML = `
-          <tr><td colspan="${weekDates.length + 2}" class="p-6 text-center text-stone-400">Belum ada data petugas sesuai filter.</td></tr>
-        `;
-        return;
-      }
-
-      const tbodyHtml = filteredStaff.map((staff) => {
-        let weekTotal = 0;
-
-        const dayCellsHtml = weekDates.map((wd) => {
-          const assignedShift = getAssignedShiftForStaff(wd.dateStr, staff.id_unik);
-          if (assignedShift) weekTotal++;
-
-          const hadir = isStaffAttended(wd.dateStr, assignedShift, staff.id_unik);
-          const code = assignedShift ? SHIFT_SHORT[assignedShift] : "-";
-
-          let cellStyle = "bg-stone-50/70 text-stone-400 hover:bg-stone-100 border border-stone-200/70";
-          if (assignedShift === "Pagi") {
-            cellStyle = "bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/80 font-extrabold";
-          } else if (assignedShift === "Siang") {
-            cellStyle = "bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200/80 font-extrabold";
-          } else if (assignedShift === "Malam") {
-            cellStyle = "bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200/80 font-extrabold";
-          }
-
-          return `
-            <td class="p-1.5 text-center">
-              <button type="button" onclick="cycleStaffShiftCell('${wd.dateStr}', '${staff.id_unik}')"
-                title="Klik untuk ganti shift (${wd.dateStr})"
-                class="w-full py-2 px-1.5 rounded-xl text-xs transition active:scale-95 flex items-center justify-center gap-1 ${cellStyle}">
-                <span>${code}</span>
-                ${hadir ? `<span class="text-[10px] text-emerald-600 font-black">✓</span>` : ""}
-              </button>
-            </td>
-          `;
-        }).join("");
-
-        return `
-          <tr class="hover:bg-stone-50/80 transition">
-            <td class="sticky-name-col bg-white p-2.5">
-              <p class="font-bold text-stone-900 truncate">${staff.nama}</p>
-              <p class="text-[10px] text-stone-500 truncate">${staff.profesi || "Petugas"} • <span class="font-mono">${staff.id_unik}</span></p>
-            </td>
-            ${dayCellsHtml}
-            <td class="p-2.5 text-center font-mono font-extrabold text-teal-700 bg-teal-50/30">${weekTotal}</td>
-          </tr>
-        `;
-      }).join("");
-
-      document.getElementById("weeklyExcelBody").innerHTML = tbodyHtml;
+    window.markAllPaid = async function (isPaid) {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      payoutRowsCache.forEach((r) => {
+        paidStatusMap[`${bulan}_${r.id_unik}`] = isPaid;
+      });
+      recalculatePayout();
+      await saveMonthlyPayoutBatch(false);
+      showToast(isPaid ? "Semua petugas ditandai SUDAH CAIR & tersimpan." : "Status cair direset & tersimpan.", "success");
     };
 
-    window.autoFillWeekRotation = async function () {
-      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
-      const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
-      const weekDates = getWeekDates(bulan, weekIdx);
+    window.recalculatePayout = function () {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      const mode = document.getElementById("modePembagian").value;
+      const totalDana = Math.max(0, Number(document.getElementById("totalDanaInput").value || 0));
+      const tarifPagi = Math.max(0, Number(document.getElementById("tarifPagiInput").value || 0));
+      const tarifSiang = Math.max(0, Number(document.getElementById("tarifSiangInput").value || 0));
+      const tarifMalam = Math.max(0, Number(document.getElementById("tarifMalamInput").value || 0));
+      const profFilter = document.getElementById("filterProfesiBendahara").value;
+      const searchQ = document.getElementById("cariPetugasBendahara").value.trim().toLowerCase();
 
-      if (weekDates.length === 0) {
-        showToast("Tidak ada tanggal pada minggu ini.", "warning");
-        return;
-      }
-      if (usersList.length === 0) {
-        showToast("Belum ada data petugas di koleksi users.", "warning");
-        return;
-      }
+      const monthLogs = attendanceList.filter((a) => (a.tanggal_shift || "").startsWith(bulan));
 
-      const shifts = ["Pagi", "Siang", "Malam"];
-      weekDates.forEach((wd, dIdx) => {
-        monthScheduleMap[wd.dateStr] = { Pagi: [], Siang: [], Malam: [] };
-        shifts.forEach((shf, sIdx) => {
-          const staff = usersList[(weekIdx * 7 + dIdx + sIdx) % usersList.length];
-          if (staff) {
-            monthScheduleMap[wd.dateStr][shf].push({
-              id_unik: staff.id_unik,
-              nama: staff.nama,
-              profesi: staff.profesi || "Petugas UGD"
-            });
-          }
+      const map = new Map();
+      usersList.forEach((u) => {
+        if (!u.id_unik) return;
+        map.set(u.id_unik, {
+          id_unik: u.id_unik,
+          nama: u.nama || u.id_unik,
+          profesi: u.profesi || "Petugas UGD",
+          no_wa: u.no_wa || "",
+          pagi: 0,
+          siang: 0,
+          malam: 0,
+          total_shift: 0,
+          nominal: 0,
+          is_cair: false
         });
       });
 
-      renderWeeklyExcelTable();
-      await saveScheduleToFirestore(true);
-    };
+      let bulanPagi = 0;
+      let bulanSiang = 0;
+      let bulanMalam = 0;
 
-    window.clearCurrentWeekSchedule = async function () {
-      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
-      const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
-      const weekDates = getWeekDates(bulan, weekIdx);
-
-      weekDates.forEach((wd) => {
-        monthScheduleMap[wd.dateStr] = { Pagi: [], Siang: [], Malam: [] };
+      monthLogs.forEach((log) => {
+        const id = log.id_unik || log.nama;
+        if (!id) return;
+        if (!map.has(id)) {
+          map.set(id, {
+            id_unik: id,
+            nama: log.nama || id,
+            profesi: log.profesi || "Petugas UGD",
+            no_wa: "",
+            pagi: 0,
+            siang: 0,
+            malam: 0,
+            total_shift: 0,
+            nominal: 0,
+            is_cair: false
+          });
+        }
+        const entry = map.get(id);
+        if (log.shift === "Pagi") {
+          entry.pagi++;
+          bulanPagi++;
+        } else if (log.shift === "Siang") {
+          entry.siang++;
+          bulanSiang++;
+        } else if (log.shift === "Malam") {
+          entry.malam++;
+          bulanMalam++;
+        }
+        entry.total_shift++;
       });
 
-      renderWeeklyExcelTable();
-      await saveScheduleToFirestore(true);
+      let rows = Array.from(map.values()).filter((r) => {
+        if (profFilter !== "ALL" && r.profesi !== profFilter) return false;
+        if (searchQ) {
+          const hay = `${r.nama} ${r.id_unik} ${r.profesi}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+
+      const grandTotalShiftsFiltered = rows.reduce((acc, r) => acc + r.total_shift, 0);
+
+      rows.forEach((r) => {
+        if (mode === "proporsional_dana") {
+          r.nominal = grandTotalShiftsFiltered > 0
+            ? Math.round((r.total_shift / grandTotalShiftsFiltered) * totalDana)
+            : 0;
+        } else {
+          r.nominal = (r.pagi * tarifPagi) + (r.siang * tarifSiang) + (r.malam * tarifMalam);
+        }
+        r.is_cair = Boolean(paidStatusMap[`${bulan}_${r.id_unik}`]);
+      });
+
+      rows.sort((a, b) => b.total_shift - a.total_shift || a.nama.localeCompare(b.nama));
+      payoutRowsCache = rows;
+
+      const totalDibagikan = rows.reduce((sum, r) => sum + r.nominal, 0);
+      const sisaDana = totalDana - totalDibagikan;
+      const cairCount = rows.filter((r) => r.is_cair && r.total_shift > 0).length;
+      const activeStaffCount = rows.filter((r) => r.total_shift > 0).length;
+
+      document.getElementById("kpiDanaBulanan").textContent = formatRupiah(totalDana);
+      document.getElementById("kpiPeriodeLabel").textContent = `Bulan ${bulan}`;
+      document.getElementById("kpiTotalShiftBulan").textContent = `${bulanPagi + bulanSiang + bulanMalam} Shift`;
+      document.getElementById("kpiShiftDetail").textContent = `P ${bulanPagi} • S ${bulanSiang} • M ${bulanMalam}`;
+      document.getElementById("kpiTotalDibagikan").textContent = formatRupiah(totalDibagikan);
+      document.getElementById("kpiPetugasAktif").textContent = `${activeStaffCount} petugas ber-shift`;
+      document.getElementById("kpiSisaDana").textContent = formatRupiah(sisaDana);
+      document.getElementById("kpiStatusCairSummary").textContent = `${cairCount} cair • ${Math.max(0, activeStaffCount - cairCount)} belum cair`;
+
+      document.getElementById("payoutCountBadge").textContent = `${rows.length} Petugas`;
+      document.getElementById("payoutTableSubtitle").textContent =
+        `Bulan ${bulan} • Mode: ${mode === "proporsional_dana" ? "Bagi Dana Proporsional" : "Tarif per Shift"}`;
+
+      const tbody = document.getElementById("payoutTableBody");
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">Belum ada data petugas atau absensi pada bulan ${bulan}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-3 px-3">
+            <p class="font-bold text-white">${r.nama}</p>
+            <p class="text-[11px] text-slate-400 font-mono">${r.id_unik} • <span class="font-sans">${r.profesi}</span></p>
+          </td>
+          <td class="py-3 px-3 text-center font-bold text-amber-400">${r.pagi}</td>
+          <td class="py-3 px-3 text-center font-bold text-sky-400">${r.siang}</td>
+          <td class="py-3 px-3 text-center font-bold text-indigo-400">${r.malam}</td>
+          <td class="py-3 px-3 text-center font-extrabold text-white">${r.total_shift}</td>
+          <td class="py-3 px-3 text-right font-mono font-extrabold text-emerald-400">${formatRupiah(r.nominal)}</td>
+          <td class="py-3 px-3 text-center">
+            <button onclick="togglePaidStatus('${r.id_unik}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${
+              r.is_cair
+                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                : "bg-amber-500/15 text-amber-300 border border-amber-500/25"
+            }">
+              ${r.is_cair ? "✅ Cair" : "⏳ Belum Cair"}
+            </button>
+          </td>
+          <td class="py-3 px-3 text-center no-print">
+            <button onclick="sendPayoutSlipWa('${r.id_unik}')" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-[11px] border border-slate-700 transition">
+              Kirim WA
+            </button>
+          </td>
+        </tr>
+      `).join("");
     };
 
-    window.saveScheduleToFirestore = async function (showSuccessToast = true) {
-      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+    window.sendPayoutSlipWa = async function (idUnik) {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      const row = payoutRowsCache.find((r) => r.id_unik === idUnik);
+      if (!row) return;
+      if (!row.no_wa) {
+        showToast(`Nomor WA ${row.nama} belum tercatat.`, "warning");
+        return;
+      }
+
+      const pesan =
+        `Rincian Uang Jaga UGD (${bulan})\n` +
+        `Nama: ${row.nama} (${row.id_unik})\n` +
+        `Shift: Pagi ${row.pagi} | Siang ${row.siang} | Malam ${row.malam} (Total: ${row.total_shift})\n` +
+        `Nominal: *${formatRupiah(row.nominal)}*\n` +
+        `Status: *${row.is_cair ? "SUDAH CAIR" : "PROSES PENCAIRAN"}*`;
+
       try {
-        await setDoc(doc(db, "jadwal_jaga", bulan), {
+        await fetch(WA_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "send_payout_slip",
+            id_unik: row.id_unik,
+            nama: row.nama,
+            no_wa: row.no_wa,
+            bulan,
+            total_shift: row.total_shift,
+            nominal: row.nominal,
+            message: pesan
+          })
+        });
+        showToast(`Slip pencairan ${bulan} dikirim ke WA ${row.nama}.`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal mengirim notifikasi WA.", "error");
+      }
+    };
+
+    window.saveMonthlyPayoutBatch = async function (showSuccessToast = true) {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      const mode = document.getElementById("modePembagian").value;
+      const totalDana = Math.max(0, Number(document.getElementById("totalDanaInput").value || 0));
+      const totalDibagikan = payoutRowsCache.reduce((sum, r) => sum + r.nominal, 0);
+
+      try {
+        await setDoc(doc(db, "pencairan_jaga", bulan), {
           bulan,
-          days: monthScheduleMap,
-          updated_by: sessionStorage.getItem(KOORD_ROLE_KEY) || "Bu Karo & Bidkor",
+          mode_pembagian: mode,
+          total_dana: totalDana,
+          total_dibagikan: totalDibagikan,
+          sisa_dana: totalDana - totalDibagikan,
+          rincian: payoutRowsCache.map((r) => ({
+            id_unik: r.id_unik,
+            nama: r.nama,
+            profesi: r.profesi,
+            pagi: r.pagi,
+            siang: r.siang,
+            malam: r.malam,
+            total_shift: r.total_shift,
+            nominal: r.nominal,
+            is_cair: r.is_cair
+          })),
           updated_at: new Date().toISOString()
         });
         if (showSuccessToast) {
-          showToast(`Jadwal mingguan bulan ${bulan} tersimpan ke Firebase.`, "success");
+          showToast(`Rekap pencairan bulan ${bulan} berhasil disimpan ke Firebase.`, "success");
         }
       } catch (err) {
         console.error(err);
-        showToast("Gagal menyimpan jadwal ke Firebase.", "error");
+        showToast("Gagal menyimpan rekap pencairan ke Firebase.", "error");
       }
     };
 
-    window.exportWeeklyExcelCSV = function () {
-      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
-      const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
-      const weekDates = getWeekDates(bulan, weekIdx);
-
-      if (weekDates.length === 0 || usersList.length === 0) {
-        showToast("Tidak ada data mingguan untuk di-export.", "warning");
+    window.exportPayoutCSV = function () {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      if (!payoutRowsCache.length) {
+        showToast("Tidak ada data pencairan untuk di-export.", "warning");
         return;
       }
-
-      const headers = [
-        "Nama Petugas",
-        "Profesi",
-        "ID Unik",
-        ...weekDates.map((w) => w.dateStr),
-        "Total Shift Minggu"
-      ];
-
+      const headers = ["bulan", "id_unik", "nama", "profesi", "pagi", "siang", "malam", "total_shift", "nominal", "status_cair"];
       const lines = [
         headers.join(","),
-        ...usersList.map((u) => {
-          let total = 0;
-          const cells = weekDates.map((w) => {
-            const shf = getAssignedShiftForStaff(w.dateStr, u.id_unik);
-            if (shf) total++;
-            return shf ? SHIFT_SHORT[shf] : "-";
-          });
-          return [u.nama || "", u.profesi || "", u.id_unik || "", ...cells, total]
-            .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
-            .join(",");
-        })
+        ...payoutRowsCache.map((r) => [
+          bulan,
+          r.id_unik,
+          r.nama,
+          r.profesi,
+          r.pagi,
+          r.siang,
+          r.malam,
+          r.total_shift,
+          r.nominal,
+          r.is_cair ? "CAIR" : "BELUM_CAIR"
+        ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
       ];
-
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `kalender-jaga-minggu-${weekIdx + 1}-${bulan}.csv`;
+      a.download = `pencairan-uang-jaga-ugd-${bulan}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("CSV mingguan (format Excel) berhasil diunduh.", "success");
+      showToast(`CSV pencairan ${bulan} berhasil diunduh.`, "success");
     };
 
-    if (sessionStorage.getItem(KOORD_SESSION_KEY) === "1") {
-      openKoordDashboard(sessionStorage.getItem(KOORD_ROLE_KEY) || "Bu Karo & Bidkor");
+    if (sessionStorage.getItem(BENDAHARA_SESSION_KEY) === "1") {
+      openBendaharaDashboard();
     }
   </script>
 </body>

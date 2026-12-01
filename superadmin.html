@@ -264,37 +264,65 @@
     </div>
 
     <!-- ==================== TAB 3: VERSI AUTO-UPDATE & QR UGD ==================== -->
-    <div id="atab-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-      <form onsubmit="handleSaveAppVersion(event)" class="rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-4">
-        <div>
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Firestore: config/app_version</span>
-          <h3 class="text-base font-extrabold text-white mt-0.5">Publish Versi Baru Aplikasi</h3>
-          <p class="text-xs text-slate-400 mt-1">
-            Saat versi disimpan, semua HP petugas yang membuka aplikasi akan otomatis mendeteksi versi baru, membersihkan cache, dan memuat ulang.
-          </p>
-        </div>
+    <div id="atab-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="space-y-4">
+        <form onsubmit="handleSaveAppVersion(event)" class="rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Firestore: config/app_version</span>
+            <h3 class="text-base font-extrabold text-white mt-0.5">Publish Versi Baru Aplikasi</h3>
+            <p class="text-xs text-slate-400 mt-1">
+              Saat versi disimpan, semua HP petugas yang membuka aplikasi akan otomatis mendeteksi versi baru, membersihkan cache, dan memuat ulang.
+            </p>
+          </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">Nomor Versi Baru</label>
-          <input id="newVersionInput" type="text" required placeholder="Contoh: 1.0.1 atau 1.1.0"
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-mono font-bold text-white" />
-        </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Nomor Versi Baru</label>
+            <input id="newVersionInput" type="text" required placeholder="Contoh: 1.0.1 atau 1.1.0"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-mono font-bold text-white" />
+          </div>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">Catatan Rilis (Opsional)</label>
-          <input id="releaseNoteInput" type="text" placeholder="Contoh: Update logika shift malam & UI"
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white" />
-        </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Catatan Rilis (Opsional)</label>
+            <input id="releaseNoteInput" type="text" placeholder="Contoh: Update logika shift malam & UI"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white" />
+          </div>
 
-        <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/20 transition">
-          🚀 Terbitkan Versi & Auto-Update HP Petugas
-        </button>
-      </form>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/20 transition">
+            🚀 Terbitkan Versi & Auto-Update HP Petugas
+          </button>
+        </form>
+
+        <!-- FORM EDIT TEKS QR CODE -->
+        <form onsubmit="handleSaveQrText(event)" class="rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-4 no-print">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-400">Firestore: config/qr_token</span>
+            <h3 class="text-base font-extrabold text-white mt-0.5">Edit Teks QR Code UGD</h3>
+            <p class="text-xs text-slate-400 mt-1">
+              Ubah teks/token yang dikodekan ke dalam QR Code ruangan. Preview & hasil cetak QR akan langsung diperbarui.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Teks / Token QR Code</label>
+            <input id="qrTextInput" type="text" required placeholder="Contoh: ABSEN-UGD-SHIFT-VALID"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="submit" class="flex-1 py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-lg shadow-teal-600/20 transition">
+              💾 Simpan Teks QR
+            </button>
+            <button type="button" onclick="resetDefaultQrText()" class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">
+              ↺ Default
+            </button>
+          </div>
+        </form>
+      </div>
 
       <div class="rounded-3xl bg-slate-900 border border-slate-800 p-5 flex flex-col items-center justify-between space-y-4 text-center">
         <div>
           <h3 class="text-base font-extrabold text-white">QR Code Absensi Masuk UGD</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Token: <span id="qrTokenLabel" class="font-mono text-emerald-400">-</span></p>
+          <p class="text-xs text-slate-400 mt-0.5 break-all">Teks QR: <span id="qrTokenLabel" class="font-mono text-emerald-400">-</span></p>
         </div>
 
         <div class="bg-white p-4 rounded-2xl shadow-md">
@@ -392,20 +420,23 @@
     };
 
     const ADMIN_PIN = "UGD2026";
-    const QR_VALID_TOKEN = "ABSEN-UGD-SHIFT-VALID";
+    const DEFAULT_QR_TOKEN = "ABSEN-UGD-SHIFT-VALID";
     const WA_WEBHOOK_URL = "https://script.google.com/macros/s/GANTI_DEPLOYMENT_ID/exec";
     const ADMIN_SESSION_KEY = "ugd_admin_auth_v1";
     const ADMIN_VERSION_KEY = "ugd_admin_app_version_v1";
+    const ADMIN_QR_KEY = "ugd_admin_qr_token_v1";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    let activeQrToken = localStorage.getItem(ADMIN_QR_KEY) || DEFAULT_QR_TOKEN;
     let allUsers = [];
     let allAttendance = [];
     let filteredAttendanceCache = [];
     let unsubUsers = null;
     let unsubAtt = null;
     let unsubVer = null;
+    let unsubQr = null;
 
     function formatDateYMD(dateObj) {
       const y = dateObj.getFullYear();
@@ -469,6 +500,7 @@
       if (unsubUsers) unsubUsers();
       if (unsubAtt) unsubAtt();
       if (unsubVer) unsubVer();
+      if (unsubQr) unsubQr();
       document.getElementById("adminDashboard").classList.add("hidden");
       document.getElementById("adminAuthGate").classList.remove("hidden");
       document.getElementById("adminPinInput").value = "";
@@ -489,7 +521,7 @@
         bulanInput.value = ctx.tanggalShift.slice(0, 7);
       }
 
-      initQrPreview();
+      renderQrPreview(activeQrToken);
       subscribeAdminData();
     }
 
@@ -546,6 +578,15 @@
           } else if (!prevAdminVer) {
             localStorage.setItem(ADMIN_VERSION_KEY, v);
           }
+        }
+      });
+
+      unsubQr = onSnapshot(doc(db, "config", "qr_token"), (snap) => {
+        if (snap.exists() && snap.data().token) {
+          const remoteQr = String(snap.data().token).trim();
+          activeQrToken = remoteQr;
+          localStorage.setItem(ADMIN_QR_KEY, remoteQr);
+          renderQrPreview(remoteQr);
         }
       });
     }
@@ -945,12 +986,50 @@
       }
     };
 
-    function initQrPreview() {
-      document.getElementById("qrTokenLabel").textContent = QR_VALID_TOKEN;
+    window.handleSaveQrText = async function (e) {
+      e.preventDefault();
+      const newToken = document.getElementById("qrTextInput").value.trim();
+      if (!newToken) {
+        showToast("Teks QR Code tidak boleh kosong.", "warning");
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, "config", "qr_token"), {
+          token: newToken,
+          updated_at: new Date().toISOString()
+        });
+        activeQrToken = newToken;
+        localStorage.setItem(ADMIN_QR_KEY, newToken);
+        renderQrPreview(newToken);
+        showToast("Teks QR Code berhasil disimpan dan diperbarui!", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menyimpan teks QR ke Firestore.", "error");
+      }
+    };
+
+    window.resetDefaultQrText = function () {
+      document.getElementById("qrTextInput").value = DEFAULT_QR_TOKEN;
+      renderQrPreview(DEFAULT_QR_TOKEN);
+      showToast("Teks dikembalikan ke default (klik Simpan Teks QR untuk menyimpan).", "info");
+    };
+
+    function renderQrPreview(tokenText) {
+      const cleanText = String(tokenText || DEFAULT_QR_TOKEN).trim();
+      const labelEl = document.getElementById("qrTokenLabel");
+      const inputEl = document.getElementById("qrTextInput");
       const box = document.getElementById("qrCodeBox");
+
+      if (labelEl) labelEl.textContent = cleanText;
+      if (inputEl && document.activeElement !== inputEl) {
+        inputEl.value = cleanText;
+      }
+      if (!box) return;
+
       box.innerHTML = "";
       new QRCode(box, {
-        text: QR_VALID_TOKEN,
+        text: cleanText,
         width: 190,
         height: 190
       });

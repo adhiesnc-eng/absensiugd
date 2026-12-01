@@ -151,13 +151,16 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold text-stone-900 truncate">Kalender Jaga Mingguan</h1>
             <span id="koordActiveRoleBadge" class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80 text-xs font-bold">Bu Karo & Bidkor</span>
-            <span id="koordVersionTag" class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-mono font-bold">v1.3.0</span>
+            <span id="koordVersionTag" class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-mono font-bold">v1.4.0</span>
           </div>
-          <p id="syncStatusSubtext" class="text-xs text-stone-500 truncate mt-0.5">Selalu 7 hari (Senin–Minggu) • P=Pagi, S=Siang, M=Malam</p>
+          <p id="syncStatusSubtext" class="text-xs text-stone-500 truncate mt-0.5">Selalu 7 hari (Senin–Minggu) • P=Pagi, S=Siang, M=Malam, I=Izin, C=Cuti</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="openAddShiftModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+          ➕ Tambah Shift
+        </button>
         <button id="btnSaveSchedule" onclick="saveScheduleToFirestore(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
           💾 Simpan Jadwal
         </button>
@@ -236,14 +239,16 @@
         </div>
       </div>
 
-      <!-- LEGENDA WARNA SHIFT -->
+      <!-- LEGENDA WARNA SHIFT, IZIN & CUTI -->
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-2.5 border-t border-stone-100">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold">🟡 P = Pagi (08:00–14:00)</span>
-          <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-bold">🔵 S = Siang (14:00–20:00)</span>
-          <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold">🟣 M = Malam (20:00–08:00)</span>
-          <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 border border-stone-200 font-semibold">⚪ - = Libur</span>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold"><b>✓</b> = Sudah absen masuk</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold">🟡 P = Pagi</span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-bold">🔵 S = Siang</span>
+          <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold">🟣 M = Malam</span>
+          <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-900 border border-orange-300 font-bold">🟠 I = Izin</span>
+          <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 font-bold">🔴 C = Cuti</span>
+          <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 border border-stone-200 font-semibold">⚪ - = Kosong</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold"><b>✓</b> = Absen masuk</span>
         </div>
         <span id="activeWeekRangeBadge" class="font-mono font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">Rentang: -</span>
       </div>
@@ -259,7 +264,7 @@
             </span>
             <h2 id="excelSheetTitle" class="text-sm sm:text-base font-extrabold text-stone-900">Kalender Jaga Mingguan (Senin–Minggu)</h2>
           </div>
-          <p class="text-xs text-stone-500 mt-0.5">Klik sel tanggal pada baris nama petugas untuk mengubah shift ( - → P → S → M → - )</p>
+          <p class="text-xs text-stone-500 mt-0.5">Klik sel untuk rotasi ( - → P → S → M → I → C → - ) atau gunakan tombol <b>➕ Tambah Shift</b> untuk pengganti cuti/izin.</p>
         </div>
         <span id="excelStaffCountBadge" class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/70 text-[11px] font-bold">
           0 Petugas
@@ -279,6 +284,69 @@
     </div>
 
   </section>
+
+  <!-- MODAL TAMBAH SHIFT (UNTUK CUTI / IZIN) -->
+  <div id="addShiftModal" class="hidden fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <form id="addShiftForm" onsubmit="handleAddShiftSubmit(event)" class="soft-card w-full max-w-md rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">Penyesuaian Cuti / Izin</span>
+          <h3 class="text-base font-extrabold text-stone-900">Tambah Shift Petugas</h3>
+        </div>
+        <button type="button" onclick="closeAddShiftModal()" class="w-9 h-9 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-stone-700 mb-1">Tanggal pada Pekan Ini (7 Hari)</label>
+        <select id="addShiftDateSelect" required
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-stone-700 mb-1">Shift Tambahan / Pengganti</label>
+        <select id="addShiftTypeSelect" required
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+          <option value="Pagi">🟡 Pagi (P)</option>
+          <option value="Siang">🔵 Siang (S)</option>
+          <option value="Malam">🟣 Malam (M)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-stone-700 mb-1">Petugas yang Ditambah Shift</label>
+        <select id="addShiftStaffSelect" required
+          class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+        </select>
+      </div>
+
+      <div class="rounded-2xl bg-stone-50 border border-stone-200/90 p-3 space-y-2.5">
+        <p class="text-[11px] font-extrabold text-stone-700">Opsional: Tandai Petugas Cuti / Izin di Tanggal Ini</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="leaveStaffSelect"
+            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            <option value="">-- Tidak ada --</option>
+          </select>
+          <select id="leaveReasonSelect"
+            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+            <option value="Izin">🟠 Izin (I)</option>
+            <option value="Cuti">🔴 Cuti (C)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="closeAddShiftModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
+          Batal
+        </button>
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition active:scale-95">
+          Simpan Tambah Shift
+        </button>
+      </div>
+    </form>
+  </div>
 
   <!-- MODAL BAGIKAN KALENDER MODERN -->
   <div id="shareCalendarModal" class="hidden fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4 no-print">
@@ -342,18 +410,24 @@
 
     let usersList = [];
     let attendanceList = [];
-    let scheduleByDateMap = {}; // keyed by YYYY-MM-DD across relevant months
+    let scheduleByDateMap = {};
     let unsubUsers = null;
     let unsubAtt = null;
     let unsubSchedCurr = null;
     let unsubSchedNext = null;
     let unsubVer = null;
 
-    const SHIFT_CYCLE = ["", "Pagi", "Siang", "Malam"];
-    const SHIFT_SHORT = { Pagi: "P", Siang: "S", Malam: "M" };
-    const SHIFT_EMOJI = { Pagi: "🟡", Siang: "🔵", Malam: "🟣" };
+    const ALL_BUCKETS = ["Pagi", "Siang", "Malam", "Izin", "Cuti"];
+    const WORK_SHIFTS = ["Pagi", "Siang", "Malam"];
+    const SHIFT_CYCLE = ["", "Pagi", "Siang", "Malam", "Izin", "Cuti"];
+    const SHIFT_SHORT = { Pagi: "P", Siang: "S", Malam: "M", Izin: "I", Cuti: "C" };
+    const SHIFT_EMOJI = { Pagi: "🟡", Siang: "🔵", Malam: "🟣", Izin: "🟠", Cuti: "🔴" };
     const MONTH_SHORT_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     const DAY_SHORT_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+    function emptyDayBucket() {
+      return { Pagi: [], Siang: [], Malam: [], Izin: [], Cuti: [] };
+    }
 
     function getCurrentYearMonth() {
       const now = new Date();
@@ -380,15 +454,13 @@
       return `${y}-${m}-${d}`;
     }
 
-    // Selalu 7 hari dan selalu diawali hari Senin; jika akhir bulan kurang dari 7 hari, otomatis lanjut ke bulan berikutnya
     function getMondayToSundayWeekDates(bulan, weekIdx) {
       const [yearStr, monthStr] = bulan.split("-");
       const year = Number(yearStr);
       const monthIndex = Number(monthStr) - 1;
 
-      // Cari hari Senin pertama pada bulan terpilih (atau jika tgl 1 bukan Senin, Senin pertama bulan tsb)
       const firstOfMonth = new Date(year, monthIndex, 1);
-      const dayOfWeek = firstOfMonth.getDay(); // 0=Min, 1=Sen, ..., 6=Sab
+      const dayOfWeek = firstOfMonth.getDay();
       const offsetToFirstMonday = dayOfWeek === 1 ? 0 : (dayOfWeek === 0 ? 1 : (8 - dayOfWeek));
 
       const startDayOfMonth = 1 + offsetToFirstMonday + weekIdx * 7;
@@ -462,23 +534,17 @@
       if (!daysObj || typeof daysObj !== "object") return cleanDays;
       Object.keys(daysObj).forEach((dateKey) => {
         const entry = daysObj[dateKey] || {};
-        cleanDays[dateKey] = {
-          Pagi: Array.isArray(entry.Pagi) ? entry.Pagi.map((x) => ({
-            id_unik: String(x?.id_unik || ""),
-            nama: String(x?.nama || ""),
-            profesi: String(x?.profesi || "Petugas UGD")
-          })).filter((x) => x.id_unik) : [],
-          Siang: Array.isArray(entry.Siang) ? entry.Siang.map((x) => ({
-            id_unik: String(x?.id_unik || ""),
-            nama: String(x?.nama || ""),
-            profesi: String(x?.profesi || "Petugas UGD")
-          })).filter((x) => x.id_unik) : [],
-          Malam: Array.isArray(entry.Malam) ? entry.Malam.map((x) => ({
-            id_unik: String(x?.id_unik || ""),
-            nama: String(x?.nama || ""),
-            profesi: String(x?.profesi || "Petugas UGD")
-          })).filter((x) => x.id_unik) : []
-        };
+        const norm = emptyDayBucket();
+        ALL_BUCKETS.forEach((b) => {
+          norm[b] = Array.isArray(entry[b])
+            ? entry[b].map((x) => ({
+                id_unik: String(x?.id_unik || ""),
+                nama: String(x?.nama || ""),
+                profesi: String(x?.profesi || "Petugas UGD")
+              })).filter((x) => x.id_unik)
+            : [];
+        });
+        cleanDays[dateKey] = norm;
       });
       return cleanDays;
     }
@@ -649,7 +715,7 @@
 
       unsubVer = onSnapshot(doc(db, "config", "app_version"), (snap) => {
         if (snap.exists()) {
-          const v = String(snap.data().version || "1.3.0").trim();
+          const v = String(snap.data().version || "1.4.0").trim();
           const tag = document.getElementById("koordVersionTag");
           if (tag) tag.textContent = v.startsWith("v") ? v : `v${v}`;
         }
@@ -658,32 +724,32 @@
       subscribeSchedulePair(bulan);
     }
 
-    function getAssignedShiftForStaff(dateStr, idUnik) {
+    function getAssignedCodeForStaff(dateStr, idUnik) {
       const dayObj = scheduleByDateMap[dateStr];
       if (!dayObj) return "";
-      for (const shf of ["Pagi", "Siang", "Malam"]) {
-        const arr = Array.isArray(dayObj[shf]) ? dayObj[shf] : [];
+      for (const bucket of ALL_BUCKETS) {
+        const arr = Array.isArray(dayObj[bucket]) ? dayObj[bucket] : [];
         if (arr.some((item) => item.id_unik === idUnik)) {
-          return shf;
+          return bucket;
         }
       }
       return "";
     }
 
-    function setAssignedShiftForStaff(dateStr, staffObj, newShift) {
+    function setStaffBucketForDate(dateStr, staffObj, targetBucket) {
       if (!scheduleByDateMap[dateStr]) {
-        scheduleByDateMap[dateStr] = { Pagi: [], Siang: [], Malam: [] };
+        scheduleByDateMap[dateStr] = emptyDayBucket();
       }
-      ["Pagi", "Siang", "Malam"].forEach((shf) => {
-        const curr = Array.isArray(scheduleByDateMap[dateStr][shf]) ? scheduleByDateMap[dateStr][shf] : [];
-        scheduleByDateMap[dateStr][shf] = curr.filter((x) => x.id_unik !== staffObj.id_unik);
+      ALL_BUCKETS.forEach((b) => {
+        const curr = Array.isArray(scheduleByDateMap[dateStr][b]) ? scheduleByDateMap[dateStr][b] : [];
+        scheduleByDateMap[dateStr][b] = curr.filter((x) => x.id_unik !== staffObj.id_unik);
       });
 
-      if (newShift) {
-        if (!Array.isArray(scheduleByDateMap[dateStr][newShift])) {
-          scheduleByDateMap[dateStr][newShift] = [];
+      if (targetBucket) {
+        if (!Array.isArray(scheduleByDateMap[dateStr][targetBucket])) {
+          scheduleByDateMap[dateStr][targetBucket] = [];
         }
-        scheduleByDateMap[dateStr][newShift].push({
+        scheduleByDateMap[dateStr][targetBucket].push({
           id_unik: staffObj.id_unik,
           nama: staffObj.nama,
           profesi: staffObj.profesi || "Petugas UGD"
@@ -691,11 +757,11 @@
       }
     }
 
-    function isStaffAttended(dateStr, shift, idUnik) {
-      if (!shift) return false;
+    function isStaffAttended(dateStr, codeOrShift, idUnik) {
+      if (!WORK_SHIFTS.includes(codeOrShift)) return false;
       return attendanceList.some((a) =>
         a.tanggal_shift === dateStr &&
-        a.shift === shift &&
+        a.shift === codeOrShift &&
         a.id_unik === idUnik
       );
     }
@@ -704,13 +770,73 @@
       const staffObj = usersList.find((u) => u.id_unik === idUnik);
       if (!staffObj) return;
 
-      const currentShift = getAssignedShiftForStaff(dateStr, idUnik);
-      const idx = SHIFT_CYCLE.indexOf(currentShift);
-      const nextShift = SHIFT_CYCLE[(idx + 1) % SHIFT_CYCLE.length];
+      const currentCode = getAssignedCodeForStaff(dateStr, idUnik);
+      const idx = SHIFT_CYCLE.indexOf(currentCode);
+      const nextCode = SHIFT_CYCLE[(idx + 1) % SHIFT_CYCLE.length];
 
-      setAssignedShiftForStaff(dateStr, staffObj, nextShift);
+      setStaffBucketForDate(dateStr, staffObj, nextCode);
       renderWeeklyExcelTable();
       await saveScheduleToFirestore(false, [dateStr]);
+    };
+
+    window.openAddShiftModal = function () {
+      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+      const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
+      const weekDates = getMondayToSundayWeekDates(bulan, weekIdx);
+
+      const dateSel = document.getElementById("addShiftDateSelect");
+      dateSel.innerHTML = weekDates.map((w) =>
+        `<option value="${w.dateStr}">${w.headerLabel} (${w.dateStr})</option>`
+      ).join("");
+
+      const sortedUsers = [...usersList].filter((u) => u && u.id_unik).sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+      const staffSel = document.getElementById("addShiftStaffSelect");
+      const leaveSel = document.getElementById("leaveStaffSelect");
+
+      if (sortedUsers.length === 0) {
+        showToast("Belum ada data petugas di koleksi users.", "warning");
+        return;
+      }
+
+      staffSel.innerHTML = sortedUsers.map((u) =>
+        `<option value="${u.id_unik}">${u.nama} (${u.profesi || "Petugas"})</option>`
+      ).join("");
+
+      leaveSel.innerHTML = `<option value="">-- Tidak ada --</option>` + sortedUsers.map((u) =>
+        `<option value="${u.id_unik}">${u.nama} (${u.profesi || "Petugas"})</option>`
+      ).join("");
+
+      document.getElementById("addShiftModal").classList.remove("hidden");
+    };
+
+    window.closeAddShiftModal = function () {
+      document.getElementById("addShiftModal").classList.add("hidden");
+    };
+
+    window.handleAddShiftSubmit = async function (e) {
+      e.preventDefault();
+      const dateStr = document.getElementById("addShiftDateSelect").value;
+      const shiftType = document.getElementById("addShiftTypeSelect").value;
+      const extraStaffId = document.getElementById("addShiftStaffSelect").value;
+      const leaveStaffId = document.getElementById("leaveStaffSelect").value;
+      const leaveReason = document.getElementById("leaveReasonSelect").value;
+
+      const extraStaff = usersList.find((u) => u.id_unik === extraStaffId);
+      if (!extraStaff || !dateStr) return;
+
+      const touched = [dateStr];
+      setStaffBucketForDate(dateStr, extraStaff, shiftType);
+
+      if (leaveStaffId && leaveStaffId !== extraStaffId) {
+        const leaveStaff = usersList.find((u) => u.id_unik === leaveStaffId);
+        if (leaveStaff) {
+          setStaffBucketForDate(dateStr, leaveStaff, leaveReason);
+        }
+      }
+
+      closeAddShiftModal();
+      renderWeeklyExcelTable();
+      await saveScheduleToFirestore(true, touched);
     };
 
     window.renderWeeklyExcelTable = function () {
@@ -745,7 +871,7 @@
               <div class="text-[10px] font-mono text-stone-500">${wd.dateStr}</div>
             </th>
           `).join("")}
-          <th class="p-2.5 text-center min-w-[84px] text-teal-800">Total (7 Hari)</th>
+          <th class="p-2.5 text-center min-w-[84px] text-teal-800">Total Shift</th>
         </tr>
       `;
       document.getElementById("weeklyExcelHead").innerHTML = theadHtml;
@@ -758,29 +884,33 @@
       }
 
       const tbodyHtml = filteredStaff.map((staff) => {
-        let weekTotal = 0;
+        let weekWorkTotal = 0;
 
         const dayCellsHtml = weekDates.map((wd) => {
-          const assignedShift = getAssignedShiftForStaff(wd.dateStr, staff.id_unik);
-          if (assignedShift) weekTotal++;
+          const assignedCode = getAssignedCodeForStaff(wd.dateStr, staff.id_unik);
+          if (WORK_SHIFTS.includes(assignedCode)) weekWorkTotal++;
 
-          const hadir = isStaffAttended(wd.dateStr, assignedShift, staff.id_unik);
-          const code = assignedShift ? SHIFT_SHORT[assignedShift] : "-";
-          const dot = assignedShift ? SHIFT_EMOJI[assignedShift] : "";
+          const hadir = isStaffAttended(wd.dateStr, assignedCode, staff.id_unik);
+          const code = assignedCode ? SHIFT_SHORT[assignedCode] : "-";
+          const dot = assignedCode ? SHIFT_EMOJI[assignedCode] : "";
 
           let cellStyle = "bg-stone-50/80 text-stone-400 hover:bg-stone-100 border border-stone-200/80";
-          if (assignedShift === "Pagi") {
+          if (assignedCode === "Pagi") {
             cellStyle = "bg-amber-100 text-amber-950 hover:bg-amber-200/80 border border-amber-300 font-extrabold";
-          } else if (assignedShift === "Siang") {
+          } else if (assignedCode === "Siang") {
             cellStyle = "bg-sky-100 text-sky-950 hover:bg-sky-200/80 border border-sky-300 font-extrabold";
-          } else if (assignedShift === "Malam") {
+          } else if (assignedCode === "Malam") {
             cellStyle = "bg-indigo-100 text-indigo-950 hover:bg-indigo-200/80 border border-indigo-300 font-extrabold";
+          } else if (assignedCode === "Izin") {
+            cellStyle = "bg-orange-100 text-orange-950 hover:bg-orange-200/80 border border-orange-300 font-extrabold";
+          } else if (assignedCode === "Cuti") {
+            cellStyle = "bg-rose-100 text-rose-950 hover:bg-rose-200/80 border border-rose-300 font-extrabold";
           }
 
           return `
             <td class="p-1.5 text-center">
               <button type="button" onclick="cycleStaffShiftCell('${wd.dateStr}', '${staff.id_unik}')"
-                title="Klik untuk ganti shift (${wd.dateStr})"
+                title="Klik untuk ganti status (${wd.dateStr})"
                 class="w-full py-2 px-1.5 rounded-xl text-xs transition active:scale-95 flex items-center justify-center gap-1 ${cellStyle}">
                 <span>${dot} ${code}</span>
                 ${hadir ? `<span class="text-[10px] text-emerald-700 font-black">✓</span>` : ""}
@@ -796,7 +926,7 @@
               <p class="text-[10px] text-stone-500 truncate">${staff.profesi || "Petugas"} • <span class="font-mono">${staff.id_unik}</span></p>
             </td>
             ${dayCellsHtml}
-            <td class="p-2.5 text-center font-mono font-extrabold text-teal-700 bg-teal-50/30">${weekTotal}</td>
+            <td class="p-2.5 text-center font-mono font-extrabold text-teal-700 bg-teal-50/30">${weekWorkTotal}</td>
           </tr>
         `;
       }).join("");
@@ -823,16 +953,16 @@
       const lines = [
         `📅 *KALENDER JAGA UGD (${spanText.toUpperCase()})*`,
         `Pekan ke-${weekIdx + 1} • 7 Hari (${weekDates[0].dateStr} s/d ${weekDates[6].dateStr})`,
-        `Shift: 🟡 *P* = Pagi | 🔵 *S* = Siang | 🟣 *M* = Malam | ⚪ *-*, = Libur`,
+        `Kode: 🟡P=Pagi | 🔵S=Siang | 🟣M=Malam | 🟠I=Izin | 🔴C=Cuti | ⚪-=Kosong`,
         `========================================`
       ];
 
       staffList.forEach((u) => {
         const perDay = weekDates.map((w) => {
           const tgl = String(w.dayNum).padStart(2, "0");
-          const shf = getAssignedShiftForStaff(w.dateStr, u.id_unik);
-          if (!shf) return `${tgl}:⚪-`;
-          return `${tgl}:${SHIFT_EMOJI[shf]}*${SHIFT_SHORT[shf]}*`;
+          const code = getAssignedCodeForStaff(w.dateStr, u.id_unik);
+          if (!code) return `${tgl}:⚪-`;
+          return `${tgl}:${SHIFT_EMOJI[code]}*${SHIFT_SHORT[code]}*`;
         }).join("  ");
         lines.push(`👤 *${u.nama}* (${u.profesi || "-"})\n   ${perDay}`);
       });
@@ -938,7 +1068,7 @@
 
       ctx.fillStyle = "#475569";
       ctx.font = "12px sans-serif";
-      ctx.fillText(`7 Hari (Senin–Minggu): ${weekDates[0].dateStr} s/d ${weekDates[6].dateStr} • Kuning = Pagi (P), Biru = Siang (S), Ungu = Malam (M)`, pad, pad + 44);
+      ctx.fillText(`7 Hari (Senin–Minggu): ${weekDates[0].dateStr} s/d ${weekDates[6].dateStr} • P=Pagi, S=Siang, M=Malam, I=Izin, C=Cuti`, pad, pad + 44);
 
       const tableTop = pad + titleH;
       let x = pad;
@@ -977,7 +1107,7 @@
       staffList.forEach((staff, rIdx) => {
         const y = tableTop + headerH + rIdx * rowH;
         let cx = pad;
-        let weekTotal = 0;
+        let weekWorkTotal = 0;
 
         ctx.fillStyle = rIdx % 2 === 0 ? "#ffffff" : "#fafaf9";
         ctx.fillRect(cx, y, nameColW, rowH);
@@ -992,15 +1122,17 @@
         cx += nameColW;
 
         weekDates.forEach((wd) => {
-          const shf = getAssignedShiftForStaff(wd.dateStr, staff.id_unik);
-          if (shf) weekTotal++;
-          const code = shf ? SHIFT_SHORT[shf] : "-";
+          const assignedCode = getAssignedCodeForStaff(wd.dateStr, staff.id_unik);
+          if (WORK_SHIFTS.includes(assignedCode)) weekWorkTotal++;
+          const code = assignedCode ? SHIFT_SHORT[assignedCode] : "-";
 
           let bg = "#f8fafc";
           let fg = "#94a3b8";
-          if (shf === "Pagi") { bg = "#fde68a"; fg = "#78350f"; }
-          else if (shf === "Siang") { bg = "#bae6fd"; fg = "#0c4a6e"; }
-          else if (shf === "Malam") { bg = "#c7d2fe"; fg = "#312e81"; }
+          if (assignedCode === "Pagi") { bg = "#fde68a"; fg = "#78350f"; }
+          else if (assignedCode === "Siang") { bg = "#bae6fd"; fg = "#0c4a6e"; }
+          else if (assignedCode === "Malam") { bg = "#c7d2fe"; fg = "#312e81"; }
+          else if (assignedCode === "Izin") { bg = "#fed7aa"; fg = "#7c2d12"; }
+          else if (assignedCode === "Cuti") { bg = "#fecdd3"; fg = "#881337"; }
 
           ctx.fillStyle = bg;
           ctx.fillRect(cx + 3, y + 4, dayColW - 6, rowH - 8);
@@ -1018,7 +1150,7 @@
         ctx.strokeRect(cx, y, totalColW, rowH);
         ctx.fillStyle = "#0f766e";
         ctx.font = "bold 13px monospace";
-        ctx.fillText(String(weekTotal), cx + totalColW / 2 - 6, y + 27);
+        ctx.fillText(String(weekWorkTotal), cx + totalColW / 2 - 6, y + 27);
       });
 
       const a = document.createElement("a");
@@ -1038,12 +1170,11 @@
         return;
       }
 
-      const shifts = ["Pagi", "Siang", "Malam"];
       const touchedDates = [];
       weekDates.forEach((wd, dIdx) => {
         touchedDates.push(wd.dateStr);
-        scheduleByDateMap[wd.dateStr] = { Pagi: [], Siang: [], Malam: [] };
-        shifts.forEach((shf, sIdx) => {
+        scheduleByDateMap[wd.dateStr] = emptyDayBucket();
+        WORK_SHIFTS.forEach((shf, sIdx) => {
           const staff = usersList[(weekIdx * 7 + dIdx + sIdx) % usersList.length];
           if (staff) {
             scheduleByDateMap[wd.dateStr][shf].push({
@@ -1067,7 +1198,7 @@
       const touchedDates = [];
       weekDates.forEach((wd) => {
         touchedDates.push(wd.dateStr);
-        scheduleByDateMap[wd.dateStr] = { Pagi: [], Siang: [], Malam: [] };
+        scheduleByDateMap[wd.dateStr] = emptyDayBucket();
       });
 
       renderWeeklyExcelTable();
@@ -1086,12 +1217,11 @@
       const btn = document.getElementById("btnSaveSchedule");
       if (btn) btn.disabled = true;
 
-      // Kelompokkan tanggal berdasarkan YYYY-MM masing-masing (mendukung lintas bulan)
       const groupedByYm = {};
       targetDates.forEach((dStr) => {
         const ym = dStr.slice(0, 7);
         if (!groupedByYm[ym]) groupedByYm[ym] = {};
-        groupedByYm[ym][dStr] = scheduleByDateMap[dStr] || { Pagi: [], Siang: [], Malam: [] };
+        groupedByYm[ym][dStr] = scheduleByDateMap[dStr] || emptyDayBucket();
       });
 
       const updatedBy = String(sessionStorage.getItem(KOORD_ROLE_KEY) || "Bu Karo & Bidkor");
@@ -1144,7 +1274,7 @@
         "Profesi",
         "ID Unik",
         ...weekDates.map((w) => w.dateStr),
-        "Total (7 Hari)"
+        "Total Shift"
       ];
 
       const lines = [
@@ -1153,9 +1283,9 @@
         ...usersList.map((u) => {
           let total = 0;
           const cells = weekDates.map((w) => {
-            const shf = getAssignedShiftForStaff(w.dateStr, u.id_unik);
-            if (shf) total++;
-            return shf ? SHIFT_SHORT[shf] : "-";
+            const code = getAssignedCodeForStaff(w.dateStr, u.id_unik);
+            if (WORK_SHIFTS.includes(code)) total++;
+            return code ? SHIFT_SHORT[code] : "-";
           });
           return [u.nama || "", u.profesi || "", u.id_unik || "", ...cells, total]
             .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)

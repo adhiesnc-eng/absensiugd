@@ -86,8 +86,8 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button onclick="saveMonthlyPayoutBatch(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-          💾 Simpan Rekap Cair
+        <button onclick="saveTarifAndPayoutNow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+          💾 Simpan Tarif & Rekap
         </button>
         <button onclick="exportPayoutCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
           ⬇️ Export CSV
@@ -131,12 +131,17 @@
         <div>
           <h2 class="text-sm font-extrabold text-white">Pengaturan Bulan & Skema Pembagian Uang Jaga</h2>
           <p class="text-xs text-slate-400">
-            Pilih mode pembagian: <b>Tarif per Shift</b> (otomatis hitung per Pagi/Siang/Malam) atau <b>Bagi Rata Proporsional Dana</b> (total dana dibagi sesuai proporsi jumlah shift).
+            Tarif & pengaturan otomatis tersimpan di perangkat serta dapat disinkronkan ke Firebase per bulan.
           </p>
         </div>
-        <button onclick="markAllPaid(true)" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold transition">
-          ✅ Tandai Semua Cair
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="saveTarifAndPayoutNow()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
+            💾 Simpan Tarif
+          </button>
+          <button onclick="markAllPaid(true)" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold transition">
+            ✅ Tandai Semua Cair
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
@@ -148,7 +153,7 @@
 
         <div>
           <label class="block text-[11px] font-bold text-slate-400 mb-1">Mode Pembagian</label>
-          <select id="modePembagian" onchange="onModePembagianChange()"
+          <select id="modePembagian" onchange="onTarifOrConfigChanged()"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white">
             <option value="tarif_shift">Tarif per Shift (Rp)</option>
             <option value="proporsional_dana">Bagi Dana Proporsional</option>
@@ -157,25 +162,25 @@
 
         <div>
           <label class="block text-[11px] font-bold text-slate-400 mb-1">Total Dana Bulanan (Rp)</label>
-          <input id="totalDanaInput" type="number" min="0" step="1000" value="6000000" oninput="recalculatePayout()"
+          <input id="totalDanaInput" type="number" min="0" step="1000" value="6000000" oninput="onTarifOrConfigChanged()"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-white" />
         </div>
 
         <div>
           <label class="block text-[11px] font-bold text-slate-400 mb-1">Tarif Shift Pagi (Rp)</label>
-          <input id="tarifPagiInput" type="number" min="0" step="1000" value="100000" oninput="recalculatePayout()"
+          <input id="tarifPagiInput" type="number" min="0" step="1000" value="100000" oninput="onTarifOrConfigChanged()"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-amber-300" />
         </div>
 
         <div>
           <label class="block text-[11px] font-bold text-slate-400 mb-1">Tarif Shift Siang (Rp)</label>
-          <input id="tarifSiangInput" type="number" min="0" step="1000" value="100000" oninput="recalculatePayout()"
+          <input id="tarifSiangInput" type="number" min="0" step="1000" value="100000" oninput="onTarifOrConfigChanged()"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-sky-300" />
         </div>
 
         <div>
           <label class="block text-[11px] font-bold text-slate-400 mb-1">Tarif Shift Malam (Rp)</label>
-          <input id="tarifMalamInput" type="number" min="0" step="1000" value="125000" oninput="recalculatePayout()"
+          <input id="tarifMalamInput" type="number" min="0" step="1000" value="125000" oninput="onTarifOrConfigChanged()"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-indigo-300" />
         </div>
       </div>
@@ -252,6 +257,15 @@
     const BENDAHARA_PIN = "BND2026";
     const WA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz4lDvCLUDXxQaVMNLA14dulLIVMtOemJkyWSSJxWLoPEVh1UxH8waIJ2JQ4X-mNm_C/exec";
     const BENDAHARA_SESSION_KEY = "ugd_bendahara_auth_v1";
+    const BENDAHARA_TARIF_KEY = "ugd_bendahara_tarif_v1";
+
+    const DEFAULT_CONFIG = {
+      mode_pembagian: "tarif_shift",
+      total_dana: 6000000,
+      tarif_pagi: 100000,
+      tarif_siang: 100000,
+      tarif_malam: 125000
+    };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -260,6 +274,7 @@
     let attendanceList = [];
     let payoutRowsCache = [];
     let paidStatusMap = {};
+    let loadedFirestoreMonth = "";
     let unsubUsers = null;
     let unsubAtt = null;
     let unsubVer = null;
@@ -275,6 +290,59 @@
       const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, "0");
       return `${y}-${m}`;
+    }
+
+    function loadSavedLocalConfig() {
+      try {
+        const raw = localStorage.getItem(BENDAHARA_TARIF_KEY);
+        if (!raw) return { ...DEFAULT_CONFIG };
+        const parsed = JSON.parse(raw);
+        return {
+          mode_pembagian: parsed.mode_pembagian || DEFAULT_CONFIG.mode_pembagian,
+          total_dana: Number.isFinite(Number(parsed.total_dana)) ? Number(parsed.total_dana) : DEFAULT_CONFIG.total_dana,
+          tarif_pagi: Number.isFinite(Number(parsed.tarif_pagi)) ? Number(parsed.tarif_pagi) : DEFAULT_CONFIG.tarif_pagi,
+          tarif_siang: Number.isFinite(Number(parsed.tarif_siang)) ? Number(parsed.tarif_siang) : DEFAULT_CONFIG.tarif_siang,
+          tarif_malam: Number.isFinite(Number(parsed.tarif_malam)) ? Number(parsed.tarif_malam) : DEFAULT_CONFIG.tarif_malam
+        };
+      } catch (_) {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function applyConfigToInputs(cfg) {
+      const modeEl = document.getElementById("modePembagian");
+      const danaEl = document.getElementById("totalDanaInput");
+      const pagiEl = document.getElementById("tarifPagiInput");
+      const siangEl = document.getElementById("tarifSiangInput");
+      const malamEl = document.getElementById("tarifMalamInput");
+
+      if (modeEl && document.activeElement !== modeEl && cfg.mode_pembagian) {
+        modeEl.value = cfg.mode_pembagian;
+      }
+      if (danaEl && document.activeElement !== danaEl && typeof cfg.total_dana === "number") {
+        danaEl.value = cfg.total_dana;
+      }
+      if (pagiEl && document.activeElement !== pagiEl && typeof cfg.tarif_pagi === "number") {
+        pagiEl.value = cfg.tarif_pagi;
+      }
+      if (siangEl && document.activeElement !== siangEl && typeof cfg.tarif_siang === "number") {
+        siangEl.value = cfg.tarif_siang;
+      }
+      if (malamEl && document.activeElement !== malamEl && typeof cfg.tarif_malam === "number") {
+        malamEl.value = cfg.tarif_malam;
+      }
+    }
+
+    function saveLocalConfig() {
+      const cfg = {
+        mode_pembagian: document.getElementById("modePembagian").value,
+        total_dana: Math.max(0, Number(document.getElementById("totalDanaInput").value || 0)),
+        tarif_pagi: Math.max(0, Number(document.getElementById("tarifPagiInput").value || 0)),
+        tarif_siang: Math.max(0, Number(document.getElementById("tarifSiangInput").value || 0)),
+        tarif_malam: Math.max(0, Number(document.getElementById("tarifMalamInput").value || 0))
+      };
+      localStorage.setItem(BENDAHARA_TARIF_KEY, JSON.stringify(cfg));
+      return cfg;
     }
 
     window.showToast = function (msg, type = "info") {
@@ -324,6 +392,9 @@
       document.getElementById("bendaharaAuthGate").classList.add("hidden");
       document.getElementById("bendaharaDashboard").classList.remove("hidden");
 
+      const localCfg = loadSavedLocalConfig();
+      applyConfigToInputs(localCfg);
+
       const bulanInput = document.getElementById("bulanPencairan");
       if (bulanInput && !bulanInput.value) {
         bulanInput.value = getCurrentYearMonth();
@@ -331,11 +402,17 @@
 
       subscribeBendaharaStreams();
       subscribeMonthPayoutDoc(bulanInput.value || getCurrentYearMonth());
+      recalculatePayout();
     }
 
     window.onBulanPencairanChange = function () {
       const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
       subscribeMonthPayoutDoc(bulan);
+      recalculatePayout();
+    };
+
+    window.onTarifOrConfigChanged = function () {
+      saveLocalConfig();
       recalculatePayout();
     };
 
@@ -347,12 +424,22 @@
           return;
         }
         const data = snap.data();
-        if (typeof data.total_dana === "number") {
-          document.getElementById("totalDanaInput").value = data.total_dana;
+        const isFirstLoadForMonth = loadedFirestoreMonth !== bulan;
+        loadedFirestoreMonth = bulan;
+
+        const mergedCfg = {
+          mode_pembagian: data.mode_pembagian || loadSavedLocalConfig().mode_pembagian,
+          total_dana: typeof data.total_dana === "number" ? data.total_dana : loadSavedLocalConfig().total_dana,
+          tarif_pagi: typeof data.tarif_pagi === "number" ? data.tarif_pagi : loadSavedLocalConfig().tarif_pagi,
+          tarif_siang: typeof data.tarif_siang === "number" ? data.tarif_siang : loadSavedLocalConfig().tarif_siang,
+          tarif_malam: typeof data.tarif_malam === "number" ? data.tarif_malam : loadSavedLocalConfig().tarif_malam
+        };
+
+        if (isFirstLoadForMonth) {
+          localStorage.setItem(BENDAHARA_TARIF_KEY, JSON.stringify(mergedCfg));
+          applyConfigToInputs(mergedCfg);
         }
-        if (data.mode_pembagian) {
-          document.getElementById("modePembagian").value = data.mode_pembagian;
-        }
+
         if (Array.isArray(data.rincian)) {
           data.rincian.forEach((item) => {
             if (item && item.id_unik) {
@@ -388,17 +475,19 @@
       });
     }
 
-    window.onModePembagianChange = function () {
-      recalculatePayout();
-    };
-
     window.applyEqualTarifAllShifts = function () {
       document.getElementById("modePembagian").value = "tarif_shift";
       document.getElementById("tarifPagiInput").value = 100000;
       document.getElementById("tarifSiangInput").value = 100000;
       document.getElementById("tarifMalamInput").value = 100000;
+      saveLocalConfig();
       recalculatePayout();
-      showToast("Tarif semua shift diatur ke Rp 100.000.", "info");
+      showToast("Tarif semua shift diatur ke Rp 100.000 & tersimpan.", "info");
+    };
+
+    window.saveTarifAndPayoutNow = async function () {
+      saveLocalConfig();
+      await saveMonthlyPayoutBatch(true);
     };
 
     window.togglePaidStatus = async function (idUnik) {
@@ -406,6 +495,7 @@
       const key = `${bulan}_${idUnik}`;
       const nextVal = !paidStatusMap[key];
       paidStatusMap[key] = nextVal;
+      saveLocalConfig();
       recalculatePayout();
       await saveMonthlyPayoutBatch(false);
       showToast(
@@ -419,6 +509,7 @@
       payoutRowsCache.forEach((r) => {
         paidStatusMap[`${bulan}_${r.id_unik}`] = isPaid;
       });
+      saveLocalConfig();
       recalculatePayout();
       await saveMonthlyPayoutBatch(false);
       showToast(isPaid ? "Semua petugas ditandai SUDAH CAIR & tersimpan." : "Status cair direset & tersimpan.", "success");
@@ -607,17 +698,19 @@
 
     window.saveMonthlyPayoutBatch = async function (showSuccessToast = true) {
       const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
-      const mode = document.getElementById("modePembagian").value;
-      const totalDana = Math.max(0, Number(document.getElementById("totalDanaInput").value || 0));
+      const cfg = saveLocalConfig();
       const totalDibagikan = payoutRowsCache.reduce((sum, r) => sum + r.nominal, 0);
 
       try {
         await setDoc(doc(db, "pencairan_jaga", bulan), {
           bulan,
-          mode_pembagian: mode,
-          total_dana: totalDana,
+          mode_pembagian: cfg.mode_pembagian,
+          total_dana: cfg.total_dana,
+          tarif_pagi: cfg.tarif_pagi,
+          tarif_siang: cfg.tarif_siang,
+          tarif_malam: cfg.tarif_malam,
           total_dibagikan: totalDibagikan,
-          sisa_dana: totalDana - totalDibagikan,
+          sisa_dana: cfg.total_dana - totalDibagikan,
           rincian: payoutRowsCache.map((r) => ({
             id_unik: r.id_unik,
             nama: r.nama,
@@ -632,11 +725,11 @@
           updated_at: new Date().toISOString()
         });
         if (showSuccessToast) {
-          showToast(`Rekap pencairan bulan ${bulan} berhasil disimpan ke Firebase.`, "success");
+          showToast(`Tarif & rekap pencairan bulan ${bulan} tersimpan.`, "success");
         }
       } catch (err) {
         console.error(err);
-        showToast("Gagal menyimpan rekap pencairan ke Firebase.", "error");
+        showToast("Gagal menyimpan ke Firebase (tarif lokal tetap tersimpan).", "error");
       }
     };
 

@@ -80,18 +80,18 @@
 
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button id="btnInstallHeader" onclick="triggerInstallApp()" title="Install Aplikasi" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-emerald-600 text-white text-[11px] sm:text-xs font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
-          <span>📲</span>
+          <span></span>
           <span class="hidden md:inline">Install</span>
         </button>
         <button onclick="openMemoModal()" title="Memo Cara Kerja" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-emerald-500/10 text-emerald-500 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 active:scale-95 transition">
-          <span>📖</span>
+          <span></span>
           <span class="hidden md:inline">Memo</span>
         </button>
         <button onclick="toggleFullscreenManual()" title="Mode Layar Penuh" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 text-xs active:scale-95 transition">
-          <span id="fullscreenIcon">⛶</span>
+          <span id="fullscreenIcon"></span>
         </button>
         <button onclick="toggleTheme()" title="Ganti Tema" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 text-xs active:scale-95 transition">
-          <span id="themeIcon">☀️</span>
+          <span id="themeIcon"></span>
         </button>
         <button id="btnLogoutTop" onclick="logoutUser()" class="hidden px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-rose-500/15 text-rose-500 text-[11px] sm:text-xs font-bold hover:bg-rose-500/20 active:scale-95 transition">
           Keluar
@@ -102,7 +102,7 @@
     <!-- TOAST NOTIFICATION -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] hidden">
       <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 border">
-        <span id="toastIcon">ℹ️</span>
+        <span id="toastIcon"></span>
         <span id="toastMsg">Pesan</span>
       </div>
     </div>
@@ -113,7 +113,7 @@
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-xl font-extrabold shadow-lg shadow-amber-500/25 shrink-0">
-              ⚡
+              
             </div>
             <div>
               <span class="inline-block px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500 text-[10px] font-extrabold uppercase tracking-wider">
@@ -125,7 +125,7 @@
             </div>
           </div>
           <button onclick="closeSameDatePopup(false)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold flex items-center justify-center shrink-0">
-            ✕
+            
           </button>
         </div>
 
@@ -164,7 +164,7 @@
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Install Aplikasi di Semua HP</h3>
           </div>
           <button onclick="closeInstallModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center active:scale-95 transition">
-            ✕
+            
           </button>
         </div>
 
@@ -173,13 +173,13 @@
             <p class="font-extrabold text-emerald-700 dark:text-emerald-300">Instalasi Otomatis (HP Android Modern)</p>
             <p>Perangkat Anda mendukung instalasi langsung ke layar utama.</p>
             <button id="btnConfirmNativeInstall" onclick="confirmNativeInstall()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
-              ⬇️ Install Sekarang ke Layar Utama
+               Install Sekarang ke Layar Utama
             </button>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
             <p class="font-extrabold text-slate-900 dark:text-white">HP Android Lama / Browser Lain</p>
-            <p>Buka menu titik tiga (<b>⋮</b>) di pojok kanan atas browser, lalu pilih <b>"Tambahkan ke Layar Utama"</b> atau <b>"Add to Home Screen"</b>.</p>
+            <p>Buka menu titik tiga (<b></b>) di pojok kanan atas browser, lalu pilih <b>"Tambahkan ke Layar Utama"</b> atau <b>"Add to Home Screen"</b>.</p>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
@@ -203,7 +203,7 @@
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Memo Cara Kerja Aplikasi</h3>
           </div>
           <button onclick="closeMemoModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center active:scale-95 transition">
-            ✕
+            
           </button>
         </div>
 
@@ -215,7 +215,7 @@
 
           <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
             <p class="font-extrabold text-slate-900 dark:text-white">2. Sekali Absen Per Shift (Tanpa Masuk & Pulang)</p>
-            <p>Petugas cukup melakukan <b>1x scan QR UGD</b> lewat menu <b>Scan QR</b> untuk setiap shift yang dijalani. Tidak ada pemisahan absen datang dan pulang.</p>
+            <p>Petugas cukup melakukan <b>1x scan QR UGD</b> lewat menu <b>Scan QR</b> di navigasi bawah untuk setiap shift yang dijalani. Tidak ada pemisahan absen datang dan pulang.</p>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
@@ -228,8 +228,8 @@
           </div>
 
           <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
-            <p class="font-extrabold text-slate-900 dark:text-white">4. Catatan Sesama Petugas & Auto-Deteksi Tanggal Sama</p>
-            <p>Gunakan kolom catatan di beranda untuk memberi info/operan ke sesama perawat atau bidan. Jika sudah absen di tanggal shift yang sama, pop-up notifikasi otomatis muncul.</p>
+            <p class="font-extrabold text-slate-900 dark:text-white">4. Catatan Sesama Profesi & Auto-Deteksi Tanggal Sama</p>
+            <p>Catatan yang Anda buat hanya tampil untuk <b>sesama profesi</b> (Bidan melihat catatan sesama Bidan, Perawat melihat catatan sesama Perawat). Jika sudah absen di tanggal shift yang sama, pop-up notifikasi otomatis muncul.</p>
           </div>
         </div>
 
@@ -250,7 +250,7 @@
               Perawat & Bidan Jaga • 1x Absen / Shift
             </span>
             <button type="button" onclick="openMemoModal()" class="px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 text-[11px] font-bold transition">
-              📖 Cara Kerja
+               Cara Kerja
             </button>
           </div>
           <h2 class="text-xl font-extrabold leading-snug">Absensi Masuk Shift UGD</h2>
@@ -317,13 +317,13 @@
               <label class="cursor-pointer">
                 <input type="radio" name="regProfesi" value="Perawat UGD" checked class="peer sr-only" />
                 <div class="py-3 px-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 text-center text-xs font-bold transition">
-                  🩺 Perawat UGD
+                   Perawat UGD
                 </div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="regProfesi" value="Bidan Jaga" class="peer sr-only" />
                 <div class="py-3 px-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 text-center text-xs font-bold transition">
-                  🤱 Bidan Jaga
+                   Bidan Jaga
                 </div>
               </label>
             </div>
@@ -351,7 +351,7 @@
           <div class="rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 p-4 sm:p-5 text-white shadow-xl space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="px-3 py-1 rounded-full bg-white/20 text-[11px] font-extrabold tracking-wide uppercase">
-                ● Absensi Masuk
+                 Absensi Masuk
               </span>
               <span id="detectedShiftBadge" class="px-3 py-1 rounded-full bg-slate-950/35 text-[11px] font-bold">
                 Shift: Memuat...
@@ -366,7 +366,7 @@
                 </p>
               </div>
               <button onclick="openMemoModal()" class="shrink-0 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">
-                📖 Memo Cara Kerja
+                 Memo Cara Kerja
               </button>
             </div>
 
@@ -376,7 +376,7 @@
                 <p id="myCurrentShiftStatus" class="text-sm font-extrabold text-white truncate">Memeriksa status...</p>
               </div>
               <span id="myCurrentShiftBadge" class="shrink-0 px-2.5 py-1 rounded-xl bg-amber-400/20 text-amber-200 text-[11px] font-bold">
-                Menunggu Scan
+                Menu Scan QR
               </span>
             </div>
 
@@ -395,7 +395,7 @@
                 </button>
               </div>
               <p class="text-[10px] text-emerald-100/80">
-                Catatan tampil pada daftar petugas jaga & terbawa otomatis saat scan QR di menu bawah.
+                Hanya tampil untuk sesama profesi (Bidan ke Bidan, Perawat ke Perawat) & terbawa saat scan QR di menu bawah.
               </p>
             </div>
           </div>
@@ -552,7 +552,7 @@
           <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
             <div class="flex items-center gap-3.5">
               <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-2xl font-extrabold">
-                👤
+                
               </div>
               <div>
                 <h3 id="profNama" class="text-base font-extrabold">-</h3>
@@ -561,18 +561,18 @@
               </div>
             </div>
             <div class="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs space-y-1.5 text-slate-500 dark:text-slate-400">
-              <p>📱 No. WA: <span id="profWa" class="font-semibold text-slate-800 dark:text-slate-200">-</span></p>
-              <p>🔒 Kunci Perangkat: <span class="font-semibold text-emerald-500">Aktif (1 HP = 1 Akun)</span></p>
-              <p>🔄 Versi Aplikasi: <span id="profAppVersion" class="font-mono font-bold text-emerald-500">v1.0.0</span></p>
+              <p> No. WA: <span id="profWa" class="font-semibold text-slate-800 dark:text-slate-200">-</span></p>
+              <p> Kunci Perangkat: <span class="font-semibold text-emerald-500">Aktif (1 HP = 1 Akun)</span></p>
+              <p> Versi Aplikasi: <span id="profAppVersion" class="font-mono font-bold text-emerald-500">v1.0.0</span></p>
             </div>
             <button onclick="toggleFullscreenManual()" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-extrabold text-xs transition">
-              ⛶ Mode Layar Penuh (Fullscreen)
+               Mode Layar Penuh (Fullscreen)
             </button>
             <button onclick="triggerInstallApp()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition">
-              📲 Install / Panduan Layar Utama HP
+               Install / Panduan Layar Utama HP
             </button>
             <button onclick="openMemoModal()" class="w-full py-3 rounded-2xl bg-emerald-500/10 text-emerald-500 font-bold text-xs hover:bg-emerald-500/20 transition">
-              📖 Buka Memo Cara Kerja Aplikasi
+               Buka Memo Cara Kerja Aplikasi
             </button>
             <button onclick="logoutUser()" class="w-full py-3 rounded-2xl bg-rose-500/10 text-rose-500 font-bold text-xs hover:bg-rose-500/20 transition">
               Keluar dari Perangkat Ini
@@ -587,19 +587,19 @@
     <nav id="bottomNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full sm:max-w-2xl lg:max-w-5xl z-30 bg-white/95 dark:bg-slate-900/95 glass-card border-t border-slate-200 dark:border-slate-800 px-2 py-2">
       <div class="grid grid-cols-4 gap-1">
         <button data-nav="home" onclick="openTab('home')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-emerald-500">
-          <span class="text-lg">🟢</span>
+          <span class="text-lg"></span>
           <span class="text-[10px] font-bold">Absen Masuk</span>
         </button>
         <button data-nav="scan" onclick="openTab('scan')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
-          <span class="text-lg">📷</span>
+          <span class="text-lg"></span>
           <span class="text-[10px] font-bold">Scan QR</span>
         </button>
         <button data-nav="history" onclick="openTab('history')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
-          <span class="text-lg">📋</span>
+          <span class="text-lg"></span>
           <span class="text-[10px] font-bold">Riwayat</span>
         </button>
         <button data-nav="profile" onclick="openTab('profile')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
-          <span class="text-lg">🪪</span>
+          <span class="text-lg"></span>
           <span class="text-[10px] font-bold">Profil</span>
         </button>
       </div>
@@ -632,7 +632,7 @@
       function updateFsIcon() {
         var active = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement);
         var icon = document.getElementById("fullscreenIcon");
-        if (icon) icon.textContent = active ? "🗗" : "⛶";
+        if (icon) icon.textContent = active ? "" : "";
       }
 
       window.toggleFullscreenManual = function () {
@@ -918,7 +918,7 @@
             catatan: noteText,
             catatan_updated_at: new Date().toISOString()
           }, { merge: true });
-          showToast("Catatan untuk sesama petugas diperbarui di daftar jaga.", "success");
+          showToast(`Catatan tersimpan untuk sesama ${currentUser.profesi}.`, "success");
         } else {
           showToast("Catatan disimpan. Akan otomatis ikut saat scan QR shift ini.", "info");
         }
@@ -1005,10 +1005,10 @@
         warning: "bg-amber-950/95 text-amber-200 border-amber-500/40",
         info: "bg-slate-900/95 text-slate-100 border-slate-700"
       };
-      const icons = { success: "✅", error: "⛔", warning: "⚠️", info: "ℹ️" };
+      const icons = { success: "", error: "", warning: "", info: "" };
 
       box.className = `px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 border ${styles[type] || styles.info}`;
-      icon.textContent = icons[type] || "ℹ️";
+      icon.textContent = icons[type] || "";
       text.textContent = msg;
 
       toast.classList.remove("hidden");
@@ -1019,7 +1019,7 @@
     window.toggleTheme = function () {
       const html = document.documentElement;
       const isDark = html.classList.toggle("dark");
-      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("themeIcon").textContent = isDark ? "" : "";
     };
 
     window.switchAuthTab = function (tab) {
@@ -1354,7 +1354,7 @@
       if (banner) {
         banner.classList.remove("hidden");
         bannerTitle.textContent = `Auto-Deteksi Tanggal ${tanggalShift} (${sameDateRecords.length}x absen)`;
-        bannerSub.textContent = `Tercatat: ${summaryText} → Target: ${shift}`;
+        bannerSub.textContent = `Tercatat: ${summaryText}  Target: ${shift}`;
       }
 
       const notifyKey = `${currentUser.id_unik}_${tanggalShift}_${shift}_${sameDateRecords.length}`;
@@ -1423,17 +1423,25 @@
         }
 
         activeShiftRows.sort((a, b) => (a.jam_scan || "").localeCompare(b.jam_scan || ""));
-        listEl.innerHTML = activeShiftRows.map((r) => `
-          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
-            <div class="min-w-0">
-              <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${r.nama}</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${r.profesi}${r.catatan ? " • " + r.catatan : ""}</p>
+        listEl.innerHTML = activeShiftRows.map((r) => {
+          const isSameProfession = Boolean(currentUser && r.profesi === currentUser.profesi);
+          const noteHtml = isSameProfession && r.catatan
+            ? `<p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 truncate"> Catatan ${r.profesi}: ${r.catatan}</p>`
+            : "";
+
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${r.nama}</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${r.profesi}</p>
+                ${noteHtml}
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
+                Sedang jaga • ${r.jam_scan || "-"}
+              </span>
             </div>
-            <span class="shrink-0 px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
-              Sedang jaga • ${r.jam_scan || "-"}
-            </span>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       });
     }
 

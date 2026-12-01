@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" />
+  <title>Kalender Jaga Mingguan (Excel) — Bu Karo & Bidkor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #fafaf9;
+      color: #1c1917;
+    }
+    .soft-card {
+      background: #ffffff;
+      border: 1px solid #e7e5e4;
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.06);
+    }
+    .excel-table th, .excel-table td {
+      border: 1px solid #e7e5e4;
+    }
+    .sticky-name-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      .no-print { display: none !important; }
+      html, body {
+        width: 100% !important;
+        max-width: none !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #koordDashboard {
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .soft-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .overflow-x-auto {
+        overflow: visible !important;
+      }
+      .sticky-name-col {
+        position: static !important;
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        min-width: 130px !important;
+      }
+      .excel-table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        font-size: 9px !important;
+      }
+      .excel-table th, .excel-table td {
+        border: 1px solid #94a3b8 !important;
+        color: #0f172a !important;
+        padding: 4px 3px !important;
+        min-width: 0 !important;
+        word-wrap: break-word;
+      }
+      .excel-table button {
+        padding: 2px 3px !important;
+        font-size: 9px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#fafaf9] text-stone-800 min-h-screen">
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-4 right-4 z-50 max-w-sm hidden no-print">
+    <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 border">
+      <span id="toastIcon">ℹ️</span>
+      <span id="toastMsg">Pesan</span>
+    </div>
+  </div>
+
+  <!-- LOGIN GATE BU KARO & BIDKOR -->
+  <section id="koordAuthGate" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-teal-50/70 via-[#fafaf9] to-amber-50/50">
+    <form id="koordLoginForm" onsubmit="handleKoordLogin(event)" class="soft-card w-full max-w-md rounded-3xl p-6 sm:p-7 space-y-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center font-extrabold text-white shadow-md shadow-teal-600/20">
+          KJD
+        </div>
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-bold">Jadwal Jaga UGD</span>
+          <h1 class="text-base sm:text-lg font-extrabold text-stone-900">Kalender Jaga Mingguan</h1>
+          <p class="text-xs text-stone-500">Format Excel Per 1 Minggu • Bu Karo & Bidkor</p>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-stone-700 mb-1.5">Peran Koordinator</label>
+        <select id="koordRoleSelect" class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-500/40">
+          <option value="Bu Karo & Bidkor">Bu Karo & Bidkor (Semua Jaga)</option>
+          <option value="Bu Karo">Bu Karo (Koordinator Perawat UGD)</option>
+          <option value="Bidkor">Bidkor (Koordinator Bidan Jaga)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-stone-700 mb-1.5">PIN Akses Koordinator</label>
+        <input id="koordPinInput" type="password" required placeholder="Masukkan PIN Bu Karo / Bidkor"
+          class="w-full px-4 py-3 rounded-2xl bg-stone-50 border border-stone-200 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-teal-500/40" />
+        <p class="text-[11px] text-stone-500 mt-1">Default PIN: <span class="font-mono font-bold text-teal-700">JAGA2026</span> (ubah di konfigurasi kode).</p>
+      </div>
+
+      <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-extrabold text-sm shadow-md shadow-teal-600/20 transition active:scale-[0.99]">
+        Buka Kalender Mingguan
+      </button>
+    </form>
+  </section>
+
+  <!-- MAIN KALENDER JAGA DASHBOARD -->
+  <section id="koordDashboard" class="hidden w-full max-w-7xl mx-auto p-3 sm:p-6 space-y-5">
+
+    <!-- HEADER -->
+    <header class="soft-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4 sm:p-5 no-print">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center font-extrabold text-white shadow-md shadow-teal-600/20">
+          KJD
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold text-stone-900 truncate">Kalender Jaga Mingguan (Excel)</h1>
+            <span id="koordActiveRoleBadge" class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80 text-xs font-bold">Bu Karo & Bidkor</span>
+            <span id="koordVersionTag" class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-mono font-bold">v1.0.0</span>
+          </div>
+          <p class="text-xs text-stone-500 truncate mt-0.5">Kolom A: Nama Petugas • Kolom B+: Tanggal Per 1 Minggu (P=Pagi, S=Siang, M=Malam)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="saveScheduleToFirestore(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+          💾 Simpan Jadwal
+        </button>
+        <button onclick="exportWeeklyExcelCSV()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold border border-stone-200 transition active:scale-95">
+          ⬇️ Export CSV
+        </button>
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200/80 transition active:scale-95">
+          🖨️ Cetak / PDF
+        </button>
+        <button onclick="koordLogout()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200/70 transition active:scale-95">
+          Keluar
+        </button>
+      </div>
+    </header>
+
+    <!-- KONTROL BULAN, NAVIGASI 1 MINGGU & FILTER -->
+    <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-4 no-print">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="flex flex-wrap items-end gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-stone-500 mb-1">Bulan</label>
+            <input id="bulanJadwalInput" type="month" onchange="onBulanJadwalChange()"
+              class="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-500/30" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-stone-500 mb-1">Pilih Minggu (1 Minggu)</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="stepWeek(-1)" class="px-2.5 py-2 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-bold text-stone-700 transition">
+                ◀
+              </button>
+              <select id="weekIndexSelect" onchange="renderWeeklyExcelTable()"
+                class="px-3 py-2 rounded-xl bg-teal-50/80 border border-teal-200 text-xs font-bold text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500/30">
+                <option value="0">Minggu ke-1 (Tgl 1–7)</option>
+                <option value="1">Minggu ke-2 (Tgl 8–14)</option>
+                <option value="2">Minggu ke-3 (Tgl 15–21)</option>
+                <option value="3">Minggu ke-4 (Tgl 22–28)</option>
+                <option value="4">Minggu ke-5 (Tgl 29–Akhir)</option>
+              </select>
+              <button type="button" onclick="stepWeek(1)" class="px-2.5 py-2 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-bold text-stone-700 transition">
+                ▶
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-stone-500 mb-1">Profesi</label>
+            <select id="filterProfesiKalender" onchange="renderWeeklyExcelTable()"
+              class="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-teal-500/30">
+              <option value="ALL">Semua (Perawat & Bidan)</option>
+              <option value="Perawat UGD">Bu Karo — Perawat UGD</option>
+              <option value="Bidan Jaga">Bidkor — Bidan Jaga</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-stone-500 mb-1">Cari Nama</label>
+            <input id="cariPetugasKalender" type="text" oninput="renderWeeklyExcelTable()" placeholder="Cari nama petugas..."
+              class="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-800 w-44 sm:w-52 focus:outline-none focus:ring-2 focus:ring-teal-500/30" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="autoFillWeekRotation()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs font-bold transition active:scale-95">
+            🔄 Auto-Isi Minggu Ini
+          </button>
+          <button onclick="clearCurrentWeekSchedule()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold transition active:scale-95">
+            🗑️ Kosongkan Minggu Ini
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-500 pt-2.5 border-t border-stone-100">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 font-semibold"><b>P</b> = Pagi (08:00–14:00)</span>
+          <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200/70 font-semibold"><b>S</b> = Siang (14:00–20:00)</span>
+          <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-semibold"><b>M</b> = Malam (20:00–08:00)</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 font-semibold"><b>✓</b> = Sudah absen masuk</span>
+        </div>
+        <span id="activeWeekRangeBadge" class="font-mono font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">Rentang: -</span>
+      </div>
+    </div>
+
+    <!-- TABEL KALENDER MODEL EXCEL (KOLOM A: NAMA, KOLOM B+: TANGGAL PER 1 MINGGU) -->
+    <div class="soft-card rounded-3xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 id="excelSheetTitle" class="text-sm sm:text-base font-extrabold text-stone-900">Sheet Kalender Jaga Mingguan</h2>
+          <p class="text-xs text-stone-500">Klik sel tanggal pada baris nama petugas untuk mengubah shift ( - → P → S → M → - )</p>
+        </div>
+        <span id="excelStaffCountBadge" class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/70 text-[11px] font-bold">
+          0 Petugas
+        </span>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-stone-200">
+        <table id="weeklyExcelTable" class="excel-table w-full text-left text-xs border-collapse">
+          <thead id="weeklyExcelHead" class="bg-stone-100/90 text-stone-700 font-extrabold">
+            <tr><th class="p-3">Kolom A: Nama</th></tr>
+          </thead>
+          <tbody id="weeklyExcelBody" class="divide-y divide-stone-200 bg-white text-stone-800">
+            <tr><td class="p-6 text-center text-stone-400">Memuat tabel mingguan...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- FIREBASE SDK (MODULAR v10) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
+      authDomain: "absensiugd-46b97.firebaseapp.com",
+      projectId: "absensiugd-46b97",
+      storageBucket: "absensiugd-46b97.firebasestorage.app",
+      messagingSenderId: "1019622789771",
+      appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
+    };
+
+    const KOORD_PIN = "JAGA2026";
+    const KOORD_SESSION_KEY = "ugd_koord_auth_v1";
+    const KOORD_ROLE_KEY = "ugd_koord_role_v1";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let usersList = [];
+    let attendanceList = [];
+    let monthScheduleMap = {};
+    let unsubUsers = null;
+    let unsubAtt = null;
+    let unsubSched = null;
+    let unsubVer = null;
+
+    const SHIFT_CYCLE = ["", "Pagi", "Siang", "Malam"];
+    const SHIFT_SHORT = { Pagi: "P", Siang: "S", Malam: "M" };
+
+    function getCurrentYearMonth() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function getCurrentWeekIndexInMonth() {
+      const dayOfMonth = new Date().getDate();
+      return Math.min(4, Math.floor((dayOfMonth - 1) / 7));
+    }
+
+    function getWeekDates(bulan, weekIdx) {
+      const [yearStr, monthStr] = bulan.split("-");
+      const year = Number(yearStr);
+      const monthIndex = Number(monthStr) - 1;
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+      const startDay = weekIdx * 7 + 1;
+      if (startDay > daysInMonth) return [];
+      const endDay = Math.min(daysInMonth, startDay + 6);
+
+      const list = [];
+      for (let d = startDay; d <= endDay; d++) {
+        const dt = new Date(year, monthIndex, d);
+        const dayStr = String(d).padStart(2, "0");
+        const dateStr = `${yearStr}-${monthStr}-${dayStr}`;
+        const weekdayLabel = dt.toLocaleDateString("id-ID", { weekday: "short" });
+        list.push({
+          dayNum: d,
+          dateStr,
+          headerLabel: `${dayStr}/${monthStr} (${weekdayLabel})`
+        });
+      }
+      return list;
+    }
+
+    window.showToast = function (msg, type = "info") {
+      const toast = document.getElementById("toast");
+      const box = document.getElementById("toastBox");
+      const icon = document.getElementById("toastIcon");
+      const text = document.getElementById("toastMsg");
+      const styles = {
+        success: "bg-emerald-50 text-emerald-800 border-emerald-200",
+        error: "bg-rose-50 text-rose-800 border-rose-200",
+        warning: "bg-amber-50 text-amber-800 border-amber-200",
+        info: "bg-white text-stone-800 border-stone-200"
+      };
+      const icons = { success: "✅", error: "⛔", warning: "⚠️", info: "ℹ️" };
+      box.className = `px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 border ${styles[type] || styles.info}`;
+      icon.textContent = icons[type] || "ℹ️";
+      text.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._kjdToast);
+      window._kjdToast = setTimeout(() => toast.classList.add("hidden"), 3000);
+    };
+
+    window.handleKoordLogin = function (e) {
+      e.preventDefault();
+      const pin = document.getElementById("koordPinInput").value.trim();
+      const role = document.getElementById("koordRoleSelect").value;
+      if (pin !== KOORD_PIN) {
+        showToast("PIN Koordinator salah!", "error");
+        return;
+      }
+      sessionStorage.setItem(KOORD_SESSION_KEY, "1");
+      sessionStorage.setItem(KOORD_ROLE_KEY, role);
+      openKoordDashboard(role);
+      showToast(`Masuk sebagai ${role}.`, "success");
+    };
+
+    window.koordLogout = function () {
+      sessionStorage.removeItem(KOORD_SESSION_KEY);
+      sessionStorage.removeItem(KOORD_ROLE_KEY);
+      if (unsubUsers) unsubUsers();
+      if (unsubAtt) unsubAtt();
+      if (unsubSched) unsubSched();
+      if (unsubVer) unsubVer();
+      document.getElementById("koordDashboard").classList.add("hidden");
+      document.getElementById("koordAuthGate").classList.remove("hidden");
+      document.getElementById("koordPinInput").value = "";
+    };
+
+    function openKoordDashboard(role) {
+      document.getElementById("koordAuthGate").classList.add("hidden");
+      document.getElementById("koordDashboard").classList.remove("hidden");
+      document.getElementById("koordActiveRoleBadge").textContent = role;
+
+      const profFilter = document.getElementById("filterProfesiKalender");
+      if (role === "Bu Karo") {
+        profFilter.value = "Perawat UGD";
+      } else if (role === "Bidkor") {
+        profFilter.value = "Bidan Jaga";
+      } else {
+        profFilter.value = "ALL";
+      }
+
+      const bulanInput = document.getElementById("bulanJadwalInput");
+      if (!bulanInput.value) {
+        bulanInput.value = getCurrentYearMonth();
+      }
+      document.getElementById("weekIndexSelect").value = String(getCurrentWeekIndexInMonth());
+
+      subscribeKoordStreams(bulanInput.value);
+    }
+
+    window.stepWeek = function (delta) {
+      const sel = document.getElementById("weekIndexSelect");
+      const next = Math.min(4, Math.max(0, Number(sel.value) + delta));
+      sel.value = String(next);
+      renderWeeklyExcelTable();
+    };
+
+    window.onBulanJadwalChange = function () {
+      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+      subscribeScheduleDoc(bulan);
+      renderWeeklyExcelTable();
+    };
+
+    function subscribeScheduleDoc(bulan) {
+      if (unsubSched) unsubSched();
+      unsubSched = onSnapshot(doc(db, "jadwal_jaga", bulan), (snap) => {
+        if (!snap.exists()) {
+          monthScheduleMap = {};
+          renderWeeklyExcelTable();
+          return;
+        }
+        const data = snap.data();
+        monthScheduleMap = (data && typeof data.days === "object" && data.days !== null) ? data.days : {};
+        renderWeeklyExcelTable();
+      });
+    }
+
+    function subscribeKoordStreams(bulan) {
+      if (unsubUsers) unsubUsers();
+      if (unsubAtt) unsubAtt();
+      if (unsubVer) unsubVer();
+
+      unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
+        usersList = snap.docs.map((d) => d.data());
+        renderWeeklyExcelTable();
+      });
+
+      unsubAtt = onSnapshot(collection(db, "absensi"), (snap) => {
+        attendanceList = snap.docs.map((d) => d.data());
+        renderWeeklyExcelTable();
+      });
+
+      unsubVer = onSnapshot(doc(db, "config", "app_version"), (snap) => {
+        if (snap.exists()) {
+          const v = String(snap.data().version || "1.0.0").trim();
+          const tag = document.getElementById("koordVersionTag");
+          if (tag) tag.textContent = v.startsWith("v") ? v : `v${v}`;
+        }
+      });
+
+      subscribeScheduleDoc(bulan);
+    }
+
+    function getAssignedShiftForStaff(dateStr, idUnik) {
+      const dayObj = monthScheduleMap[dateStr];
+      if (!dayObj) return "";
+      for (const shf of ["Pagi", "Siang", "Malam"]) {
+        const arr = Array.isArray(dayObj[shf]) ? dayObj[shf] : [];
+        if (arr.some((item) => item.id_unik === idUnik)) {
+          return shf;
+        }
+      }
+      return "";
+    }
+
+    function setAssignedShiftForStaff(dateStr, staffObj, newShift) {
+      if (!monthScheduleMap[dateStr]) {
+        monthScheduleMap[dateStr] = { Pagi: [], Siang: [], Malam: [] };
+      }
+      ["Pagi", "Siang", "Malam"].forEach((shf) => {
+        const curr = Array.isArray(monthScheduleMap[dateStr][shf]) ? monthScheduleMap[dateStr][shf] : [];
+        monthScheduleMap[dateStr][shf] = curr.filter((x) => x.id_unik !== staffObj.id_unik);
+      });
+
+      if (newShift) {
+        if (!Array.isArray(monthScheduleMap[dateStr][newShift])) {
+          monthScheduleMap[dateStr][newShift] = [];
+        }
+        monthScheduleMap[dateStr][newShift].push({
+          id_unik: staffObj.id_unik,
+          nama: staffObj.nama,
+          profesi: staffObj.profesi || "Petugas UGD"
+        });
+      }
+    }
+
+    function isStaffAttended(dateStr, shift, idUnik) {
+      if (!shift) return false;
+      return attendanceList.some((a) =>
+        a.tanggal_shift === dateStr &&
+        a.shift === shift &&
+        a.id_unik === idUnik
+      );
+    }
+
+    window.cycleStaffShiftCell = async function (dateStr, idUnik) {
+      const staffObj = usersList.find((u) => u.id_unik === idUnik);
+      if (!staffObj) return;
+
+      const currentShift = getAssignedShiftForStaff(dateStr, idUnik);
+      const idx = SHIFT_CYCLE.indexOf(currentShift);
+      const nextShift = SHIFT_CYCLE[(idx + 1) % SHIFT_CYCLE.length];
+
+      setAssignedShiftForStaff(dateStr, staffObj, nextShift);
+      renderWeeklyExcelTable();
+      await saveScheduleToFirestore(false);
+    };
+
+    window.renderWeeklyExcelTable = function () {
+      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+      const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
+      const profFilter = document.getElementById("filterProfesiKalender").value;
+      const searchQ = document.getElementById("cariPetugasKalender").value.trim().toLowerCase();
+
+      const weekDates = getWeekDates(bulan, weekIdx);
+      const rangeBadge = document.getElementById("activeWeekRangeBadge");
+      const sheetTitle = document.getElementById("excelSheetTitle");
+
+      if (weekDates.length === 0) {
+        rangeBadge.textContent = "Rentang: Tidak ada hari di minggu ini";
+        document.getElementById("weeklyExcelHead").innerHTML = `<tr><th class="p-3">Nama Petugas</th></tr>`;
+        document.getElementById("weeklyExcelBody").innerHTML = `<tr><td class="p-6 text-center text-stone-400">Bulan ini tidak memiliki tanggal pada minggu ke-${weekIdx + 1}. Pilih minggu sebelumnya.</td></tr>`;
+        return;
+      }
+
+      const firstDate = weekDates[0].dateStr;
+      const lastDate = weekDates[weekDates.length - 1].dateStr;
+      rangeBadge.textContent = `Rentang: ${firstDate} s/d ${lastDate}`;
+      sheetTitle.textContent = `Kalender Jaga Bulan ${bulan} • Minggu ke-${weekIdx + 1} (${firstDate} s/d ${lastDate})`;
+
+      const filteredStaff = [...usersList]
+        .filter((u) => u && u.id_unik)
+        .filter((u) => {
+          if (profFilter !== "ALL" && u.profesi !== profFilter) return false;
+          if (searchQ && !`${u.nama} ${u.id_unik} ${u.profesi}`.toLowerCase().includes(searchQ)) return false;
+          return true;
+        })
+        .sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+
+      document.getElementById("excelStaffCountBadge").textContent = `${filteredStaff.length} Petugas`;
+
+      const theadHtml = `
+        <tr>
+          <th class="sticky-name-col bg-stone-100 p-3 min-w-[190px] sm:min-w-[230px] text-teal-800">
+            Kolom A: Nama Petugas
+          </th>
+          ${weekDates.map((wd) => `
+            <th class="p-2.5 text-center min-w-[92px] sm:min-w-[108px]">
+              <div class="text-stone-800 font-extrabold">${wd.headerLabel}</div>
+              <div class="text-[10px] font-mono text-stone-500">${wd.dateStr}</div>
+            </th>
+          `).join("")}
+          <th class="p-2.5 text-center min-w-[84px] text-teal-800">Total Minggu</th>
+        </tr>
+      `;
+      document.getElementById("weeklyExcelHead").innerHTML = theadHtml;
+
+      if (filteredStaff.length === 0) {
+        document.getElementById("weeklyExcelBody").innerHTML = `
+          <tr><td colspan="${weekDates.length + 2}" class="p-6 text-center text-stone-400">Belum ada data petugas sesuai filter.</td></tr>
+        `;
+        return;
+      }
+
+      const tbodyHtml = filteredStaff.map((staff) => {
+        let weekTotal = 0;
+
+        const dayCellsHtml = weekDates.map((wd) => {
+          const assignedShift = getAssignedShiftForStaff(wd.dateStr, staff.id_unik);
+          if (assignedShift) weekTotal++;
+
+          const hadir = isStaffAttended(wd.dateStr, assignedShift, staff.id_unik);
+          const code = assignedShift ? SHIFT_SHORT[assignedShift] : "-";
+
+          let cellStyle = "bg-stone-50/70 text-stone-400 hover:bg-stone-100 border border-stone-200/70";
+          if (assignedShift === "Pagi") {
+            cellStyle = "bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/80 font-extrabold";
+          } else if (assignedShift === "Siang") {
+            cellStyle = "bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200/80 font-extrabold";
+          } else if (assignedShift === "Malam") {
+            cellStyle = "bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200/80 font-extrabold";
+          }
+
+          return `
+            <td class="p-1.5 text-center">
+              <button type="button" onclick="cycleStaffShiftCell('${wd.dateStr}', '${staff.id_unik}')"
+                title="Klik untuk ganti shift (${wd.dateStr})"
+                class="w-full py-2 px-1.5 rounded-xl text-xs transition active:scale-95 flex items-center justify-center gap-1 ${cellStyle}">
+                <span>${code}</span>
+                ${hadir ? `<span class="text-[10px] text-emerald-600 font-black">✓</span>` : ""}
+              </button>
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr class="hover:bg-stone-50/80 transition">
+            <td class="sticky-name-col bg-white p-2.5">
+              <p class="font-bold text-stone-900 truncate">${staff.nama}</p>
+              <p class="text-[10px] text-stone-500 truncate">${staff.profesi || "Petugas"} • <span class="font-mono">${staff.id_unik}</span></p>
+            </td>
+            ${dayCellsHtml}
+            <td class="p-2.5 text-center font-mono font-extrabold text-teal-700 bg-teal-50/30">${weekTotal}</td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("weeklyExcelBody").innerHTML = tbodyHtml;
+    };
+
+    window.autoFillWeekRotation = async function () {
+      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+      const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
+      const weekDates = getWeekDates(bulan, weekIdx);
+
+      if (weekDates.length === 0) {
+        showToast("Tidak ada tanggal pada minggu ini.", "warning");
+        return;
+      }
+      if (usersList.length === 0) {
+        showToast("Belum ada data petugas di koleksi users.", "warning");
+        return;
+      }
+
+      const shifts = ["Pagi", "Siang", "Malam"];
+      weekDates.forEach((wd, dIdx) => {
+        monthScheduleMap[wd.dateStr] = { Pagi: [], Siang: [], Malam: [] };
+        shifts.forEach((shf, sIdx) => {
+          const staff = usersList[(weekIdx * 7 + dIdx + sIdx) % usersList.length];
+          if (staff) {
+            monthScheduleMap[wd.dateStr][shf].push({
+              id_unik: staff.id_unik,
+              nama: staff.nama,
+              profesi: staff.profesi || "Petugas UGD"
+            });
+          }
+        });
+      });
+
+      renderWeeklyExcelTable();
+      await saveScheduleToFirestore(true);
+    };
+
+    window.clearCurrentWeekSchedule = async function () {
+      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+      const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
+      const weekDates = getWeekDates(bulan, weekIdx);
+
+      weekDates.forEach((wd) => {
+        monthScheduleMap[wd.dateStr] = { Pagi: [], Siang: [], Malam: [] };
+      });
+
+      renderWeeklyExcelTable();
+      await saveScheduleToFirestore(true);
+    };
+
+    window.saveScheduleToFirestore = async function (showSuccessToast = true) {
+      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+      try {
+        await setDoc(doc(db, "jadwal_jaga", bulan), {
+          bulan,
+          days: monthScheduleMap,
+          updated_by: sessionStorage.getItem(KOORD_ROLE_KEY) || "Bu Karo & Bidkor",
+          updated_at: new Date().toISOString()
+        });
+        if (showSuccessToast) {
+          showToast(`Jadwal mingguan bulan ${bulan} tersimpan ke Firebase.`, "success");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menyimpan jadwal ke Firebase.", "error");
+      }
+    };
+
+    window.exportWeeklyExcelCSV = function () {
+      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+      const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
+      const weekDates = getWeekDates(bulan, weekIdx);
+
+      if (weekDates.length === 0 || usersList.length === 0) {
+        showToast("Tidak ada data mingguan untuk di-export.", "warning");
+        return;
+      }
+
+      const headers = [
+        "Nama Petugas",
+        "Profesi",
+        "ID Unik",
+        ...weekDates.map((w) => w.dateStr),
+        "Total Shift Minggu"
+      ];
+
+      const lines = [
+        headers.join(","),
+        ...usersList.map((u) => {
+          let total = 0;
+          const cells = weekDates.map((w) => {
+            const shf = getAssignedShiftForStaff(w.dateStr, u.id_unik);
+            if (shf) total++;
+            return shf ? SHIFT_SHORT[shf] : "-";
+          });
+          return [u.nama || "", u.profesi || "", u.id_unik || "", ...cells, total]
+            .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
+            .join(",");
+        })
+      ];
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kalender-jaga-minggu-${weekIdx + 1}-${bulan}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV mingguan (format Excel) berhasil diunduh.", "success");
+    };
+
+    if (sessionStorage.getItem(KOORD_SESSION_KEY) === "1") {
+      openKoordDashboard(sessionStorage.getItem(KOORD_ROLE_KEY) || "Bu Karo & Bidkor");
+    }
+  </script>
+</body>
+</html>

@@ -411,10 +411,11 @@
             </div>
           </div>
 
+          <!-- DAFTAR PETUGAS SEDANG JAGA -->
           <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Sudah Absen Masuk Shift Ini</h3>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Petugas Sedang Jaga</h3>
                 <p id="liveBoardSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Sinkron real-time Firebase</p>
               </div>
               <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-[11px] font-bold">
@@ -423,6 +424,35 @@
             </div>
             <div id="liveDutyList" class="space-y-2">
               <p class="text-xs text-slate-400 py-3 text-center">Memuat daftar petugas...</p>
+            </div>
+          </div>
+
+          <!-- TABEL NAMA SHIFT -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Tabel Nama Shift</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Ringkasan shift Pagi, Siang, dan Malam pada tanggal shift aktif</p>
+              </div>
+              <span id="shiftTableDateBadge" class="shrink-0 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                -
+              </span>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 font-extrabold">
+                  <tr>
+                    <th class="py-2.5 px-3">Nama Shift</th>
+                    <th class="py-2.5 px-3">Jam Jaga</th>
+                    <th class="py-2.5 px-3">Petugas</th>
+                    <th class="py-2.5 px-3 text-right">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="shiftNamesTableBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td colspan="4" class="py-4 text-center text-slate-400">Memuat tabel shift...</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -746,6 +776,7 @@
     let unsubscribeLive = null;
     let unsubscribeHistory = null;
     let myHistoryCache = [];
+    let dateShiftRowsCache = [];
     let pendingSameDateCallback = null;
     let lastNotifiedSameDateKey = "";
 
@@ -846,6 +877,47 @@
         badgeEl.textContent = `Shift ${ctx.shift} (${ctx.jamRange})`;
         dateLblEl.textContent = `Tanggal Shift: ${ctx.tanggalShift}`;
       }
+
+      renderShiftNamesTable(ctx, dateShiftRowsCache);
+    }
+
+    function renderShiftNamesTable(ctx, rows = []) {
+      const tbody = document.getElementById("shiftNamesTableBody");
+      const dateBadge = document.getElementById("shiftTableDateBadge");
+      if (!tbody) return;
+
+      if (dateBadge) {
+        dateBadge.textContent = ctx.tanggalShift || "-";
+      }
+
+      const definitions = [
+        { name: "Pagi", range: "08:00–14:00", badgeCls: "bg-amber-500/15 text-amber-500" },
+        { name: "Siang", range: "14:00–20:00", badgeCls: "bg-sky-500/15 text-sky-500" },
+        { name: "Malam", range: "20:00–08:00", badgeCls: "bg-indigo-500/15 text-indigo-400" }
+      ];
+
+      tbody.innerHTML = definitions.map((def) => {
+        const matched = rows.filter((r) => r.shift === def.name);
+        const namesText = matched.length > 0
+          ? matched.map((m) => m.nama).join(", ")
+          : "Belum ada petugas";
+        const isActiveShift = ctx.shift === def.name;
+
+        const ketHtml = isActiveShift
+          ? `<span class="inline-block px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 font-extrabold text-[11px]">Sedang jaga</span>`
+          : `<span class="inline-block px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">${matched.length > 0 ? "Selesai / Dijadwalkan" : "Menunggu"}</span>`;
+
+        return `
+          <tr class="${isActiveShift ? "bg-emerald-500/5" : ""}">
+            <td class="py-2.5 px-3">
+              <span class="px-2.5 py-1 rounded-lg font-extrabold text-[11px] ${def.badgeCls}">${def.name}</span>
+            </td>
+            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600 dark:text-slate-300">${def.range}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-100">${namesText}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">${ketHtml}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     window.openMemoModal = function () {
@@ -1069,6 +1141,7 @@
       localStorage.removeItem(SESSION_KEY);
       currentUser = null;
       myHistoryCache = [];
+      dateShiftRowsCache = [];
       resetRobotCheck();
       document.getElementById("appSection").classList.add("hidden");
       document.getElementById("bottomNav").classList.add("hidden");
@@ -1250,8 +1323,7 @@
 
       const qLive = query(
         collection(db, "absensi"),
-        where("tanggal_shift", "==", ctx.tanggalShift),
-        where("shift", "==", ctx.shift)
+        where("tanggal_shift", "==", ctx.tanggalShift)
       );
 
       unsubscribeLive = onSnapshot(qLive, (snap) => {
@@ -1259,22 +1331,30 @@
         const statusEl = document.getElementById("myCurrentShiftStatus");
         const badgeEl = document.getElementById("myCurrentShiftBadge");
         const btnHome = document.getElementById("btnHomeAbsenMasuk");
-        const rows = [];
+
+        const dateRows = [];
+        const activeShiftRows = [];
         let myEntry = null;
 
         snap.forEach((docSnap) => {
           const d = docSnap.data();
-          rows.push(d);
-          if (currentUser && d.id_unik === currentUser.id_unik) {
-            myEntry = d;
+          dateRows.push(d);
+          if (d.shift === ctx.shift) {
+            activeShiftRows.push(d);
+            if (currentUser && d.id_unik === currentUser.id_unik) {
+              myEntry = d;
+            }
           }
         });
 
+        dateShiftRowsCache = dateRows;
+        renderShiftNamesTable(ctx, dateShiftRowsCache);
+
         if (myEntry) {
-          statusEl.textContent = `Sudah Absen Masuk (${myEntry.jam_scan})`;
-          badgeEl.textContent = "Tercatat";
+          statusEl.textContent = `Sedang jaga • ${myEntry.jam_scan}`;
+          badgeEl.textContent = "Sedang jaga";
           badgeEl.className = "px-2.5 py-1 rounded-xl bg-emerald-400/25 text-emerald-100 text-[11px] font-bold";
-          btnHome.innerHTML = `<span>✅</span><span>Sudah Absen Masuk (${ctx.shift})</span>`;
+          btnHome.innerHTML = `<span>✅</span><span>Sedang jaga (${ctx.shift})</span>`;
         } else {
           statusEl.textContent = `Belum Absen Masuk (${ctx.shift})`;
           badgeEl.textContent = "Siap Scan";
@@ -1282,20 +1362,20 @@
           btnHome.innerHTML = `<span>📷</span><span>Absen Masuk (Scan QR)</span>`;
         }
 
-        if (rows.length === 0) {
-          listEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Belum ada petugas yang absen masuk di shift ini.</p>`;
+        if (activeShiftRows.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Belum ada petugas sedang jaga di shift ini.</p>`;
           return;
         }
 
-        rows.sort((a, b) => (a.jam_scan || "").localeCompare(b.jam_scan || ""));
-        listEl.innerHTML = rows.map((r) => `
+        activeShiftRows.sort((a, b) => (a.jam_scan || "").localeCompare(b.jam_scan || ""));
+        listEl.innerHTML = activeShiftRows.map((r) => `
           <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
             <div class="min-w-0">
               <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${r.nama}</p>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${r.profesi}${r.catatan ? " • " + r.catatan : ""}</p>
             </div>
-            <span class="shrink-0 px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-[11px] font-mono font-bold">
-              Masuk ${r.jam_scan || "-"}
+            <span class="shrink-0 px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
+              Sedang jaga • ${r.jam_scan || "-"}
             </span>
           </div>
         `).join("");
@@ -1346,11 +1426,11 @@
                 <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">${it.shift}</span>
               </div>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                Masuk: ${it.jam_scan || "-"} ${it.catatan ? "• " + it.catatan : ""}
+                Jam: ${it.jam_scan || "-"} ${it.catatan ? "• " + it.catatan : ""}
               </p>
             </div>
             <span class="shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-500">
-              1x Masuk
+              Sedang jaga
             </span>
           </div>
         `).join("");
@@ -1495,7 +1575,7 @@
           openSameDatePopup(tanggalShift, shift, updatedSameDate, null);
         }
 
-        showToast(`Absen masuk tercatat! Shift ${shift} • Tgl ${tanggalShift} (${jamScan}).`, "success");
+        showToast(`Sedang jaga tercatat! Shift ${shift} • Tgl ${tanggalShift} (${jamScan}).`, "success");
         openTab("home");
       } catch (err) {
         console.error(err);

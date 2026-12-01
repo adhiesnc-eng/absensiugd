@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
+  <title>Admin Panel — Absensi Masuk UGD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen transition-colors">
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-4 right-4 z-50 max-w-sm hidden no-print">
+    <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 border">
+      <span id="toastIcon">ℹ️</span>
+      <span id="toastMsg">Pesan</span>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN GATE -->
+  <section id="adminAuthGate" class="min-h-screen flex items-center justify-center p-4">
+    <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white shadow-lg shadow-emerald-500/20">
+          ADM
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold text-white">Panel Admin Absensi UGD</h1>
+          <p class="text-xs text-slate-400">Singkron Firebase • Perawat & Bidan</p>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">PIN / Kode Akses Admin</label>
+        <input id="adminPinInput" type="password" required placeholder="Masukkan PIN Admin"
+          class="w-full px-4 py-3 rounded-2xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <p class="text-[11px] text-slate-400 mt-1">Default PIN: <span class="font-mono text-emerald-400">UGD2026</span> (ubah di konfigurasi kode).</p>
+      </div>
+
+      <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition">
+        Masuk Panel Admin
+      </button>
+    </form>
+  </section>
+
+  <!-- MAIN ADMIN DASHBOARD -->
+  <section id="adminDashboard" class="hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- TOP BAR -->
+    <header class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-slate-900 border border-slate-800 p-4 no-print">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white">
+          UGD
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold text-white">Dashboard Admin Absensi Masuk UGD</h1>
+            <span id="adminCurrentVersionTag" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-mono font-bold">v1.0.0</span>
+          </div>
+          <p id="adminActiveShiftInfo" class="text-xs text-slate-400">Memuat konteks shift...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="exportAttendanceCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+          ⬇️ Export CSV
+        </button>
+        <button onclick="adminLogout()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition">
+          Keluar
+        </button>
+      </div>
+    </header>
+
+    <!-- STAT CARDS -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Petugas Terdaftar</p>
+        <p id="kpiTotalUsers" class="text-2xl font-extrabold text-white mt-1">0</p>
+        <p class="text-[11px] text-emerald-400 mt-0.5">Perawat & Bidan</p>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Absen Shift Aktif</p>
+        <p id="kpiActiveShiftCount" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+        <p id="kpiActiveShiftLabel" class="text-[11px] text-slate-400 mt-0.5">-</p>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Total Log Absen</p>
+        <p id="kpiTotalLogs" class="text-2xl font-extrabold text-sky-400 mt-1">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">1x per shift (anti-dobel)</p>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Rincian Pagi / Siang / Malam</p>
+        <p id="kpiShiftBreakdown" class="text-lg font-extrabold text-amber-400 mt-1">0 / 0 / 0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">08–14 • 14–20 • 20–08</p>
+      </div>
+    </div>
+
+    <!-- NAV TABS -->
+    <div class="flex flex-wrap gap-2 no-print">
+      <button data-atab="rekap" onclick="switchAdminTab('rekap')" class="atab-btn px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-emerald-600 text-white">
+        📋 Log & Rekap Absensi
+      </button>
+      <button data-atab="users" onclick="switchAdminTab('users')" class="atab-btn px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-slate-400 border border-slate-800">
+        👥 Data Petugas & Kunci HP
+      </button>
+      <button data-atab="settings" onclick="switchAdminTab('settings')" class="atab-btn px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-slate-400 border border-slate-800">
+        ⚙️ Versi Auto-Update & QR UGD
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: LOG & REKAP ABSENSI ==================== -->
+    <div id="atab-rekap" class="space-y-4">
+      <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Filter & Log Absensi Masuk</h2>
+            <p id="rekapMonthCaption" class="text-xs text-slate-400">
+              Menampilkan rekap penuh bulanan • Tanggal shift malam dini hari (00:00–07:59) masuk ke tanggal mulai malam.
+            </p>
+          </div>
+          <button onclick="resetFilters()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 no-print">
+            Reset Filter
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 no-print">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Bulan Shift</label>
+            <input id="filterBulanShift" type="month" onchange="onFilterBulanChange()"
+              class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Tanggal Shift</label>
+            <input id="filterTanggalShift" type="date" onchange="onFilterTanggalChange()"
+              class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Shift</label>
+            <select id="filterShift" onchange="renderAttendanceTable()"
+              class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white">
+              <option value="ALL">Semua Shift</option>
+              <option value="Pagi">Pagi (08:00–14:00)</option>
+              <option value="Siang">Siang (14:00–20:00)</option>
+              <option value="Malam">Malam (20:00–08:00)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Profesi</label>
+            <select id="filterProfesi" onchange="renderAttendanceTable()"
+              class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white">
+              <option value="ALL">Semua Profesi</option>
+              <option value="Perawat UGD">Perawat UGD</option>
+              <option value="Bidan Jaga">Bidan Jaga</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Cari Nama / ID</label>
+            <input id="filterSearch" type="text" oninput="renderAttendanceTable()" placeholder="Nama atau UGD-..."
+              class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-800">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-800/90 text-slate-300 font-bold">
+              <tr>
+                <th class="py-3 px-3">Tgl Shift</th>
+                <th class="py-3 px-3">Shift</th>
+                <th class="py-3 px-3">ID Unik</th>
+                <th class="py-3 px-3">Nama Petugas</th>
+                <th class="py-3 px-3">Profesi</th>
+                <th class="py-3 px-3">Jam Scan</th>
+                <th class="py-3 px-3">Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody" class="divide-y divide-slate-800 text-slate-200">
+              <tr><td colspan="7" class="py-6 text-center text-slate-400">Memuat data absensi...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REKAP JUMLAH SHIFT PER PETUGAS -->
+      <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-white">Rekap Jumlah Shift Per Petugas</h3>
+          <span id="recapSummaryBadge" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
+            Total: 0 shift
+          </span>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-800">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-800/90 text-slate-300 font-bold">
+              <tr>
+                <th class="py-2.5 px-3">ID Unik</th>
+                <th class="py-2.5 px-3">Nama</th>
+                <th class="py-2.5 px-3">Profesi</th>
+                <th class="py-2.5 px-3 text-center">Pagi</th>
+                <th class="py-2.5 px-3 text-center">Siang</th>
+                <th class="py-2.5 px-3 text-center">Malam</th>
+                <th class="py-2.5 px-3 text-center">Total Shift</th>
+              </tr>
+            </thead>
+            <tbody id="recapPerUserBody" class="divide-y divide-slate-800 text-slate-200">
+              <tr><td colspan="7" class="py-5 text-center text-slate-400">Belum ada data rekap.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: DATA PETUGAS & KUNCI HP ==================== -->
+    <div id="atab-users" class="hidden space-y-4">
+      <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Daftar Petugas Terdaftar (Perawat & Bidan)</h2>
+            <p class="text-xs text-slate-400">Kelola ID Unik, kirim ulang ke Bot WA, atau reset kunci perangkat jika ganti HP.</p>
+          </div>
+          <input id="userSearchInput" type="text" oninput="renderUsersTable()" placeholder="Cari nama / ID / WA..."
+            class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white w-full sm:w-56" />
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-slate-800">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-800/90 text-slate-300 font-bold">
+              <tr>
+                <th class="py-3 px-3">ID Unik</th>
+                <th class="py-3 px-3">Nama & Profesi</th>
+                <th class="py-3 px-3">No. WA</th>
+                <th class="py-3 px-3">Device ID</th>
+                <th class="py-3 px-3">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody" class="divide-y divide-slate-800 text-slate-200">
+              <tr><td colspan="5" class="py-6 text-center text-slate-400">Memuat data petugas...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: VERSI AUTO-UPDATE & QR UGD ==================== -->
+    <div id="atab-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+      <form onsubmit="handleSaveAppVersion(event)" class="rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Firestore: config/app_version</span>
+          <h3 class="text-base font-extrabold text-white mt-0.5">Publish Versi Baru Aplikasi</h3>
+          <p class="text-xs text-slate-400 mt-1">
+            Saat versi disimpan, semua HP petugas yang membuka aplikasi akan otomatis mendeteksi versi baru, membersihkan cache, dan memuat ulang.
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nomor Versi Baru</label>
+          <input id="newVersionInput" type="text" required placeholder="Contoh: 1.0.1 atau 1.1.0"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-mono font-bold text-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Catatan Rilis (Opsional)</label>
+          <input id="releaseNoteInput" type="text" placeholder="Contoh: Update logika shift malam & UI"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/20 transition">
+          🚀 Terbitkan Versi & Auto-Update HP Petugas
+        </button>
+      </form>
+
+      <div class="rounded-3xl bg-slate-900 border border-slate-800 p-5 flex flex-col items-center justify-between space-y-4 text-center">
+        <div>
+          <h3 class="text-base font-extrabold text-white">QR Code Absensi Masuk UGD</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Token: <span id="qrTokenLabel" class="font-mono text-emerald-400">-</span></p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-md">
+          <div id="qrCodeBox"></div>
+        </div>
+
+        <button type="button" onclick="window.print()" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs transition no-print">
+          🖨️ Cetak QR Code Ruangan
+        </button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- FIREBASE SDK (MODULAR v10) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, updateDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
+      authDomain: "absensiugd-46b97.firebaseapp.com",
+      projectId: "absensiugd-46b97",
+      storageBucket: "absensiugd-46b97.firebasestorage.app",
+      messagingSenderId: "1019622789771",
+      appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
+    };
+
+    const ADMIN_PIN = "UGD2026";
+    const QR_VALID_TOKEN = "ABSEN-UGD-SHIFT-VALID";
+    const WA_WEBHOOK_URL = "https://script.google.com/macros/s/GANTI_DEPLOYMENT_ID/exec";
+    const ADMIN_SESSION_KEY = "ugd_admin_auth_v1";
+    const ADMIN_VERSION_KEY = "ugd_admin_app_version_v1";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let allUsers = [];
+    let allAttendance = [];
+    let filteredAttendanceCache = [];
+    let unsubUsers = null;
+    let unsubAtt = null;
+    let unsubVer = null;
+
+    function formatDateYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getShiftContext(now = new Date()) {
+      const hour = now.getHours();
+      const todayYmd = formatDateYMD(now);
+      if (hour >= 8 && hour < 14) return { shift: "Pagi", tanggalShift: todayYmd, jamRange: "08:00–14:00" };
+      if (hour >= 14 && hour < 20) return { shift: "Siang", tanggalShift: todayYmd, jamRange: "14:00–20:00" };
+      if (hour >= 20) return { shift: "Malam", tanggalShift: todayYmd, jamRange: "20:00–08:00" };
+      const yest = new Date(now);
+      yest.setDate(yest.getDate() - 1);
+      return { shift: "Malam", tanggalShift: formatDateYMD(yest), jamRange: "20:00–08:00 (Lanjut Dini Hari)" };
+    }
+
+    window.showToast = function (msg, type = "info") {
+      const toast = document.getElementById("toast");
+      const box = document.getElementById("toastBox");
+      const icon = document.getElementById("toastIcon");
+      const text = document.getElementById("toastMsg");
+      const styles = {
+        success: "bg-emerald-950 text-emerald-200 border-emerald-500/40",
+        error: "bg-rose-950 text-rose-200 border-rose-500/40",
+        warning: "bg-amber-950 text-amber-200 border-amber-500/40",
+        info: "bg-slate-900 text-slate-100 border-slate-700"
+      };
+      const icons = { success: "✅", error: "⛔", warning: "⚠️", info: "ℹ️" };
+      box.className = `px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 border ${styles[type] || styles.info}`;
+      icon.textContent = icons[type] || "ℹ️";
+      text.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._admToast);
+      window._admToast = setTimeout(() => toast.classList.add("hidden"), 3200);
+    };
+
+    window.handleAdminLogin = function (e) {
+      e.preventDefault();
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin !== ADMIN_PIN) {
+        showToast("PIN Admin salah!", "error");
+        return;
+      }
+      sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+      showDashboard();
+      showToast("Berhasil masuk Panel Admin UGD.", "success");
+    };
+
+    window.adminLogout = function () {
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      if (unsubUsers) unsubUsers();
+      if (unsubAtt) unsubAtt();
+      if (unsubVer) unsubVer();
+      document.getElementById("adminDashboard").classList.add("hidden");
+      document.getElementById("adminAuthGate").classList.remove("hidden");
+      document.getElementById("adminPinInput").value = "";
+    };
+
+    function showDashboard() {
+      document.getElementById("adminAuthGate").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+
+      const ctx = getShiftContext(new Date());
+      document.getElementById("adminActiveShiftInfo").textContent =
+        `Shift Aktif: ${ctx.shift} (${ctx.jamRange}) • Tanggal Shift: ${ctx.tanggalShift}`;
+      document.getElementById("kpiActiveShiftLabel").textContent =
+        `${ctx.shift} • ${ctx.tanggalShift}`;
+
+      const bulanInput = document.getElementById("filterBulanShift");
+      if (bulanInput && !bulanInput.value && ctx.tanggalShift) {
+        bulanInput.value = ctx.tanggalShift.slice(0, 7);
+      }
+
+      initQrPreview();
+      subscribeAdminData();
+    }
+
+    window.switchAdminTab = function (tabName) {
+      ["rekap", "users", "settings"].forEach((t) => {
+        document.getElementById(`atab-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".atab-btn").forEach((b) => {
+        const active = b.dataset.atab === tabName;
+        b.className = active
+          ? "atab-btn px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-emerald-600 text-white"
+          : "atab-btn px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-slate-900 text-slate-400 border border-slate-800";
+      });
+    };
+
+    async function clearAdminCachesAndReload(newVer) {
+      localStorage.setItem(ADMIN_VERSION_KEY, newVer);
+      if ("caches" in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        } catch (_) {}
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", newVer);
+      window.location.replace(url.toString());
+    }
+
+    function subscribeAdminData() {
+      unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
+        allUsers = snap.docs.map((d) => d.data());
+        document.getElementById("kpiTotalUsers").textContent = allUsers.length;
+        renderUsersTable();
+      });
+
+      unsubAtt = onSnapshot(collection(db, "absensi"), (snap) => {
+        allAttendance = snap.docs.map((d) => d.data());
+        updateKpis();
+        renderAttendanceTable();
+      });
+
+      unsubVer = onSnapshot(doc(db, "config", "app_version"), (snap) => {
+        if (snap.exists()) {
+          const v = String(snap.data().version || "1.0.0").trim();
+          const tag = v.startsWith("v") ? v : `v${v}`;
+          document.getElementById("adminCurrentVersionTag").textContent = tag;
+          document.getElementById("newVersionInput").value = v.replace(/^v/i, "");
+          if (snap.data().release_note) {
+            document.getElementById("releaseNoteInput").value = snap.data().release_note;
+          }
+          const prevAdminVer = localStorage.getItem(ADMIN_VERSION_KEY);
+          if (prevAdminVer && prevAdminVer !== v) {
+            clearAdminCachesAndReload(v);
+          } else if (!prevAdminVer) {
+            localStorage.setItem(ADMIN_VERSION_KEY, v);
+          }
+        }
+      });
+    }
+
+    function updateKpis() {
+      const ctx = getShiftContext(new Date());
+      let activeShiftCount = 0;
+      let pagi = 0, siang = 0, malam = 0;
+
+      allAttendance.forEach((a) => {
+        if (a.tanggal_shift === ctx.tanggalShift && a.shift === ctx.shift) {
+          activeShiftCount++;
+        }
+        if (a.shift === "Pagi") pagi++;
+        else if (a.shift === "Siang") siang++;
+        else if (a.shift === "Malam") malam++;
+      });
+
+      document.getElementById("kpiActiveShiftCount").textContent = activeShiftCount;
+      document.getElementById("kpiTotalLogs").textContent = allAttendance.length;
+      document.getElementById("kpiShiftBreakdown").textContent = `${pagi} / ${siang} / ${malam}`;
+    }
+
+    window.onFilterBulanChange = function () {
+      const bln = document.getElementById("filterBulanShift").value;
+      const tglInput = document.getElementById("filterTanggalShift");
+      if (bln && tglInput.value && !tglInput.value.startsWith(bln)) {
+        tglInput.value = "";
+      }
+      renderAttendanceTable();
+    };
+
+    window.onFilterTanggalChange = function () {
+      const tgl = document.getElementById("filterTanggalShift").value;
+      const blnInput = document.getElementById("filterBulanShift");
+      if (tgl && tgl.length >= 7) {
+        blnInput.value = tgl.slice(0, 7);
+      }
+      renderAttendanceTable();
+    };
+
+    window.resetFilters = function () {
+      const ctx = getShiftContext(new Date());
+      document.getElementById("filterBulanShift").value = ctx.tanggalShift ? ctx.tanggalShift.slice(0, 7) : "";
+      document.getElementById("filterTanggalShift").value = "";
+      document.getElementById("filterShift").value = "ALL";
+      document.getElementById("filterProfesi").value = "ALL";
+      document.getElementById("filterSearch").value = "";
+      renderAttendanceTable();
+    };
+
+    window.renderAttendanceTable = function () {
+      const bln = document.getElementById("filterBulanShift").value;
+      const tgl = document.getElementById("filterTanggalShift").value;
+      const shf = document.getElementById("filterShift").value;
+      const prf = document.getElementById("filterProfesi").value;
+      const q = document.getElementById("filterSearch").value.trim().toLowerCase();
+
+      const rows = allAttendance.filter((a) => {
+        const tglShift = a.tanggal_shift || "";
+        if (bln && !tglShift.startsWith(bln)) return false;
+        if (tgl && tglShift !== tgl) return false;
+        if (shf !== "ALL" && a.shift !== shf) return false;
+        if (prf !== "ALL" && a.profesi !== prf) return false;
+        if (q) {
+          const hay = `${a.nama || ""} ${a.id_unik || ""} ${a.catatan || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      rows.sort((a, b) =>
+        (a.tanggal_shift || "").localeCompare(b.tanggal_shift || "") ||
+        (a.jam_scan || "").localeCompare(b.jam_scan || "")
+      );
+
+      filteredAttendanceCache = rows;
+
+      const captionEl = document.getElementById("rekapMonthCaption");
+      if (captionEl) {
+        const labelBulan = bln ? `Bulan ${bln}` : "Semua Bulan";
+        const labelTgl = tgl ? ` • Tanggal ${tgl}` : " • Rekap Penuh 1 Bulan";
+        captionEl.textContent = `${labelBulan}${labelTgl} • Shift malam dini hari (00:00–07:59) masuk ke tanggal mulai malam.`;
+      }
+
+      const tbody = document.getElementById("attendanceTableBody");
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">Tidak ada data absensi sesuai filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map((r) => `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-2.5 px-3 font-mono font-bold">${r.tanggal_shift || "-"}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-[11px]">${r.shift || "-"}</span></td>
+            <td class="py-2.5 px-3 font-mono text-slate-300">${r.id_unik || "-"}</td>
+            <td class="py-2.5 px-3 font-bold text-white">${r.nama || "-"}</td>
+            <td class="py-2.5 px-3 text-slate-300">${r.profesi || "-"}</td>
+            <td class="py-2.5 px-3 font-mono text-emerald-400">${r.jam_scan || "-"}</td>
+            <td class="py-2.5 px-3 text-slate-400">${r.catatan || "-"}</td>
+          </tr>
+        `).join("");
+      }
+
+      renderRecapPerUser(rows);
+    };
+
+    function renderRecapPerUser(rows) {
+      const map = new Map();
+      let grandTotal = 0;
+
+      rows.forEach((r) => {
+        const key = r.id_unik || r.nama;
+        if (!map.has(key)) {
+          map.set(key, {
+            id_unik: r.id_unik || "-",
+            nama: r.nama || "-",
+            profesi: r.profesi || "-",
+            Pagi: 0,
+            Siang: 0,
+            Malam: 0,
+            total: 0
+          });
+        }
+        const entry = map.get(key);
+        if (r.shift === "Pagi") entry.Pagi++;
+        else if (r.shift === "Siang") entry.Siang++;
+        else if (r.shift === "Malam") entry.Malam++;
+        entry.total++;
+        grandTotal++;
+      });
+
+      const badge = document.getElementById("recapSummaryBadge");
+      if (badge) {
+        badge.textContent = `Total: ${grandTotal} shift (${map.size} petugas)`;
+      }
+
+      const list = Array.from(map.values()).sort((a, b) => b.total - a.total);
+      const tbody = document.getElementById("recapPerUserBody");
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-5 text-center text-slate-400">Belum ada data rekap.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((u) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2.5 px-3 font-mono">${u.id_unik}</td>
+          <td class="py-2.5 px-3 font-bold text-white">${u.nama}</td>
+          <td class="py-2.5 px-3">${u.profesi}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-amber-400">${u.Pagi}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-sky-400">${u.Siang}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-indigo-400">${u.Malam}</td>
+          <td class="py-2.5 px-3 text-center font-extrabold text-emerald-400">${u.total}</td>
+        </tr>
+      `).join("");
+    }
+
+    window.exportAttendanceCSV = function () {
+      const data = filteredAttendanceCache.length ? filteredAttendanceCache : allAttendance;
+      if (!data.length) {
+        showToast("Tidak ada data untuk di-export.", "warning");
+        return;
+      }
+      const bln = document.getElementById("filterBulanShift").value || "semua-bulan";
+      const headers = ["tanggal_shift", "shift", "id_unik", "nama", "profesi", "jam_scan", "catatan"];
+      const csvLines = [
+        headers.join(","),
+        ...data.map((r) =>
+          headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(",")
+        )
+      ];
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rekap-absen-ugd-${bln}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`File CSV (${bln}) berhasil diunduh.`, "success");
+    };
+
+    window.renderUsersTable = function () {
+      const q = document.getElementById("userSearchInput").value.trim().toLowerCase();
+      const rows = allUsers.filter((u) => {
+        if (!q) return true;
+        return `${u.id_unik || ""} ${u.nama || ""} ${u.no_wa || ""} ${u.profesi || ""}`.toLowerCase().includes(q);
+      });
+
+      const tbody = document.getElementById("usersTableBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada petugas terdaftar.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((u) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2.5 px-3 font-mono font-bold text-emerald-400">${u.id_unik}</td>
+          <td class="py-2.5 px-3">
+            <p class="font-bold text-white">${u.nama}</p>
+            <p class="text-[11px] text-slate-400">${u.profesi}</p>
+          </td>
+          <td class="py-2.5 px-3 font-mono">${u.no_wa || "-"}</td>
+          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-400">${u.device_id || "Belum terkunci"}</td>
+          <td class="py-2.5 px-3 flex flex-wrap gap-1.5">
+            <button onclick="resetUserDevice('${u.id_unik}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-bold text-[11px] hover:bg-amber-500/25">
+              Reset HP
+            </button>
+            <button onclick="resendWaId('${u.id_unik}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-bold text-[11px] hover:bg-emerald-500/25">
+              Kirim WA
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    };
+
+    window.resetUserDevice = async function (idUnik) {
+      try {
+        await updateDoc(doc(db, "users", idUnik), { device_id: "" });
+        showToast(`Kunci perangkat ${idUnik} direset. Bisa login di HP baru.`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal mereset kunci perangkat.", "error");
+      }
+    };
+
+    window.resendWaId = async function (idUnik) {
+      const user = allUsers.find((u) => u.id_unik === idUnik);
+      if (!user || !user.no_wa) return;
+      if (!WA_WEBHOOK_URL || WA_WEBHOOK_URL.includes("GANTI_DEPLOYMENT_ID")) {
+        showToast("Atur WA_WEBHOOK_URL terlebih dahulu.", "warning");
+        return;
+      }
+      try {
+        await fetch(WA_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "send_unique_id",
+            id_unik: user.id_unik,
+            nama: user.nama,
+            profesi: user.profesi,
+            no_wa: user.no_wa
+          })
+        });
+        showToast(`ID ${user.id_unik} dikirim ulang ke WA ${user.no_wa}.`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal memanggil webhook WA.", "error");
+      }
+    };
+
+    window.handleSaveAppVersion = async function (e) {
+      e.preventDefault();
+      const ver = document.getElementById("newVersionInput").value.trim().replace(/^v/i, "");
+      const note = document.getElementById("releaseNoteInput").value.trim();
+      if (!ver) return;
+
+      try {
+        await setDoc(doc(db, "config", "app_version"), {
+          version: ver,
+          release_note: note,
+          updated_at: new Date().toISOString()
+        });
+        localStorage.setItem(ADMIN_VERSION_KEY, ver);
+        showToast(`Versi v${ver} diterbitkan! HP petugas akan otomatis update.`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menyimpan versi ke Firestore.", "error");
+      }
+    };
+
+    function initQrPreview() {
+      document.getElementById("qrTokenLabel").textContent = QR_VALID_TOKEN;
+      const box = document.getElementById("qrCodeBox");
+      box.innerHTML = "";
+      new QRCode(box, {
+        text: QR_VALID_TOKEN,
+        width: 190,
+        height: 190
+      });
+    }
+
+    if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
+      showDashboard();
+    }
+  </script>
+</body>
+</html>

@@ -154,7 +154,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold text-stone-900 truncate">Kalender Jaga Mingguan (Excel)</h1>
             <span id="koordActiveRoleBadge" class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80 text-xs font-bold">Bu Karo & Bidkor</span>
-            <span id="koordVersionTag" class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-mono font-bold">v1.0.0</span>
+            <span id="koordVersionTag" class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs font-mono font-bold">v1.1.0</span>
           </div>
           <p class="text-xs text-stone-500 truncate mt-0.5">Kolom A: Nama Petugas • Kolom B+: Tanggal Per 1 Minggu (P=Pagi, S=Siang, M=Malam)</p>
         </div>
@@ -163,6 +163,12 @@
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <button id="btnSaveSchedule" onclick="saveScheduleToFirestore(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
           💾 Simpan Jadwal
+        </button>
+        <button onclick="openShareCalendarModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+          📤 Bagikan
+        </button>
+        <button onclick="downloadCalendarPNG()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold border border-sky-200/80 transition active:scale-95">
+          🖼️ Simpan PNG
         </button>
         <button onclick="exportWeeklyExcelCSV()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold border border-stone-200 transition active:scale-95">
           ⬇️ Export CSV
@@ -270,6 +276,42 @@
 
   </section>
 
+  <!-- MODAL BAGIKAN KALENDER MODERN -->
+  <div id="shareCalendarModal" class="hidden fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="soft-card w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">Bagikan Jadwal</span>
+          <h3 class="text-base font-extrabold text-stone-900">Bagikan Kalender Jaga Mingguan</h3>
+        </div>
+        <button type="button" onclick="closeShareCalendarModal()" class="w-9 h-9 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="nativeShareCalendar()" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-extrabold text-xs shadow-sm transition active:scale-95">
+          📲 Bagikan (Sistem HP)
+        </button>
+        <button type="button" onclick="shareCalendarWhatsApp()" class="py-3 px-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs transition active:scale-95">
+          💬 Kirim ke WhatsApp
+        </button>
+        <button type="button" onclick="copyCalendarSummaryText()" class="py-2.5 px-3 rounded-2xl bg-stone-50 hover:bg-stone-100 text-stone-800 border border-stone-200 font-bold text-xs transition active:scale-95">
+          📋 Salin Ringkasan Teks
+        </button>
+        <button type="button" onclick="copyCalendarDirectLink()" class="py-2.5 px-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs transition active:scale-95">
+          🔗 Salin Link Mingguan
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-stone-500 mb-1">Pratinjau Teks Jadwal Mingguan</label>
+        <textarea id="sharePreviewTextarea" rows="8" readonly
+          class="w-full p-3 rounded-2xl bg-stone-50 border border-stone-200 text-[11px] font-mono text-stone-700 focus:outline-none"></textarea>
+      </div>
+    </div>
+  </div>
+
   <!-- FIREBASE SDK (MODULAR v10) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -367,6 +409,20 @@
       return list;
     }
 
+    function getFilteredStaffForCurrentView() {
+      const profFilter = document.getElementById("filterProfesiKalender").value;
+      const searchQ = document.getElementById("cariPetugasKalender").value.trim().toLowerCase();
+
+      return [...usersList]
+        .filter((u) => u && u.id_unik)
+        .filter((u) => {
+          if (profFilter !== "ALL" && u.profesi !== profFilter) return false;
+          if (searchQ && !`${u.nama} ${u.id_unik} ${u.profesi}`.toLowerCase().includes(searchQ)) return false;
+          return true;
+        })
+        .sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+    }
+
     window.showToast = function (msg, type = "info") {
       const toast = document.getElementById("toast");
       const box = document.getElementById("toastBox");
@@ -427,11 +483,19 @@
         profFilter.value = "ALL";
       }
 
+      const params = new URLSearchParams(window.location.search);
+      const qBulan = params.get("bulan");
+      const qWeek = params.get("week");
+
       const bulanInput = document.getElementById("bulanJadwalInput");
-      if (!bulanInput.value) {
-        bulanInput.value = getCurrentYearMonth();
+      bulanInput.value = (qBulan && /^\d{4}-\d{2}$/.test(qBulan)) ? qBulan : getCurrentYearMonth();
+
+      const weekSelect = document.getElementById("weekIndexSelect");
+      if (qWeek !== null && ["0", "1", "2", "3", "4"].includes(qWeek)) {
+        weekSelect.value = qWeek;
+      } else {
+        weekSelect.value = String(getCurrentWeekIndexInMonth());
       }
-      document.getElementById("weekIndexSelect").value = String(getCurrentWeekIndexInMonth());
 
       subscribeKoordStreams(bulanInput.value);
     }
@@ -487,7 +551,7 @@
 
       unsubVer = onSnapshot(doc(db, "config", "app_version"), (snap) => {
         if (snap.exists()) {
-          const v = String(snap.data().version || "1.0.0").trim();
+          const v = String(snap.data().version || "1.1.0").trim();
           const tag = document.getElementById("koordVersionTag");
           if (tag) tag.textContent = v.startsWith("v") ? v : `v${v}`;
         }
@@ -554,8 +618,6 @@
     window.renderWeeklyExcelTable = function () {
       const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
       const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
-      const profFilter = document.getElementById("filterProfesiKalender").value;
-      const searchQ = document.getElementById("cariPetugasKalender").value.trim().toLowerCase();
 
       const weekDates = getWeekDates(bulan, weekIdx);
       const rangeBadge = document.getElementById("activeWeekRangeBadge");
@@ -573,15 +635,7 @@
       rangeBadge.textContent = `Rentang: ${firstDate} s/d ${lastDate}`;
       sheetTitle.textContent = `Kalender Jaga Bulan ${bulan} • Minggu ke-${weekIdx + 1} (${firstDate} s/d ${lastDate})`;
 
-      const filteredStaff = [...usersList]
-        .filter((u) => u && u.id_unik)
-        .filter((u) => {
-          if (profFilter !== "ALL" && u.profesi !== profFilter) return false;
-          if (searchQ && !`${u.nama} ${u.id_unik} ${u.profesi}`.toLowerCase().includes(searchQ)) return false;
-          return true;
-        })
-        .sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
-
+      const filteredStaff = getFilteredStaffForCurrentView();
       document.getElementById("excelStaffCountBadge").textContent = `${filteredStaff.length} Petugas`;
 
       const theadHtml = `
@@ -651,6 +705,236 @@
       }).join("");
 
       document.getElementById("weeklyExcelBody").innerHTML = tbodyHtml;
+    };
+
+    function buildShareLink() {
+      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+      const weekIdx = document.getElementById("weekIndexSelect").value || "0";
+      const url = new URL(window.location.href);
+      url.searchParams.set("bulan", bulan);
+      url.searchParams.set("week", weekIdx);
+      return url.toString();
+    }
+
+    function buildShareSummaryText() {
+      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+      const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
+      const weekDates = getWeekDates(bulan, weekIdx);
+      const staffList = getFilteredStaffForCurrentView();
+
+      if (weekDates.length === 0) {
+        return `Kalender Jaga UGD (${bulan}) • Minggu ke-${weekIdx + 1}\nBelum ada tanggal pada minggu ini.\nLink: ${buildShareLink()}`;
+      }
+
+      const headerDates = weekDates.map((w) => String(w.dayNum).padStart(2, "0")).join(" | ");
+      const lines = [
+        `📅 *KALENDER JAGA UGD (MINGGU KE-${weekIdx + 1})*`,
+        `Bulan: *${bulan}* (${weekDates[0].dateStr} s/d ${weekDates[weekDates.length - 1].dateStr})`,
+        `Keterangan: P=Pagi, S=Siang, M=Malam, -=Libur`,
+        `Tgl: ${headerDates}`,
+        `----------------------------------------`
+      ];
+
+      staffList.forEach((u) => {
+        const codes = weekDates.map((w) => {
+          const shf = getAssignedShiftForStaff(w.dateStr, u.id_unik);
+          return shf ? SHIFT_SHORT[shf] : "-";
+        }).join(" | ");
+        lines.push(`• *${u.nama}* (${u.profesi || "-"}): [${codes}]`);
+      });
+
+      lines.push(`----------------------------------------`);
+      lines.push(`Buka kalender: ${buildShareLink()}`);
+      return lines.join("\n");
+    }
+
+    window.openShareCalendarModal = function () {
+      document.getElementById("sharePreviewTextarea").value = buildShareSummaryText();
+      document.getElementById("shareCalendarModal").classList.remove("hidden");
+    };
+
+    window.closeShareCalendarModal = function () {
+      document.getElementById("shareCalendarModal").classList.add("hidden");
+    };
+
+    window.nativeShareCalendar = async function () {
+      const text = buildShareSummaryText();
+      const url = buildShareLink();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Kalender Jaga UGD Mingguan",
+            text,
+            url
+          });
+          showToast("Kalender berhasil dibagikan.", "success");
+        } catch (err) {
+          if (err?.name !== "AbortError") {
+            showToast("Gagal membuka menu bagikan.", "warning");
+          }
+        }
+      } else {
+        await copyCalendarSummaryText();
+        showToast("Perangkat tidak mendukung Share Sheet, teks disalin ke clipboard.", "info");
+      }
+    };
+
+    window.shareCalendarWhatsApp = function () {
+      const text = encodeURIComponent(buildShareSummaryText());
+      window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+    };
+
+    window.copyCalendarSummaryText = async function () {
+      const text = buildShareSummaryText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Ringkasan jadwal mingguan disalin ke clipboard.", "success");
+      } catch {
+        const ta = document.getElementById("sharePreviewTextarea");
+        ta.select();
+        document.execCommand("copy");
+        showToast("Ringkasan jadwal mingguan disalin.", "success");
+      }
+    };
+
+    window.copyCalendarDirectLink = async function () {
+      const link = buildShareLink();
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast("Tautan kalender mingguan berhasil disalin.", "success");
+      } catch {
+        showToast(link, "info");
+      }
+    };
+
+    window.downloadCalendarPNG = function () {
+      const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+      const weekIdx = Number(document.getElementById("weekIndexSelect").value || 0);
+      const weekDates = getWeekDates(bulan, weekIdx);
+      const staffList = getFilteredStaffForCurrentView();
+
+      if (weekDates.length === 0 || staffList.length === 0) {
+        showToast("Tidak ada data mingguan untuk disimpan sebagai PNG.", "warning");
+        return;
+      }
+
+      const nameColW = 240;
+      const dayColW = 96;
+      const totalColW = 90;
+      const headerH = 68;
+      const rowH = 42;
+      const pad = 24;
+      const titleH = 54;
+
+      const canvasW = pad * 2 + nameColW + weekDates.length * dayColW + totalColW;
+      const canvasH = pad * 2 + titleH + headerH + staffList.length * rowH;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = canvasW;
+      canvas.height = canvasH;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(`Kalender Jaga UGD — ${bulan} (Minggu ke-${weekIdx + 1})`, pad, pad + 22);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(`Rentang: ${weekDates[0].dateStr} s/d ${weekDates[weekDates.length - 1].dateStr} • P=Pagi, S=Siang, M=Malam`, pad, pad + 42);
+
+      const tableTop = pad + titleH;
+      let x = pad;
+
+      // Header Nama
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(x, tableTop, nameColW, headerH);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.strokeRect(x, tableTop, nameColW, headerH);
+      ctx.fillStyle = "#0f766e";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("Nama Petugas", x + 12, tableTop + 38);
+      x += nameColW;
+
+      // Header Tanggal
+      weekDates.forEach((wd) => {
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(x, tableTop, dayColW, headerH);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.strokeRect(x, tableTop, dayColW, headerH);
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(wd.headerLabel, x + 8, tableTop + 26);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "10px monospace";
+        ctx.fillText(wd.dateStr, x + 8, tableTop + 46);
+        x += dayColW;
+      });
+
+      // Header Total
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(x, tableTop, totalColW, headerH);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.strokeRect(x, tableTop, totalColW, headerH);
+      ctx.fillStyle = "#0f766e";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText("Total", x + 26, tableTop + 38);
+
+      // Rows
+      staffList.forEach((staff, rIdx) => {
+        const y = tableTop + headerH + rIdx * rowH;
+        let cx = pad;
+        let weekTotal = 0;
+
+        ctx.fillStyle = rIdx % 2 === 0 ? "#ffffff" : "#fafaf9";
+        ctx.fillRect(cx, y, nameColW, rowH);
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.strokeRect(cx, y, nameColW, rowH);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(String(staff.nama || "").slice(0, 26), cx + 10, y + 18);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "10px sans-serif";
+        ctx.fillText(String(staff.profesi || "Petugas"), cx + 10, y + 33);
+        cx += nameColW;
+
+        weekDates.forEach((wd) => {
+          const shf = getAssignedShiftForStaff(wd.dateStr, staff.id_unik);
+          if (shf) weekTotal++;
+          const code = shf ? SHIFT_SHORT[shf] : "-";
+
+          let bg = "#ffffff";
+          let fg = "#94a3b8";
+          if (shf === "Pagi") { bg = "#fef3c7"; fg = "#92400e"; }
+          else if (shf === "Siang") { bg = "#e0f2fe"; fg = "#075985"; }
+          else if (shf === "Malam") { bg = "#e0e7ff"; fg = "#3730a3"; }
+
+          ctx.fillStyle = bg;
+          ctx.fillRect(cx, y, dayColW, rowH);
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.strokeRect(cx, y, dayColW, rowH);
+          ctx.fillStyle = fg;
+          ctx.font = "bold 13px sans-serif";
+          ctx.fillText(code, cx + dayColW / 2 - 4, y + 26);
+          cx += dayColW;
+        });
+
+        ctx.fillStyle = "#f0fdfa";
+        ctx.fillRect(cx, y, totalColW, rowH);
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.strokeRect(cx, y, totalColW, rowH);
+        ctx.fillStyle = "#0f766e";
+        ctx.font = "bold 13px monospace";
+        ctx.fillText(String(weekTotal), cx + totalColW / 2 - 6, y + 26);
+      });
+
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `kalender-jaga-minggu-${weekIdx + 1}-${bulan}.png`;
+      a.click();
+      showToast("Gambar PNG kalender mingguan berhasil diunduh.", "success");
     };
 
     window.autoFillWeekRotation = async function () {

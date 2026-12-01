@@ -199,7 +199,7 @@
         </div>
       </div>
 
-      <!-- REKAP JUMLAH SHIFT PER PETUGAS (SINGKRON BULAN & FILTER) -->
+      <!-- REKAP JUMLAH SHIFT PER PETUGAS -->
       <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm font-extrabold text-white">Rekap Jumlah Shift Per Petugas</h3>
@@ -261,7 +261,6 @@
 
     <!-- ==================== TAB 3: VERSI AUTO-UPDATE & QR UGD ==================== -->
     <div id="atab-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-      <!-- Versi Otomatis Firestore `config/app_version` -->
       <form onsubmit="handleSaveAppVersion(event)" class="rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-4">
         <div>
           <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Firestore: config/app_version</span>
@@ -288,7 +287,6 @@
         </button>
       </form>
 
-      <!-- Cetak QR Code Ruangan UGD -->
       <div class="rounded-3xl bg-slate-900 border border-slate-800 p-5 flex flex-col items-center justify-between space-y-4 text-center">
         <div>
           <h3 class="text-base font-extrabold text-white">QR Code Absensi Masuk UGD</h3>
@@ -314,16 +312,13 @@
       getFirestore, collection, doc, setDoc, updateDoc, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // =========================================================================
-    // 1. KONFIGURASI (HARUS SAMA DENGAN index.html)
-    // =========================================================================
     const firebaseConfig = {
-      apiKey: "GANTI_API_KEY_FIREBASE",
-      authDomain: "GANTI_PROJECT_ID.firebaseapp.com",
-      projectId: "GANTI_PROJECT_ID",
-      storageBucket: "GANTI_PROJECT_ID.appspot.com",
-      messagingSenderId: "GANTI_SENDER_ID",
-      appId: "GANTI_APP_ID"
+      apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
+      authDomain: "absensiugd-46b97.firebaseapp.com",
+      projectId: "absensiugd-46b97",
+      storageBucket: "absensiugd-46b97.firebasestorage.app",
+      messagingSenderId: "1019622789771",
+      appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
     };
 
     const ADMIN_PIN = "UGD2026";
@@ -342,9 +337,6 @@
     let unsubAtt = null;
     let unsubVer = null;
 
-    // =========================================================================
-    // 2. LOGIKA SHIFT (SAMA DENGAN index.html)
-    // =========================================================================
     function formatDateYMD(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
@@ -363,9 +355,6 @@
       return { shift: "Malam", tanggalShift: formatDateYMD(yest), jamRange: "20:00–08:00 (Lanjut Dini Hari)" };
     }
 
-    // =========================================================================
-    // 3. TOAST & AUTH
-    // =========================================================================
     window.showToast = function (msg, type = "info") {
       const toast = document.getElementById("toast");
       const box = document.getElementById("toastBox");
@@ -427,9 +416,6 @@
       subscribeAdminData();
     }
 
-    // =========================================================================
-    // 4. TABS
-    // =========================================================================
     window.switchAdminTab = function (tabName) {
       ["rekap", "users", "settings"].forEach((t) => {
         document.getElementById(`atab-${t}`).classList.toggle("hidden", t !== tabName);
@@ -442,9 +428,6 @@
       });
     };
 
-    // =========================================================================
-    // 5. REAL-TIME FIREBASE SYNC
-    // =========================================================================
     async function clearAdminCachesAndReload(newVer) {
       localStorage.setItem(ADMIN_VERSION_KEY, newVer);
       if ("caches" in window) {
@@ -509,9 +492,6 @@
       document.getElementById("kpiShiftBreakdown").textContent = `${pagi} / ${siang} / ${malam}`;
     }
 
-    // =========================================================================
-    // 6. TABEL LOG & REKAP PER PETUGAS (SINGKRON PILIHAN BULAN)
-    // =========================================================================
     window.onFilterBulanChange = function () {
       const bln = document.getElementById("filterBulanShift").value;
       const tglInput = document.getElementById("filterTanggalShift");
@@ -668,9 +648,6 @@
       showToast(`File CSV (${bln}) berhasil diunduh.`, "success");
     };
 
-    // =========================================================================
-    // 7. KELOLA PETUGAS, KUNCI HP & KIRIM ULANG ID WA
-    // =========================================================================
     window.renderUsersTable = function () {
       const q = document.getElementById("userSearchInput").value.trim().toLowerCase();
       const rows = allUsers.filter((u) => {
@@ -742,9 +719,6 @@
       }
     };
 
-    // =========================================================================
-    // 8. PUBLISH VERSI AUTO-UPDATE & QR PREVIEW
-    // =========================================================================
     window.handleSaveAppVersion = async function (e) {
       e.preventDefault();
       const ver = document.getElementById("newVersionInput").value.trim().replace(/^v/i, "");
@@ -776,9 +750,6 @@
       });
     }
 
-    // =========================================================================
-    // 9. INIT
-    // =========================================================================
     if (sessionStorage.getItem(ADMIN_SESSION_KEY) === "1") {
       showDashboard();
     }

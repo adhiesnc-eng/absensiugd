@@ -97,7 +97,7 @@
   <!-- TOAST -->
   <div id="toast" class="fixed top-4 right-4 z-50 max-w-md hidden no-print">
     <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 border">
-      <span id="toastIcon">ℹ️</span>
+      <span id="toastIcon">  </span>
       <span id="toastMsg">Pesan</span>
     </div>
   </div>
@@ -159,22 +159,22 @@
 
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <button onclick="openAddShiftModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-          ➕ Tambah Shift
+            Tambah Shift
         </button>
         <button id="btnSaveSchedule" onclick="saveScheduleToFirestore(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-          💾 Simpan Jadwal
+            Simpan Jadwal
         </button>
         <button onclick="openShareCalendarModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
-          📤 Bagikan ke Grup
+            Bagikan ke Grup
         </button>
         <button onclick="downloadCalendarPNG()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold border border-sky-200/80 transition active:scale-95">
-          🖼️ Simpan PNG
+             Simpan PNG
         </button>
         <button onclick="exportWeeklyExcelCSV()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold border border-stone-200 transition active:scale-95">
-          ⬇️ Export CSV
+             Export CSV
         </button>
         <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200/80 transition active:scale-95">
-          🖨️ Cetak / PDF
+             Cetak / PDF
         </button>
         <button onclick="koordLogout()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200/70 transition active:scale-95">
           Keluar
@@ -196,7 +196,7 @@
             <label class="block text-[11px] font-bold text-stone-500 mb-1">Pekan (Senin–Minggu)</label>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="stepWeek(-1)" class="px-2.5 py-2 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-bold text-stone-700 transition">
-                ◀
+                 
               </button>
               <select id="weekIndexSelect" onchange="renderWeeklyExcelTable()"
                 class="px-3 py-2 rounded-xl bg-teal-50/80 border border-teal-200 text-xs font-bold text-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500/30">
@@ -207,7 +207,7 @@
                 <option value="4">Pekan ke-5</option>
               </select>
               <button type="button" onclick="stepWeek(1)" class="px-2.5 py-2 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-xs font-bold text-stone-700 transition">
-                ▶
+                 
               </button>
             </div>
           </div>
@@ -231,10 +231,10 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="autoFillWeekRotation()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-xs font-bold transition active:scale-95">
-            🔄 Auto-Isi 7 Hari Ini
+              Auto-Isi 7 Hari Ini
           </button>
           <button onclick="clearCurrentWeekSchedule()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/80 text-xs font-bold transition active:scale-95">
-            🗑️ Kosongkan 7 Hari Ini
+               Kosongkan 7 Hari Ini
           </button>
         </div>
       </div>
@@ -242,13 +242,13 @@
       <!-- LEGENDA WARNA SHIFT, IZIN & CUTI -->
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-2.5 border-t border-stone-100">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold">🟡 P = Pagi</span>
-          <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-bold">🔵 S = Siang</span>
-          <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold">🟣 M = Malam</span>
-          <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-900 border border-orange-300 font-bold">🟠 I = Izin</span>
-          <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 font-bold">🔴 C = Cuti</span>
-          <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 border border-stone-200 font-semibold">⚪ - = Kosong</span>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold"><b>✓</b> = Absen masuk</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold">  P = Pagi</span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 border border-sky-300 font-bold">  S = Siang</span>
+          <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold">  M = Malam</span>
+          <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-900 border border-orange-300 font-bold">  I = Izin</span>
+          <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 font-bold">  C = Cuti</span>
+          <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 border border-stone-200 font-semibold">  - = Kosong</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold"><b> </b> = Absen masuk</span>
         </div>
         <span id="activeWeekRangeBadge" class="font-mono font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">Rentang: -</span>
       </div>
@@ -264,7 +264,7 @@
             </span>
             <h2 id="excelSheetTitle" class="text-sm sm:text-base font-extrabold text-stone-900">Kalender Jaga Mingguan (Senin–Minggu)</h2>
           </div>
-          <p class="text-xs text-stone-500 mt-0.5">Klik sel untuk rotasi ( - → P → S → M → I → C → - ) atau gunakan tombol <b>➕ Tambah Shift</b> untuk pengganti cuti/izin.</p>
+          <p class="no-print text-xs text-stone-500 mt-0.5">Klik sel untuk rotasi ( -   P   S   M   I   C   - ) atau gunakan tombol <b>  Tambah Shift</b> untuk pengganti cuti/izin.</p>
         </div>
         <span id="excelStaffCountBadge" class="px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/70 text-[11px] font-bold">
           0 Petugas
@@ -294,7 +294,7 @@
           <h3 class="text-base font-extrabold text-stone-900">Tambah Shift Petugas</h3>
         </div>
         <button type="button" onclick="closeAddShiftModal()" class="w-9 h-9 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold flex items-center justify-center">
-          ✕
+           
         </button>
       </div>
 
@@ -309,9 +309,9 @@
         <label class="block text-xs font-bold text-stone-700 mb-1">Shift Tambahan / Pengganti</label>
         <select id="addShiftTypeSelect" required
           class="w-full px-3.5 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
-          <option value="Pagi">🟡 Pagi (P)</option>
-          <option value="Siang">🔵 Siang (S)</option>
-          <option value="Malam">🟣 Malam (M)</option>
+          <option value="Pagi">  Pagi (P)</option>
+          <option value="Siang">  Siang (S)</option>
+          <option value="Malam">  Malam (M)</option>
         </select>
       </div>
 
@@ -331,8 +331,8 @@
           </select>
           <select id="leaveReasonSelect"
             class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
-            <option value="Izin">🟠 Izin (I)</option>
-            <option value="Cuti">🔴 Cuti (C)</option>
+            <option value="Izin">  Izin (I)</option>
+            <option value="Cuti">  Cuti (C)</option>
           </select>
         </div>
       </div>
@@ -357,22 +357,22 @@
           <h3 class="text-base font-extrabold text-stone-900">Bagikan Kalender Jaga Mingguan</h3>
         </div>
         <button type="button" onclick="closeShareCalendarModal()" class="w-9 h-9 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold flex items-center justify-center">
-          ✕
+           
         </button>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" onclick="nativeShareCalendar()" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-extrabold text-xs shadow-sm transition active:scale-95">
-          📲 Bagikan (Sistem HP)
+            Bagikan (Sistem HP)
         </button>
         <button type="button" onclick="shareCalendarWhatsApp()" class="py-3 px-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs transition active:scale-95">
-          💬 Kirim ke WhatsApp
+            Kirim ke WhatsApp
         </button>
         <button type="button" onclick="copyCalendarSummaryText()" class="py-2.5 px-3 rounded-2xl bg-stone-50 hover:bg-stone-100 text-stone-800 border border-stone-200 font-bold text-xs transition active:scale-95">
-          📋 Salin Ringkasan Teks
+            Salin Ringkasan Teks
         </button>
         <button type="button" onclick="copyCalendarDirectLink()" class="py-2.5 px-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs transition active:scale-95">
-          🔗 Salin Link Mingguan
+            Salin Link Mingguan
         </button>
       </div>
 
@@ -421,7 +421,7 @@
     const WORK_SHIFTS = ["Pagi", "Siang", "Malam"];
     const SHIFT_CYCLE = ["", "Pagi", "Siang", "Malam", "Izin", "Cuti"];
     const SHIFT_SHORT = { Pagi: "P", Siang: "S", Malam: "M", Izin: "I", Cuti: "C" };
-    const SHIFT_EMOJI = { Pagi: "🟡", Siang: "🔵", Malam: "🟣", Izin: "🟠", Cuti: "🔴" };
+    const SHIFT_EMOJI = { Pagi: " ", Siang: " ", Malam: " ", Izin: " ", Cuti: " " };
     const MONTH_SHORT_ID = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     const DAY_SHORT_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
@@ -574,9 +574,9 @@
         warning: "bg-amber-50 text-amber-800 border-amber-200",
         info: "bg-white text-stone-800 border-stone-200"
       };
-      const icons = { success: "✅", error: "⛔", warning: "⚠️", info: "ℹ️" };
+      const icons = { success: " ", error: " ", warning: "  ", info: "  " };
       box.className = `px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 border ${styles[type] || styles.info}`;
-      icon.textContent = icons[type] || "ℹ️";
+      icon.textContent = icons[type] || "  ";
       text.textContent = msg;
       toast.classList.remove("hidden");
       clearTimeout(window._kjdToast);
@@ -913,7 +913,7 @@
                 title="Klik untuk ganti status (${wd.dateStr})"
                 class="w-full py-2 px-1.5 rounded-xl text-xs transition active:scale-95 flex items-center justify-center gap-1 ${cellStyle}">
                 <span>${dot} ${code}</span>
-                ${hadir ? `<span class="text-[10px] text-emerald-700 font-black">✓</span>` : ""}
+                ${hadir ? `<span class="text-[10px] text-emerald-700 font-black"> </span>` : ""}
               </button>
             </td>
           `;
@@ -951,9 +951,9 @@
       const staffList = getFilteredStaffForCurrentView();
 
       const lines = [
-        `📅 *KALENDER JAGA UGD (${spanText.toUpperCase()})*`,
+        `  *KALENDER JAGA UGD (${spanText.toUpperCase()})*`,
         `Pekan ke-${weekIdx + 1} • 7 Hari (${weekDates[0].dateStr} s/d ${weekDates[6].dateStr})`,
-        `Kode: 🟡P=Pagi | 🔵S=Siang | 🟣M=Malam | 🟠I=Izin | 🔴C=Cuti | ⚪-=Kosong`,
+        `Kode:  P=Pagi |  S=Siang |  M=Malam |  I=Izin |  C=Cuti |  -=Kosong`,
         `========================================`
       ];
 
@@ -961,10 +961,10 @@
         const perDay = weekDates.map((w) => {
           const tgl = String(w.dayNum).padStart(2, "0");
           const code = getAssignedCodeForStaff(w.dateStr, u.id_unik);
-          if (!code) return `${tgl}:⚪-`;
+          if (!code) return `${tgl}: -`;
           return `${tgl}:${SHIFT_EMOJI[code]}*${SHIFT_SHORT[code]}*`;
         }).join("  ");
-        lines.push(`👤 *${u.nama}* (${u.profesi || "-"})\n   ${perDay}`);
+        lines.push(`  *${u.nama}* (${u.profesi || "-"})\n   ${perDay}`);
       });
 
       lines.push(`========================================`);

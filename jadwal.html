@@ -98,7 +98,7 @@
 <body class="bg-[#fafaf9] text-stone-800 min-h-screen">
 
   <!-- TOAST -->
-  <div id="toast" class="fixed top-4 right-4 z-50 max-w-sm hidden no-print">
+  <div id="toast" class="fixed top-4 right-4 z-50 max-w-md hidden no-print">
     <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-lg text-xs font-semibold flex items-center gap-2 border">
       <span id="toastIcon">ℹ️</span>
       <span id="toastMsg">Pesan</span>
@@ -161,7 +161,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button onclick="saveScheduleToFirestore(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
+        <button id="btnSaveSchedule" onclick="saveScheduleToFirestore(true)" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition active:scale-95">
           💾 Simpan Jadwal
         </button>
         <button onclick="exportWeeklyExcelCSV()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold border border-stone-200 transition active:scale-95">
@@ -316,6 +316,32 @@
       return Math.min(4, Math.floor((dayOfMonth - 1) / 7));
     }
 
+    function sanitizeDaysPayload(daysObj) {
+      const cleanDays = {};
+      if (!daysObj || typeof daysObj !== "object") return cleanDays;
+      Object.keys(daysObj).forEach((dateKey) => {
+        const entry = daysObj[dateKey] || {};
+        cleanDays[dateKey] = {
+          Pagi: Array.isArray(entry.Pagi) ? entry.Pagi.map((x) => ({
+            id_unik: String(x?.id_unik || ""),
+            nama: String(x?.nama || ""),
+            profesi: String(x?.profesi || "Petugas UGD")
+          })).filter((x) => x.id_unik) : [],
+          Siang: Array.isArray(entry.Siang) ? entry.Siang.map((x) => ({
+            id_unik: String(x?.id_unik || ""),
+            nama: String(x?.nama || ""),
+            profesi: String(x?.profesi || "Petugas UGD")
+          })).filter((x) => x.id_unik) : [],
+          Malam: Array.isArray(entry.Malam) ? entry.Malam.map((x) => ({
+            id_unik: String(x?.id_unik || ""),
+            nama: String(x?.nama || ""),
+            profesi: String(x?.profesi || "Petugas UGD")
+          })).filter((x) => x.id_unik) : []
+        };
+      });
+      return cleanDays;
+    }
+
     function getWeekDates(bulan, weekIdx) {
       const [yearStr, monthStr] = bulan.split("-");
       const year = Number(yearStr);
@@ -358,7 +384,7 @@
       text.textContent = msg;
       toast.classList.remove("hidden");
       clearTimeout(window._kjdToast);
-      window._kjdToast = setTimeout(() => toast.classList.add("hidden"), 3000);
+      window._kjdToast = setTimeout(() => toast.classList.add("hidden"), 4500);
     };
 
     window.handleKoordLogin = function (e) {
@@ -425,16 +451,23 @@
 
     function subscribeScheduleDoc(bulan) {
       if (unsubSched) unsubSched();
-      unsubSched = onSnapshot(doc(db, "jadwal_jaga", bulan), (snap) => {
-        if (!snap.exists()) {
-          monthScheduleMap = {};
+      unsubSched = onSnapshot(
+        doc(db, "jadwal_jaga", bulan),
+        (snap) => {
+          if (!snap.exists()) {
+            monthScheduleMap = {};
+            renderWeeklyExcelTable();
+            return;
+          }
+          const data = snap.data();
+          monthScheduleMap = (data && typeof data.days === "object" && data.days !== null) ? data.days : {};
           renderWeeklyExcelTable();
-          return;
+        },
+        (err) => {
+          console.error("Snapshot jadwal_jaga error:", err);
+          showToast(`Gagal baca jadwal: ${err.code || err.message}`, "error");
         }
-        const data = snap.data();
-        monthScheduleMap = (data && typeof data.days === "object" && data.days !== null) ? data.days : {};
-        renderWeeklyExcelTable();
-      });
+      );
     }
 
     function subscribeKoordStreams(bulan) {
@@ -668,19 +701,26 @@
 
     window.saveScheduleToFirestore = async function (showSuccessToast = true) {
       const bulan = document.getElementById("bulanJadwalInput").value || getCurrentYearMonth();
+      const btn = document.getElementById("btnSaveSchedule");
+      if (btn) btn.disabled = true;
+
       try {
+        const cleanDays = sanitizeDaysPayload(monthScheduleMap);
         await setDoc(doc(db, "jadwal_jaga", bulan), {
-          bulan,
-          days: monthScheduleMap,
-          updated_by: sessionStorage.getItem(KOORD_ROLE_KEY) || "Bu Karo & Bidkor",
+          bulan: String(bulan),
+          days: cleanDays,
+          updated_by: String(sessionStorage.getItem(KOORD_ROLE_KEY) || "Bu Karo & Bidkor"),
           updated_at: new Date().toISOString()
         });
         if (showSuccessToast) {
           showToast(`Jadwal mingguan bulan ${bulan} tersimpan ke Firebase.`, "success");
         }
       } catch (err) {
-        console.error(err);
-        showToast("Gagal menyimpan jadwal ke Firebase.", "error");
+        console.error("Gagal simpan jadwal_jaga:", err);
+        const code = err?.code ? `[${err.code}] ` : "";
+        showToast(`Gagal simpan ke Firebase: ${code}${err?.message || "Periksa Firestore Rules"}`, "error");
+      } finally {
+        if (btn) btn.disabled = false;
       }
     };
 

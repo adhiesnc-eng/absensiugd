@@ -1,7 +1,24 @@
-var CACHE_NAME = "ugd-absensi-masuk-v1";
+var CACHE_NAME = "ugd-absensi-jaga-v2";
+var PRECACHE_URLS = [
+  "./",
+  "./index.html",
+  "https://cdn.tailwindcss.com",
+  "https://unpkg.com/html5-qrcode",
+  "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+];
 
 self.addEventListener("install", function (event) {
-  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(function (cache) {
+      return Promise.allSettled(
+        PRECACHE_URLS.map(function (url) {
+          return cache.add(url);
+        })
+      );
+    }).then(function () {
+      return self.skipWaiting();
+    })
+  );
 });
 
 self.addEventListener("activate", function (event) {
@@ -19,8 +36,21 @@ self.addEventListener("activate", function (event) {
 
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
+  var reqUrl = event.request.url || "";
+  if (reqUrl.indexOf("firestore.googleapis.com") !== -1 || reqUrl.indexOf("google.com/macros") !== -1) {
+    return;
+  }
+
   event.respondWith(
-    fetch(event.request).catch(function () {
+    fetch(event.request).then(function (networkResponse) {
+      if (networkResponse && (networkResponse.status === 200 || networkResponse.type === "opaque")) {
+        var cloned = networkResponse.clone();
+        caches.open(CACHE_NAME).then(function (cache) {
+          cache.put(event.request, cloned);
+        });
+      }
+      return networkResponse;
+    }).catch(function () {
       return caches.match(event.request);
     })
   );

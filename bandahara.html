@@ -79,7 +79,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold text-white truncate">Pencairan Uang Jaga Bulanan UGD</h1>
-            <span id="bendaharaVersionTag" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-mono font-bold">v1.0.0</span>
+            <span id="bendaharaVersionTag" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-mono font-bold">v1.4.0</span>
           </div>
           <p id="bendaharaSyncInfo" class="text-xs text-slate-400 truncate">Sinkron real-time Firebase (users, absensi & pencairan_jaga)</p>
         </div>
@@ -104,7 +104,7 @@
     <!-- KPI RINGKASAN PENCAIRAN -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-        <p class="text-xs text-slate-400 font-semibold">Total Dana Bulanan</p>
+        <p id="labelDanaBulanan" class="text-xs text-slate-400 font-semibold">Total Dana Bulanan</p>
         <p id="kpiDanaBulanan" class="text-lg sm:text-xl font-extrabold text-white mt-1">Rp 0</p>
         <p id="kpiPeriodeLabel" class="text-[11px] text-emerald-400 mt-0.5">Periode -</p>
       </div>
@@ -119,7 +119,7 @@
         <p id="kpiPetugasAktif" class="text-[11px] text-slate-400 mt-0.5">0 petugas jaga</p>
       </div>
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-        <p class="text-xs text-slate-400 font-semibold">Sisa / Selisih Dana</p>
+        <p id="labelSisaDana" class="text-xs text-slate-400 font-semibold">Sisa / Selisih Dana</p>
         <p id="kpiSisaDana" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-1">Rp 0</p>
         <p id="kpiStatusCairSummary" class="text-[11px] text-slate-400 mt-0.5">0 cair • 0 belum cair</p>
       </div>
@@ -129,9 +129,14 @@
     <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-extrabold text-white">Pengaturan Bulan & Skema Pembagian Uang Jaga</h2>
-          <p class="text-xs text-slate-400">
-            Tarif & pengaturan otomatis tersimpan di perangkat serta dapat disinkronkan ke Firebase per bulan.
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm font-extrabold text-white">Pengaturan Bulan & Skema Pembagian Uang Jaga</h2>
+            <span id="badgeModePembagian" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">
+              Tarif per Shift
+            </span>
+          </div>
+          <p id="catatanModePembagian" class="text-xs text-slate-400 mt-0.5">
+            Nominal dihitung dari akumulasi tarif per shift masing-masing petugas.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -254,6 +259,7 @@
       appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
     };
 
+    const LOCAL_APP_VERSION = "1.4.0";
     const BENDAHARA_PIN = "BND2026";
     const WA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz4lDvCLUDXxQaVMNLA14dulLIVMtOemJkyWSSJxWLoPEVh1UxH8waIJ2JQ4X-mNm_C/exec";
     const BENDAHARA_SESSION_KEY = "ugd_bendahara_auth_v1";
@@ -279,6 +285,29 @@
     let unsubAtt = null;
     let unsubVer = null;
     let unsubMonthPayout = null;
+
+    function formatVersionTag(ver) {
+      const clean = String(ver || LOCAL_APP_VERSION).trim();
+      if (!clean) return `v${LOCAL_APP_VERSION}`;
+      return clean.startsWith("v") ? clean : `v${clean}`;
+    }
+
+    function getModeMeta(mode) {
+      if (mode === "proporsional_dana") {
+        return {
+          modeLabel: "Bagi Dana Proporsional",
+          danaLabel: "Total Dana Bulanan",
+          sisaLabel: "Sisa Pagu Dana",
+          catatan: "Total dana bulanan dibagi proporsional berdasarkan jumlah shift masing-masing petugas."
+        };
+      }
+      return {
+        modeLabel: "Tarif per Shift",
+        danaLabel: "Anggaran Acuan Bulanan",
+        sisaLabel: "Selisih vs Anggaran Acuan",
+        catatan: "Nominal dihitung dari akumulasi tarif per shift (Pagi, Siang, Malam) masing-masing petugas."
+      };
+    }
 
     function formatRupiah(num) {
       const n = Number(num || 0);
@@ -392,6 +421,9 @@
       document.getElementById("bendaharaAuthGate").classList.add("hidden");
       document.getElementById("bendaharaDashboard").classList.remove("hidden");
 
+      const verTag = document.getElementById("bendaharaVersionTag");
+      if (verTag) verTag.textContent = formatVersionTag(LOCAL_APP_VERSION);
+
       const localCfg = loadSavedLocalConfig();
       applyConfigToInputs(localCfg);
 
@@ -467,10 +499,11 @@
       });
 
       unsubVer = onSnapshot(doc(db, "config", "app_version"), (snap) => {
-        if (snap.exists()) {
-          const v = String(snap.data().version || "1.0.0").trim();
-          const tag = document.getElementById("bendaharaVersionTag");
-          if (tag) tag.textContent = v.startsWith("v") ? v : `v${v}`;
+        const tag = document.getElementById("bendaharaVersionTag");
+        if (tag) {
+          tag.textContent = snap.exists()
+            ? formatVersionTag(snap.data().version)
+            : formatVersionTag(LOCAL_APP_VERSION);
         }
       });
     }
@@ -518,6 +551,7 @@
     window.recalculatePayout = function () {
       const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
       const mode = document.getElementById("modePembagian").value;
+      const modeMeta = getModeMeta(mode);
       const totalDana = Math.max(0, Number(document.getElementById("totalDanaInput").value || 0));
       const tarifPagi = Math.max(0, Number(document.getElementById("tarifPagiInput").value || 0));
       const tarifSiang = Math.max(0, Number(document.getElementById("tarifSiangInput").value || 0));
@@ -609,6 +643,11 @@
       const cairCount = rows.filter((r) => r.is_cair && r.total_shift > 0).length;
       const activeStaffCount = rows.filter((r) => r.total_shift > 0).length;
 
+      document.getElementById("labelDanaBulanan").textContent = modeMeta.danaLabel;
+      document.getElementById("labelSisaDana").textContent = modeMeta.sisaLabel;
+      document.getElementById("badgeModePembagian").textContent = modeMeta.modeLabel;
+      document.getElementById("catatanModePembagian").textContent = modeMeta.catatan;
+
       document.getElementById("kpiDanaBulanan").textContent = formatRupiah(totalDana);
       document.getElementById("kpiPeriodeLabel").textContent = `Bulan ${bulan}`;
       document.getElementById("kpiTotalShiftBulan").textContent = `${bulanPagi + bulanSiang + bulanMalam} Shift`;
@@ -620,7 +659,7 @@
 
       document.getElementById("payoutCountBadge").textContent = `${rows.length} Petugas`;
       document.getElementById("payoutTableSubtitle").textContent =
-        `Bulan ${bulan} • Mode: ${mode === "proporsional_dana" ? "Bagi Dana Proporsional" : "Tarif per Shift"}`;
+        `Bulan ${bulan} • Mode: ${modeMeta.modeLabel}`;
 
       const tbody = document.getElementById("payoutTableBody");
       if (rows.length === 0) {

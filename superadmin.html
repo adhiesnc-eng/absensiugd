@@ -491,7 +491,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot
+      getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, query, where, getDocs, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -521,6 +521,28 @@
     let unsubAtt = null;
     let unsubVer = null;
     let unsubQr = null;
+
+    function buildAbsensiDocId(idUnik, tanggalShift, shift) {
+      const cleanId = String(idUnik || "").trim();
+      const cleanTgl = String(tanggalShift || "").trim();
+      const cleanShift = String(shift || "").trim();
+      return `${cleanId}_${cleanTgl}_${cleanShift}`;
+    }
+
+    async function cleanupDuplicateAbsensiDocs(keepDocId, idUnik, tanggalShift, shift) {
+      const dupQuery = query(
+        collection(db, "absensi"),
+        where("id_unik", "==", String(idUnik || "").trim()),
+        where("tanggal_shift", "==", String(tanggalShift || "").trim()),
+        where("shift", "==", String(shift || "").trim())
+      );
+      const snap = await getDocs(dupQuery);
+      for (const d of snap.docs) {
+        if (d.id !== keepDocId) {
+          await deleteDoc(doc(db, "absensi", d.id));
+        }
+      }
+    }
 
     function normalizeWa(raw) {
       let num = String(raw || "").replace(/\D/g, "");
@@ -1068,13 +1090,35 @@
 
       try {
         if (docId) {
-          await updateDoc(doc(db, "absensi", docId), {
-            tanggal_shift: tanggalShift,
-            shift,
-            jam_scan: jamScan,
-            catatan,
-            updated_at: new Date().toISOString()
-          });
+          const existingRec = allAttendance.find((a) => a._id === docId);
+          const staffId = existingRec?.id_unik || "";
+          const standardDocId = staffId ? buildAbsensiDocId(staffId, tanggalShift, shift) : docId;
+
+          if (staffId && standardDocId !== docId) {
+            await setDoc(doc(db, "absensi", standardDocId), {
+              id_unik: staffId,
+              nama: existingRec?.nama || "",
+              profesi: existingRec?.profesi || "Petugas UGD",
+              tanggal_shift: tanggalShift,
+              shift,
+              jam_scan: jamScan,
+              catatan,
+              updated_at: new Date().toISOString()
+            }, { merge: true });
+            await deleteDoc(doc(db, "absensi", docId));
+            await cleanupDuplicateAbsensiDocs(standardDocId, staffId, tanggalShift, shift);
+          } else {
+            await updateDoc(doc(db, "absensi", docId), {
+              tanggal_shift: tanggalShift,
+              shift,
+              jam_scan: jamScan,
+              catatan,
+              updated_at: new Date().toISOString()
+            });
+            if (staffId) {
+              await cleanupDuplicateAbsensiDocs(docId, staffId, tanggalShift, shift);
+            }
+          }
           showToast("Data absensi berhasil diperbarui.", "success");
         } else {
           const staffId = document.getElementById("attStaffSelect").value;
@@ -1084,7 +1128,8 @@
             return;
           }
 
-          await addDoc(collection(db, "absensi"), {
+          const standardDocId = buildAbsensiDocId(staff.id_unik, tanggalShift, shift);
+          await setDoc(doc(db, "absensi", standardDocId), {
             id_unik: staff.id_unik,
             nama: staff.nama,
             profesi: staff.profesi || "Petugas UGD",
@@ -1092,9 +1137,13 @@
             shift,
             jam_scan: jamScan,
             catatan,
-            created_at: new Date().toISOString()
-          });
-          showToast(`Absensi ${staff.nama} berhasil ditambahkan.`, "success");
+            sumber: "superadmin_manual",
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+          }, { merge: true });
+
+          await cleanupDuplicateAbsensiDocs(standardDocId, staff.id_unik, tanggalShift, shift);
+          showToast(`Absensi ${staff.nama} (${standardDocId}) tersimpan.`, "success");
         }
         closeAttendanceModal();
       } catch (err) {

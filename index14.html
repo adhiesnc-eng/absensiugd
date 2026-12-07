@@ -1,0 +1,3214 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Absensi Jaga UGD" />
+  <title>Absensi Jaga UGD — Perawat & Bidan</title>
+
+  <link id="pwaManifestLink" rel="manifest" href="manifest.json" />
+  <link id="appleIconLink" rel="apple-touch-icon" href="" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overscroll-behavior-x: none;
+      overscroll-behavior-y: contain;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 100vw;
+      min-height: 100dvh;
+      overflow-x: clip;
+      position: relative;
+    }
+    @media (min-width: 640px) {
+      .app-shell { max-width: 42rem; margin: 0 auto; }
+    }
+    @media (min-width: 1024px) {
+      .app-shell { max-width: 64rem; margin: 0 auto; }
+    }
+    .glass-card { backdrop-filter: blur(12px); }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes scanLaser {
+      0%, 100% { top: 14%; opacity: 0.45; }
+      50% { top: 82%; opacity: 1; }
+    }
+    .spinner { animation: spinSlow 0.8s linear infinite; }
+    .popup-anim { animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .scan-laser { animation: scanLaser 2.2s ease-in-out infinite; }
+    #reader video {
+      border-radius: 1rem;
+      object-fit: cover;
+      width: 100% !important;
+      min-height: 250px;
+    }
+    #reader__scan_region img { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 transition-colors duration-200">
+  <div class="app-shell bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-between shadow-2xl">
+
+    <!-- TOP HEADER -->
+    <header class="sticky top-0 z-30 w-full bg-white/95 dark:bg-slate-900/95 glass-card border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-teal-600 to-cyan-700 border border-rose-400/30 flex items-center justify-center text-white text-xs sm:text-sm font-extrabold shadow-lg shadow-teal-600/20">
+          UGD
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <h1 class="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900 dark:text-white truncate">Absensi Jaga UGD</h1>
+            <span id="appVersionBadge" class="shrink-0 px-1.5 py-0.5 rounded-md bg-teal-500/15 text-teal-600 dark:text-cyan-300 text-[10px] font-mono font-bold">v1.1.0</span>
+          </div>
+          <p id="liveClockHeader" class="text-[10px] sm:text-[11px] font-medium text-teal-600 dark:text-cyan-400 truncate">Memuat waktu...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="btnInstallHeader" onclick="triggerInstallApp()" title="Install Aplikasi" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] sm:text-xs font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
+          <span>📲</span>
+          <span class="hidden md:inline">Install</span>
+        </button>
+        <button onclick="openMemoModal()" title="Memo Cara Kerja" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-teal-500/10 text-teal-600 dark:text-cyan-300 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 active:scale-95 transition">
+          <span>📖</span>
+          <span class="hidden md:inline">Memo</span>
+        </button>
+        <button onclick="toggleTheme()" title="Ganti Tema" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 text-xs active:scale-95 transition">
+          <span id="themeIcon">☀️</span>
+        </button>
+        <button id="btnLogoutTop" onclick="logoutUser()" class="hidden px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[11px] sm:text-xs font-bold hover:bg-rose-500/20 active:scale-95 transition">
+          Keluar
+        </button>
+      </div>
+    </header>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] hidden">
+      <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 border">
+        <span id="toastIcon">ℹ️</span>
+        <span id="toastMsg">Pesan</span>
+      </div>
+    </div>
+
+    <!-- MODAL PEMULIHAN AKSES MANDIRI (LUPA ID / GANTI HP) -->
+    <div id="recoveryModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="popup-anim w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-2xl">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-600 dark:text-cyan-400">Pemulihan Akun Mandiri</span>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Lupa ID / Ganti HP</h3>
+          </div>
+          <button type="button" onclick="closeRecoveryModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold flex items-center justify-center">
+            ✕
+          </button>
+        </div>
+
+        <div id="recStep1" class="space-y-3">
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Masukkan nomor WhatsApp terdaftar untuk menerima kode OTP dan memindahkan kunci perangkat ke HP ini.
+          </p>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor WhatsApp Terdaftar</label>
+            <input id="recWaInput" type="tel" placeholder="0812xxxxxxxx atau 62812xxxxxxxx"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div id="recFeedback1" class="hidden rounded-xl p-2.5 text-xs font-semibold"></div>
+          <button id="btnRecSendOtp" type="button" onclick="sendRecoveryOtp()"
+            class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-lg shadow-teal-600/20 flex items-center justify-center gap-2 transition active:scale-95">
+            <span id="recSendSpinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full spinner"></span>
+            <span id="recSendLabel">Kirim Kode OTP Pemulihan</span>
+          </button>
+        </div>
+
+        <div id="recStep2" class="hidden space-y-3">
+          <p id="recOtpInfo" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Kode OTP 6 digit telah dikirim ke WhatsApp Anda.
+          </p>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Kode OTP (6 Digit)</label>
+            <input id="recOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-mono font-extrabold tracking-[0.35em] text-center focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div id="recFeedback2" class="hidden rounded-xl p-2.5 text-xs font-semibold"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="backRecoveryStep1()" class="py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs">
+              ← Ganti No. WA
+            </button>
+            <button id="btnRecVerify" type="button" onclick="verifyRecoveryOtp()"
+              class="py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs flex items-center justify-center gap-2">
+              <span id="recVerifySpinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full spinner"></span>
+              <span>Pulihkan & Kunci HP</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="recStep3" class="hidden space-y-3">
+          <div class="rounded-2xl bg-teal-500/10 border border-teal-500/30 p-4 text-center space-y-2">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-teal-600 dark:text-cyan-400">Perangkat Berhasil Dipulihkan</p>
+            <p id="recRecoveredName" class="text-sm font-extrabold text-slate-900 dark:text-white">-</p>
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-teal-500/30">
+              <span id="recRecoveredId" class="font-mono text-base font-extrabold text-teal-600 dark:text-cyan-400">-</span>
+              <button type="button" onclick="copyTextToClipboard(document.getElementById('recRecoveredId').textContent)"
+                class="px-2 py-1 rounded-lg bg-teal-500/15 text-teal-700 dark:text-cyan-300 text-[11px] font-bold">
+                Salin
+              </button>
+            </div>
+          </div>
+          <button type="button" onclick="useRecoveredIdForLogin()"
+            class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-lg shadow-teal-600/20">
+            Gunakan ID Ini untuk Login
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POP-UP MODERN AUTO-DETEKSI ABSEN DI TANGGAL YANG SAMA -->
+    <div id="sameDatePopupModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="popup-anim w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-amber-400/35 dark:border-amber-500/35 p-5 space-y-4 shadow-2xl">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-xl font-extrabold shadow-lg shadow-amber-500/25 shrink-0">
+              ⚡
+            </div>
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-extrabold uppercase tracking-wider">
+                Auto-Deteksi Tanggal Shift Sama
+              </span>
+              <h3 id="sameDatePopupTitle" class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">
+                Sudah Ada Absen Jaga di Tanggal Ini
+              </h3>
+            </div>
+          </div>
+          <button onclick="closeSameDatePopup(false)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold flex items-center justify-center shrink-0">
+            ✕
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-3.5 space-y-2 text-xs">
+          <p class="font-bold text-amber-700 dark:text-amber-300">
+            Tanggal Shift: <span id="sameDatePopupDate" class="font-mono">-</span>
+          </p>
+          <p id="sameDatePopupDesc" class="text-slate-700 dark:text-slate-300 leading-relaxed">
+            Sistem mendeteksi Anda sudah tercatat absen jaga pada tanggal shift yang sama.
+          </p>
+          <div id="sameDateExistingShiftsList" class="space-y-1.5 pt-1"></div>
+        </div>
+
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 text-xs">
+          <span class="text-slate-500 dark:text-slate-400 font-semibold">Shift yang akan diproses:</span>
+          <span id="sameDateTargetShiftBadge" class="px-2.5 py-1 rounded-xl bg-teal-500/15 text-teal-600 dark:text-cyan-300 font-extrabold">-</span>
+        </div>
+
+        <div id="sameDatePopupActions" class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="closeSameDatePopup(false)" class="py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-extrabold text-xs transition active:scale-95">
+            Batal
+          </button>
+          <button id="btnContinueSameDateScan" type="button" onclick="closeSameDatePopup(true)" class="py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-lg shadow-teal-600/25 transition active:scale-95">
+            Lanjutkan Scan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PANDUAN INSTALL PWA (HP BARU & HP LAMA / iOS) -->
+    <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-600 dark:text-cyan-400">Progressive Web App (PWA)</span>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Install Aplikasi di Semua HP</h3>
+          </div>
+          <button onclick="closeInstallModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center active:scale-95 transition">
+            ✕
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <div id="nativeInstallBox" class="p-3.5 rounded-2xl bg-teal-500/10 border border-teal-500/25 space-y-2">
+            <p class="font-extrabold text-teal-700 dark:text-cyan-300">Instalasi Otomatis (HP Android Modern)</p>
+            <p>Perangkat Anda mendukung instalasi langsung ke layar utama.</p>
+            <button id="btnConfirmNativeInstall" onclick="confirmNativeInstall()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs">
+              ⬇️ Install Sekarang ke Layar Utama
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+            <p class="font-extrabold text-slate-900 dark:text-white">HP Android Lama / Browser Lain</p>
+            <p>Buka menu titik tiga (<b>⋮</b>) di pojok kanan atas browser, lalu pilih <b>"Tambahkan ke Layar Utama"</b> atau <b>"Add to Home Screen"</b>.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+            <p class="font-extrabold text-slate-900 dark:text-white">iPhone / iPad (Safari)</p>
+            <p>Ketuk ikon <b>Share</b> (kotak dengan panah ke atas), gulir ke bawah, lalu pilih <b>"Add to Home Screen"</b> / <b>"Tambah ke Layar Utama"</b>.</p>
+          </div>
+        </div>
+
+        <button onclick="closeInstallModal()" class="w-full py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-extrabold text-xs transition">
+          Tutup Panduan
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL MEMO CARA KERJA APLIKASI -->
+    <div id="memoModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-600 dark:text-cyan-400">Panduan Singkat Petugas</span>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Memo Cara Kerja Aplikasi</h3>
+          </div>
+          <button onclick="closeMemoModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center active:scale-95 transition">
+            ✕
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+            <p class="font-extrabold text-slate-900 dark:text-white">1. Daftar Bertahap & Verifikasi OTP WA</p>
+            <p>Isi data & nomor WA, verifikasi kode OTP 6 digit, lalu salin <b>ID Unik</b> aktif Anda. Jika ingin pindah HP, tekan <b>Keluar</b> untuk melepas kunci perangkat atau gunakan <b>Lupa ID / Ganti HP</b>.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+            <p class="font-extrabold text-slate-900 dark:text-white">2. Sekali Absen Jaga Per Shift (QR atau Token Cadangan)</p>
+            <p>Petugas cukup melakukan <b>1x scan QR UGD</b> lewat menu <b>Scan QR</b>, atau gunakan <b>Input Token / Kode Ruangan Manual</b> jika kamera bermasalah/silau.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-teal-500/10 border border-teal-500/25 space-y-1">
+            <p class="font-extrabold text-teal-700 dark:text-cyan-300">3. Jam Shift & Aturan Tanggal Shift Malam</p>
+            <ul class="list-disc pl-4 space-y-1">
+              <li><b>Pagi:</b> 08:00 – 14:00 (tanggal shift sesuai hari scan).</li>
+              <li><b>Siang:</b> 14:00 – 20:00 (tanggal shift sesuai hari scan).</li>
+              <li><b>Malam:</b> 20:00 – 08:00. Jika scan jam 20:00–23:59, masuk tanggal hari itu. Jika scan dini hari jam <b>00:00–07:59</b> (misal tanggal 23 jam 02:00), tetap tercatat sebagai <b>Shift Malam tanggal 22</b>.</li>
+            </ul>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+            <p class="font-extrabold text-slate-900 dark:text-white">4. Jadwal vs Realisasi, Pengingat & Filter Sesama Profesi</p>
+            <p>Tabel membandingkan jadwal kalender dengan realisasi scan, menampilkan pengingat 30 menit menjelang shift, dan menyediakan filter catatan sesama profesi (Perawat / Bidan).</p>
+          </div>
+        </div>
+
+        <button onclick="closeMemoModal()" class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-lg shadow-teal-600/25 transition active:scale-[0.99]">
+          Mengerti, Tutup Memo
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 w-full px-3 sm:px-5 pt-3.5 pb-24 space-y-4">
+
+      <!-- ==================== AUTH SCREEN (LOGIN & STEPPER DAFTAR) ==================== -->
+      <section id="authSection" class="space-y-4">
+        <div class="rounded-3xl bg-gradient-to-br from-teal-700 via-cyan-800 to-slate-950 border border-teal-400/20 p-5 text-white shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="inline-block px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-[11px] font-bold">
+              ● UGD • Perawat & Bidan Jaga
+            </span>
+            <button type="button" onclick="openMemoModal()" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">
+              📖 Cara Kerja
+            </button>
+          </div>
+          <h2 class="text-xl font-extrabold leading-snug">Absensi Jaga UGD</h2>
+          <p class="text-xs text-cyan-100/90 mt-1">
+            Pagi 08:00–14:00 • Siang 14:00–20:00 • Malam 20:00–08:00
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-200/80 dark:bg-slate-800/90">
+          <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow transition">
+            Masuk ID Unik
+          </button>
+          <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 transition">
+            Daftar Mandiri (OTP WA)
+          </button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">ID Unik Petugas</label>
+              <button type="button" onclick="openRecoveryModal()" class="text-[11px] font-extrabold text-teal-600 dark:text-cyan-400 hover:underline">
+                Lupa ID / Ganti HP?
+              </button>
+            </div>
+            <input id="loginIdInput" type="text" required placeholder="Contoh: UGD-PRW-402 atau UGD-BDN-118"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gunakan ID Unik yang dikirim ke WhatsApp Anda.</p>
+          </div>
+
+          <div id="loginFeedbackBox" class="hidden rounded-2xl p-3 text-xs font-semibold"></div>
+
+          <div onclick="toggleRobotCheck()" role="checkbox" aria-checked="false" tabindex="0" id="robotBox"
+            class="select-none cursor-pointer rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-4 py-3.5 flex items-center justify-between active:scale-[0.99] transition">
+            <div class="flex items-center gap-3.5">
+              <div id="robotCheckIndicator" class="w-7 h-7 rounded-lg border-2 border-slate-400 dark:border-slate-500 bg-white dark:bg-slate-900 flex items-center justify-center transition">
+                <span id="robotSpinner" class="hidden w-4 h-4 border-2 border-teal-500 border-t-transparent rounded-full spinner"></span>
+                <svg id="robotCheckIcon" class="hidden w-4 h-4 text-teal-500 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <div>
+                <p id="robotLabel" class="text-xs font-bold text-slate-800 dark:text-slate-100">Saya bukan robot</p>
+                <p id="robotSubLabel" class="text-[10px] text-slate-500 dark:text-slate-400">Ketuk kotak centang untuk verifikasi</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="block text-[10px] font-extrabold tracking-tight text-slate-400">UGD-GUARD</span>
+              <span class="block text-[9px] text-slate-400">Anti-Bot</span>
+            </div>
+          </div>
+
+          <button id="btnLoginSubmit" type="submit" disabled
+            class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:dark:bg-slate-800 disabled:text-slate-500 text-white font-extrabold text-sm shadow-lg shadow-teal-600/25 disabled:shadow-none flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            <span id="loginSpinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full spinner"></span>
+            <span id="loginBtnLabel">Masuk ke Aplikasi UGD</span>
+          </button>
+        </form>
+
+        <!-- REGISTER STEPPER WRAPPER (3 LANGKAH) -->
+        <div id="registerContainer" class="hidden rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-sm">
+          <div class="grid grid-cols-3 gap-2">
+            <div id="stepPill1" class="rounded-2xl px-2.5 py-2 bg-teal-600 text-white text-center transition">
+              <p class="text-[10px] font-extrabold uppercase">Langkah 1</p>
+              <p class="text-[11px] font-bold truncate">Data & No. WA</p>
+            </div>
+            <div id="stepPill2" class="rounded-2xl px-2.5 py-2 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-center transition">
+              <p class="text-[10px] font-extrabold uppercase">Langkah 2</p>
+              <p class="text-[11px] font-bold truncate">Verifikasi OTP</p>
+            </div>
+            <div id="stepPill3" class="rounded-2xl px-2.5 py-2 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-center transition">
+              <p class="text-[10px] font-extrabold uppercase">Langkah 3</p>
+              <p class="text-[11px] font-bold truncate">ID Unik Aktif</p>
+            </div>
+          </div>
+
+          <!-- STEP 1 -->
+          <form id="regStep1Form" onsubmit="handleSendRegOtp(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nama Lengkap & Gelar</label>
+              <input id="regNama" type="text" required placeholder="Contoh: Ns. Budi Santoso, S.Kep"
+                class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Profesi Jaga UGD</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="regProfesi" value="Perawat UGD" checked class="peer sr-only" />
+                  <div class="py-3 px-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 text-center text-xs font-bold transition">
+                    🩺 Perawat UGD
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="regProfesi" value="Bidan Jaga" class="peer sr-only" />
+                  <div class="py-3 px-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 text-center text-xs font-bold transition">
+                    🤱 Bidan Jaga
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Nomor WhatsApp Aktif</label>
+              <input id="regWa" type="tel" required placeholder="0812xxxxxxxx atau 62812xxxxxxxx"
+                class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Kode OTP 6 digit akan dikirim ke nomor WhatsApp ini.</p>
+            </div>
+
+            <div id="regFeedback1" class="hidden rounded-2xl p-3 text-xs font-semibold"></div>
+
+            <button id="btnSendRegOtp" type="submit"
+              class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-lg shadow-teal-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+              <span id="regStep1Spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full spinner"></span>
+              <span id="regStep1Label">Lanjut • Kirim Kode OTP via WA</span>
+            </button>
+          </form>
+
+          <!-- STEP 2 -->
+          <form id="regStep2Form" onsubmit="handleVerifyRegOtp(event)" class="hidden space-y-3.5">
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3 text-xs space-y-1">
+              <p class="font-bold text-slate-800 dark:text-slate-100">Verifikasi Nomor WhatsApp</p>
+              <p id="regOtpTargetText" class="text-slate-500 dark:text-slate-400">Kode OTP dikirim ke -</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Masukkan Kode OTP (6 Digit)</label>
+              <input id="regOtpInput" type="text" inputmode="numeric" maxlength="6" required placeholder="000000"
+                class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-lg font-mono font-extrabold tracking-[0.35em] text-center focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+
+            <div id="regFeedback2" class="hidden rounded-2xl p-3 text-xs font-semibold"></div>
+
+            <div class="flex items-center justify-between text-xs">
+              <button type="button" onclick="goToRegisterStep(1)" class="font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+                ← Ubah Data / No. WA
+              </button>
+              <button id="btnResendRegOtp" type="button" onclick="resendRegistrationOtp()"
+                class="font-extrabold text-teal-600 dark:text-cyan-400 disabled:text-slate-400">
+                Kirim Ulang OTP
+              </button>
+            </div>
+
+            <button id="btnVerifyRegOtp" type="submit"
+              class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm shadow-lg shadow-teal-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+              <span id="regStep2Spinner" class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full spinner"></span>
+              <span id="regStep2Label">Verifikasi & Aktifkan ID Unik</span>
+            </button>
+          </form>
+
+          <!-- STEP 3 -->
+          <div id="regStep3View" class="hidden space-y-4">
+            <div class="rounded-2xl bg-teal-500/10 border border-teal-500/30 p-4 text-center space-y-2.5">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-700 dark:text-cyan-300 text-[10px] font-extrabold uppercase">
+                Akun Terverifikasi & Aktif
+              </span>
+              <div>
+                <p id="createdUserName" class="text-sm font-extrabold text-slate-900 dark:text-white">-</p>
+                <p id="createdUserRole" class="text-xs text-slate-500 dark:text-slate-400">-</p>
+              </div>
+              <div class="pt-1">
+                <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">ID Unik Petugas Anda:</p>
+                <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-teal-500/40 shadow-sm">
+                  <span id="createdUniqueIdText" class="font-mono text-lg font-extrabold tracking-wider text-teal-600 dark:text-cyan-400">-</span>
+                  <button type="button" onclick="copyTextToClipboard(document.getElementById('createdUniqueIdText').textContent)"
+                    class="px-2.5 py-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold active:scale-95 transition">
+                    Salin ID
+                  </button>
+                </div>
+              </div>
+              <p id="createdWaNotice" class="text-[11px] text-slate-600 dark:text-slate-300">
+                Salinan ID Unik juga dikirim ke WhatsApp Anda.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="resetRegistrationFlow()"
+                class="py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs">
+                Daftar Petugas Lain
+              </button>
+              <button type="button" onclick="proceedFromStep3ToLogin()"
+                class="py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-lg shadow-teal-600/25">
+                Lanjut Login Sekarang →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== LOGGED-IN APP PAGES ==================== -->
+      <section id="appSection" class="hidden space-y-4">
+
+        <!-- PAGE 1: TAMPILAN DEPAN ABSENSI JAGA -->
+        <div id="page-home" class="space-y-4">
+
+          <!-- BANNER PENGINGAT MENJELANG SHIFT / BELUM SCAN -->
+          <div id="shiftReminderBanner" class="hidden popup-anim rounded-3xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-teal-500/15 border border-amber-500/35 p-3.5 sm:p-4 flex items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-start gap-3 min-w-0">
+              <div id="shiftReminderIcon" class="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center text-lg font-extrabold shrink-0 shadow">
+                ⏰
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span id="shiftReminderTag" class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">
+                    Pengingat Shift
+                  </span>
+                  <span id="shiftReminderCountdown" class="font-mono text-[11px] font-extrabold text-teal-700 dark:text-cyan-300"></span>
+                </div>
+                <p id="shiftReminderTitle" class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white mt-0.5 leading-snug">
+                  Menjelang jam jaga Anda
+                </p>
+                <p id="shiftReminderDesc" class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                  Siapkan scan QR UGD saat shift dimulai.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+              <button id="btnReminderScan" type="button" onclick="openTab('scan')" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold shadow active:scale-95 transition">
+                📷 Scan QR
+              </button>
+              <button type="button" onclick="dismissShiftReminder()" title="Tutup pengingat sementara" class="px-2 py-1 rounded-lg text-[10px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200">
+                Tutup
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-gradient-to-br from-teal-700 via-cyan-800 to-slate-950 border border-teal-400/20 p-4 sm:p-5 text-white shadow-xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-[11px] font-extrabold tracking-wide uppercase">
+                ● UGD • Absensi Jaga
+              </span>
+              <span id="detectedShiftBadge" class="px-3 py-1 rounded-full bg-slate-950/45 text-cyan-200 text-[11px] font-bold">
+                Shift: Memuat...
+              </span>
+            </div>
+
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 id="welcomeUserTitle" class="text-lg font-extrabold leading-snug truncate">Halo, Petugas</h2>
+                <p id="detectedShiftDateLabel" class="text-xs text-cyan-100/90 font-medium mt-0.5">
+                  Tanggal Shift: -
+                </p>
+              </div>
+              <button onclick="openMemoModal()" class="shrink-0 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">
+                📖 Memo Cara Kerja
+              </button>
+            </div>
+
+            <div id="homeAbsenStatusBox" class="rounded-2xl bg-white/10 border border-white/15 p-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[11px] text-cyan-100/80">Status Absensi Jaga</p>
+                <p id="myCurrentShiftStatus" class="text-sm font-extrabold text-white truncate">Memeriksa status...</p>
+              </div>
+              <span id="myCurrentShiftBadge" class="shrink-0 px-2.5 py-1 rounded-xl bg-amber-400/20 text-amber-200 text-[11px] font-bold">
+                Menu Scan QR
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <label for="homeCatatanInput" class="block text-[11px] font-bold text-cyan-100">
+                Catatan untuk Sesama Petugas (Perawat / Bidan)
+              </label>
+              <div class="flex items-center gap-2">
+                <input id="homeCatatanInput" type="text"
+                  oninput="syncColleagueNoteToScan()"
+                  placeholder="Contoh: Operan pasien ruang tindakan / Bantu cek VK / Tukar jaga"
+                  class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-slate-950/35 border border-white/15 text-xs text-white placeholder:text-cyan-100/50 focus:outline-none focus:ring-2 focus:ring-white/40" />
+                <button id="btnSaveColleagueNote" type="button" onclick="saveColleagueNote()"
+                  class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-white hover:bg-cyan-50 text-slate-950 font-extrabold text-xs shadow active:scale-95 transition">
+                  Simpan Catatan
+                </button>
+              </div>
+              <p class="text-[10px] text-cyan-100/80">
+                Hanya tampil untuk sesama profesi (Bidan ke Bidan, Perawat ke Perawat) & terbawa saat scan QR di menu bawah.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pagi</p>
+              <p id="statPagi" class="text-xl font-extrabold text-amber-500 mt-0.5">0</p>
+              <p class="text-[10px] text-slate-400">08:00–14:00</p>
+            </div>
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Siang</p>
+              <p id="statSiang" class="text-xl font-extrabold text-sky-500 mt-0.5">0</p>
+              <p class="text-[10px] text-slate-400">14:00–20:00</p>
+            </div>
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 text-center">
+              <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Malam</p>
+              <p id="statMalam" class="text-xl font-extrabold text-indigo-400 mt-0.5">0</p>
+              <p class="text-[10px] text-slate-400">20:00–08:00</p>
+            </div>
+          </div>
+
+          <!-- PETUGAS JAGA SELANJUTNYA / STANDBY + IZIN & CUTI -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-cyan-500/25 dark:border-cyan-500/30 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-teal-700 dark:text-cyan-300 text-[10px] font-extrabold uppercase tracking-wider">
+                    Kalender Jaga & Standby
+                  </span>
+                  <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Petugas Jaga Selanjutnya</h3>
+                </div>
+                <p id="nextShiftScheduleMeta" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Menghitung shift berikutnya...
+                </p>
+              </div>
+              <span id="nextShiftDateBadge" class="shrink-0 px-2.5 py-1 rounded-xl bg-cyan-500/10 text-teal-700 dark:text-cyan-300 font-mono text-[11px] font-bold">
+                -
+              </span>
+            </div>
+
+            <div id="nextShiftRosterList" class="space-y-2">
+              <p class="text-xs text-slate-400 py-2 text-center">Memuat jadwal shift berikutnya...</p>
+            </div>
+
+            <div id="nextDateLeaveBox" class="pt-2.5 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
+              <p class="text-[11px] font-extrabold text-slate-700 dark:text-slate-300">
+                Izin & Cuti pada Tanggal Shift Berikutnya
+              </p>
+              <div id="nextDateLeaveList" class="flex flex-wrap gap-1.5">
+                <span class="text-[11px] text-slate-400">Tidak ada izin/cuti tercatat.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- DAFTAR PETUGAS SEDANG JAGA + FILTER CATATAN SESAMA PROFESI -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Petugas Sedang Jaga</h3>
+                <p id="liveBoardSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Sinkron real-time Firebase</p>
+              </div>
+              <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-600 dark:text-cyan-300 text-[11px] font-bold">
+                <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span> LIVE
+              </span>
+            </div>
+
+            <!-- Filter Catatan Sesama Profesi -->
+            <div class="flex items-center gap-1.5 pt-0.5">
+              <button id="btnFilterAllNotes" type="button" onclick="setColleagueNoteFilter('all')"
+                class="px-2.5 py-1 rounded-xl bg-teal-600 text-white text-[11px] font-extrabold transition">
+                Semua Petugas
+              </button>
+              <button id="btnFilterSameProfNotes" type="button" onclick="setColleagueNoteFilter('same_profession')"
+                class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold hover:bg-teal-500/15 transition">
+                🩺 Catatan Sesama Profesi
+              </button>
+            </div>
+
+            <div id="liveDutyList" class="space-y-2">
+              <p class="text-xs text-slate-400 py-3 text-center">Memuat daftar petugas...</p>
+            </div>
+          </div>
+
+          <!-- TABEL NAMA SHIFT: INDIKATOR JADWAL VS REALISASI + IZIN & CUTI -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Jadwal vs Realisasi Shift</h3>
+                  <span id="shiftRealizationSummaryBadge" class="px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-700 dark:text-cyan-300 text-[10px] font-extrabold">
+                    Sinkronisasi...
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Perbandingan kalender jaga Pagi, Siang, Malam dengan scan kehadiran aktual</p>
+              </div>
+              <span id="shiftTableDateBadge" class="shrink-0 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                -
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                ✓ Hadir Scan
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                ⏳ Belum Scan
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                + Pengganti / Tambahan
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-700 dark:text-rose-300">
+                ✕ Terlewat
+              </span>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 font-extrabold">
+                  <tr>
+                    <th class="py-2.5 px-3">Shift</th>
+                    <th class="py-2.5 px-3">Jadwal & Realisasi Petugas</th>
+                    <th class="py-2.5 px-3 text-right">Status Shift</th>
+                  </tr>
+                </thead>
+                <tbody id="shiftNamesTableBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr><td colspan="3" class="py-4 text-center text-slate-400">Memuat tabel jadwal vs realisasi...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="activeDateLeaveBox" class="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
+              <p class="text-[11px] font-extrabold text-slate-700 dark:text-slate-300">
+                Izin & Cuti pada Tanggal Shift Aktif
+              </p>
+              <div id="activeDateLeaveList" class="flex flex-wrap gap-1.5">
+                <span class="text-[11px] text-slate-400">Tidak ada izin/cuti tercatat.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE 2: SCAN QR ABSENSI JAGA -->
+        <div id="page-scan" class="hidden space-y-3.5">
+
+          <!-- KARTU RINGKASAN SHIFT & STATUS TARGET -->
+          <div class="rounded-3xl bg-gradient-to-br from-teal-700 via-cyan-800 to-slate-950 border border-teal-400/20 p-4 text-white shadow-lg space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <h3 class="text-sm font-extrabold truncate">Scan QR Absensi Jaga</h3>
+              </div>
+              <span id="scanTargetPill" class="shrink-0 px-2.5 py-1 rounded-full bg-white/15 text-cyan-100 text-[11px] font-extrabold">
+                Target: -
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-cyan-100/90">
+              <span id="scanAutoClockHint">Otomatis sesuai jam shift aktif</span>
+              <span id="duplicateWarningBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">
+                Sudah Absen!
+              </span>
+            </div>
+
+            <div id="manualOverrideNotice" class="hidden rounded-xl bg-amber-400/15 border border-amber-300/35 px-3 py-2 flex items-center justify-between gap-2 text-[11px] text-amber-100">
+              <span>⚠️ Shift / tanggal diubah manual dari waktu otomatis saat ini.</span>
+              <button type="button" onclick="resetScanToCurrentShift()" class="shrink-0 px-2 py-0.5 rounded-lg bg-amber-300 text-slate-950 font-extrabold text-[10px]">
+                Reset Otomatis
+              </button>
+            </div>
+          </div>
+
+          <!-- BANNER AUTO-DETEKSI TANGGAL SAMA -->
+          <div id="sameDateAlertBanner" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p id="sameDateBannerTitle" class="text-xs font-extrabold text-amber-600 dark:text-amber-300 truncate">
+                Terdeteksi absen jaga di tanggal yang sama
+              </p>
+              <p id="sameDateBannerSub" class="text-[11px] text-slate-600 dark:text-slate-300 truncate">
+                -
+              </p>
+            </div>
+            <button type="button" onclick="inspectSameDateShifts()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-200 text-[11px] font-bold transition">
+              Detail
+            </button>
+          </div>
+
+          <!-- KOTAK KAMERA VIEWFINDER + KONTROL SENTER / KAMERA -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 sm:p-4 space-y-3 shadow-sm">
+            <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 min-h-[250px] flex items-center justify-center">
+              <div id="reader" class="w-full"></div>
+
+              <div id="scannerIdleOverlay" class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center bg-gradient-to-b from-slate-900/95 to-slate-950">
+                <div class="w-16 h-16 rounded-2xl bg-teal-500/15 border border-teal-400/30 text-teal-300 flex items-center justify-center text-3xl mb-2.5">
+                  📷
+                </div>
+                <p class="text-xs font-extrabold text-white">Kamera QR Siap Diaktifkan</p>
+                <p class="text-[11px] text-slate-400 mt-1 max-w-xs leading-relaxed">
+                  Tekan tombol <b>Aktifkan Kamera QR</b> di bawah lalu arahkan ke QR Code ruangan UGD.
+                </p>
+              </div>
+
+              <div id="scannerActiveFrame" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div class="relative w-52 h-52 sm:w-60 sm:h-60">
+                  <span class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-teal-400 rounded-tl-xl"></span>
+                  <span class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-teal-400 rounded-tr-xl"></span>
+                  <span class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-teal-400 rounded-bl-xl"></span>
+                  <span class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-teal-400 rounded-br-xl"></span>
+                  <div class="scan-laser absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-teal-400 to-transparent shadow-[0_0_10px_#2dd4bf]"></div>
+                </div>
+                <span class="absolute bottom-2.5 px-3 py-1 rounded-full bg-slate-950/75 text-cyan-200 text-[10px] font-bold border border-white/10">
+                  Arahkan kotak ke QR Code UGD
+                </span>
+              </div>
+
+              <div id="scannerSavingOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-xs flex flex-col items-center justify-center gap-2.5 p-4 text-center">
+                <span class="w-8 h-8 border-3 border-teal-400 border-t-transparent rounded-full spinner"></span>
+                <p class="text-xs font-extrabold text-white">Menyimpan Absensi Jaga...</p>
+                <p class="text-[11px] text-cyan-200/80">Mohon tunggu sebentar</p>
+              </div>
+            </div>
+
+            <div id="cameraPermissionHelpBox" class="hidden rounded-2xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs space-y-1">
+              <p class="font-extrabold text-rose-600 dark:text-rose-300">Izin Kamera Diblokir / Tidak Tersedia</p>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                Ketuk ikon <b>Gembok / Pengaturan Situs</b> di bilah alamat browser → pilih <b>Izin (Permissions)</b> → ubah <b>Kamera</b> menjadi <b>Izinkan</b>, atau gunakan <b>Input Token / Kode Ruangan Manual</b> di bawah.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnStartScanner" type="button" onclick="startQrScanner()" class="flex-1 min-w-[160px] py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-lg shadow-teal-600/20 active:scale-95 transition">
+                📷 Aktifkan Kamera QR
+              </button>
+              <button id="btnToggleTorch" type="button" onclick="toggleCameraTorch()" class="hidden px-3.5 py-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-extrabold text-xs active:scale-95 transition">
+                🔦 Senter
+              </button>
+              <button id="btnSwitchCamera" type="button" onclick="switchCameraFacing()" class="hidden px-3.5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs active:scale-95 transition">
+                🔄 Balik
+              </button>
+              <button id="btnStopScanner" type="button" onclick="stopQrScanner()" class="hidden px-3.5 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 font-bold text-xs active:scale-95 transition">
+                Tutup
+              </button>
+            </div>
+
+            <!-- INPUT TOKEN / KODE RUANGAN MANUAL (CADANGAN KAMERA) -->
+            <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="manualRoomCodeInput" class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
+                  ⌨️ Token / Kode Ruangan Manual (Cadangan Kamera)
+                </label>
+                <span class="text-[10px] font-mono text-teal-600 dark:text-cyan-400">UGD-SHIFT</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="manualRoomCodeInput" type="text" placeholder="Ketik token / kode ruangan UGD..."
+                  class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <button type="button" onclick="submitManualRoomCode()"
+                  class="shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-teal-600 dark:hover:bg-teal-700 text-white font-extrabold text-xs active:scale-95 transition">
+                  Catat Hadir
+                </button>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                Gunakan bila kamera buram, silau, atau izin kamera terkendala. Tetap tunduk pada aturan 1x absen per shift.
+              </p>
+            </div>
+          </div>
+
+          <!-- PENGATURAN SHIFT, TANGGAL & CATATAN OPERAN CEPAT -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3.5 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Shift Jaga</label>
+                <select id="scanShiftSelect" onchange="handleScanContextChange()"
+                  class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="Pagi">Pagi (08:00–14:00)</option>
+                  <option value="Siang">Siang (14:00–20:00)</option>
+                  <option value="Malam">Malam (20:00–08:00)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">Tanggal Shift</label>
+                <input id="scanTanggalShift" type="date" onchange="handleScanContextChange()"
+                  class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  Catatan Sesama Profesi (Opsional)
+                </label>
+                <button type="button" onclick="clearScanCatatan()" class="text-[10px] font-bold text-slate-400 hover:text-rose-500">
+                  Hapus teks
+                </button>
+              </div>
+              <input id="scanCatatan" type="text"
+                oninput="syncColleagueNoteFromScan()"
+                placeholder="Tulis catatan operan atau pilih cepat di bawah..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
+
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                <button type="button" onclick="applyQuickNote('Operan pasien ruang tindakan')"
+                  class="px-2.5 py-1 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-cyan-300 border border-teal-500/20 text-[10px] font-bold transition active:scale-95">
+                  + Operan ruang tindakan
+                </button>
+                <button type="button" onclick="applyQuickNote('Standby UGD / VK')"
+                  class="px-2.5 py-1 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-cyan-300 border border-teal-500/20 text-[10px] font-bold transition active:scale-95">
+                  + Standby UGD / VK
+                </button>
+                <button type="button" onclick="applyQuickNote('Tukar jaga (konfirmasi koordinator)')"
+                  class="px-2.5 py-1 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-cyan-300 border border-teal-500/20 text-[10px] font-bold transition active:scale-95">
+                  + Tukar jaga
+                </button>
+                <button type="button" onclick="applyQuickNote('Cek stok obat & oksigen')"
+                  class="px-2.5 py-1 rounded-xl bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-cyan-300 border border-teal-500/20 text-[10px] font-bold transition active:scale-95">
+                  + Cek obat & O2
+                </button>
+              </div>
+            </div>
+
+            <p id="nightShiftHint" class="text-[11px] text-teal-600 dark:text-cyan-400 font-medium pt-1 border-t border-slate-100 dark:border-slate-800">
+              Info: Absen shift malam jam 00:00–07:59 otomatis tercatat pada tanggal mulai malam sebelumnya.
+            </p>
+          </div>
+        </div>
+
+        <!-- PAGE 3: RIWAYAT SAYA -->
+        <div id="page-history" class="hidden space-y-3">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+            <h3 class="text-base font-extrabold">Riwayat Absensi Jaga Saya</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">1 baris per shift • Tanggal shift malam mengikuti tanggal mulai malam</p>
+            <div id="myHistoryList" class="mt-3 space-y-2.5">
+              <p class="text-xs text-slate-400 text-center py-4">Memuat riwayat...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE 4: PROFIL PETUGAS -->
+        <div id="page-profile" class="hidden space-y-3">
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+            <div class="flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-teal-500/15 text-teal-600 dark:text-cyan-400 flex items-center justify-center text-2xl font-extrabold">
+                👤
+              </div>
+              <div>
+                <h3 id="profNama" class="text-base font-extrabold">-</h3>
+                <p id="profProfesi" class="text-xs font-semibold text-teal-600 dark:text-cyan-400">-</p>
+                <div class="flex items-center gap-2 mt-1">
+                  <span id="profIdUnik" class="inline-block px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold">-</span>
+                  <button type="button" onclick="copyTextToClipboard(document.getElementById('profIdUnik').textContent)"
+                    class="px-2 py-0.5 rounded-lg bg-teal-500/15 text-teal-700 dark:text-cyan-300 text-[10px] font-bold">
+                    Salin
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs space-y-1.5 text-slate-500 dark:text-slate-400">
+              <p>📱 No. WA: <span id="profWa" class="font-semibold text-slate-800 dark:text-slate-200">-</span></p>
+              <p>🔓 Mode Perangkat: <span class="font-semibold text-teal-600 dark:text-cyan-400">Lepas Kunci Saat Keluar (Bisa Pindah HP)</span></p>
+              <p>💾 Offline Cache: <span id="profCacheInfo" class="font-mono font-semibold text-teal-600 dark:text-cyan-400">Aktif</span></p>
+              <p>🔄 Versi Aplikasi: <span id="profAppVersion" class="font-mono font-bold text-teal-600 dark:text-cyan-400">v1.1.0</span></p>
+            </div>
+            <button onclick="inspectOfflineCacheStatus()" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition">
+              💾 Cek Status PWA Offline Cache
+            </button>
+            <button onclick="triggerInstallApp()" class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs transition">
+              📲 Install / Panduan Layar Utama HP
+            </button>
+            <button onclick="openMemoModal()" class="w-full py-3 rounded-2xl bg-teal-500/10 text-teal-700 dark:text-cyan-300 font-bold text-xs hover:bg-teal-500/20 transition">
+              📖 Buka Memo Cara Kerja Aplikasi
+            </button>
+            <button onclick="logoutUser()" class="w-full py-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-xs hover:bg-rose-500/20 transition">
+              Keluar dari Perangkat Ini
+            </button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav id="bottomNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full sm:max-w-2xl lg:max-w-5xl z-30 bg-white/95 dark:bg-slate-900/95 glass-card border-t border-slate-200 dark:border-slate-800 px-2 py-2">
+      <div class="grid grid-cols-4 gap-1">
+        <button data-nav="home" onclick="openTab('home')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-teal-600 dark:text-cyan-400">
+          <span class="text-lg">🏥</span>
+          <span class="text-[10px] font-bold">Absen Jaga</span>
+        </button>
+        <button data-nav="scan" onclick="openTab('scan')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+          <span class="text-lg">📷</span>
+          <span class="text-[10px] font-bold">Scan QR</span>
+        </button>
+        <button data-nav="history" onclick="openTab('history')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+          <span class="text-lg">📋</span>
+          <span class="text-[10px] font-bold">Riwayat</span>
+        </button>
+        <button data-nav="profile" onclick="openTab('profile')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+          <span class="text-lg">🪪</span>
+          <span class="text-[10px] font-bold">Profil</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- PWA MANIFEST + ICON + SERVICE WORKER OFFLINE CACHE LEBIH KUAT -->
+  <script>
+    (function setupUniversalPwa() {
+      var svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+        '<rect width="512" height="512" rx="112" fill="#0d9488"/>' +
+        '<text x="256" y="295" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-weight="800" font-size="150">UGD</text>' +
+        '</svg>';
+      var iconDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+
+      var appleIcon = document.getElementById("appleIconLink");
+      if (appleIcon) appleIcon.setAttribute("href", iconDataUrl);
+
+      var manifestObj = {
+        name: "Absensi Jaga UGD",
+        short_name: "Absensi Jaga UGD",
+        description: "Aplikasi Absensi Jaga Shift UGD Perawat & Bidan",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#020617",
+        theme_color: "#0d9488",
+        icons: [
+          { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+          { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+
+      try {
+        var blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        var manifestUrl = URL.createObjectURL(blob);
+        var link = document.getElementById("pwaManifestLink");
+        if (link) link.setAttribute("href", manifestUrl);
+      } catch (e) {}
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {
+            var swCode =
+              "var STATIC_CACHE='ugd-absen-static-v110';" +
+              "var PRECACHE_URLS=['./','https://cdn.tailwindcss.com','https://unpkg.com/html5-qrcode','https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap'];" +
+              "self.addEventListener('install',function(e){" +
+              "e.waitUntil(caches.open(STATIC_CACHE).then(function(c){return Promise.allSettled(PRECACHE_URLS.map(function(u){return c.add(u);}));}));" +
+              "self.skipWaiting();" +
+              "});" +
+              "self.addEventListener('activate',function(e){" +
+              "e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k!==STATIC_CACHE;}).map(function(k){return caches.delete(k);}));}));" +
+              "self.clients.claim();" +
+              "});" +
+              "self.addEventListener('fetch',function(e){" +
+              "if(e.request.method!=='GET')return;" +
+              "var url=e.request.url||'';" +
+              "if(url.indexOf('firestore.googleapis.com')!==-1||url.indexOf('google.com/macros')!==-1)return;" +
+              "e.respondWith(caches.match(e.request).then(function(cached){" +
+              "var networkFetch=fetch(e.request).then(function(resp){" +
+              "if(resp&&(resp.status===200||resp.type==='opaque')){" +
+              "var clone=resp.clone();" +
+              "caches.open(STATIC_CACHE).then(function(c){c.put(e.request,clone);});" +
+              "}" +
+              "return resp;" +
+              "}).catch(function(){return cached;});" +
+              "return cached||networkFetch;" +
+              "}));" +
+              "});";
+            try {
+              var swBlob = new Blob([swCode], { type: "application/javascript" });
+              var swUrl = URL.createObjectURL(swBlob);
+              navigator.serviceWorker.register(swUrl).catch(function () {});
+            } catch (err) {}
+          });
+        });
+      }
+    })();
+
+    window.inspectOfflineCacheStatus = async function () {
+      var infoEl = document.getElementById("profCacheInfo");
+      if (!("caches" in window)) {
+        if (infoEl) infoEl.textContent = "Tidak didukung browser";
+        showToast("Browser tidak mendukung Cache Storage.", "warning");
+        return;
+      }
+      try {
+        var keys = await caches.keys();
+        var totalEntries = 0;
+        for (var i = 0; i < keys.length; i++) {
+          var c = await caches.open(keys[i]);
+          var reqs = await c.keys();
+          totalEntries += reqs.length;
+        }
+        var summary = keys.length + " cache (" + totalEntries + " aset)";
+        if (infoEl) infoEl.textContent = summary;
+        showToast("PWA Offline Cache aktif: " + summary, "success");
+      } catch (e) {
+        showToast("Gagal membaca status cache.", "warning");
+      }
+    };
+
+    var deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.triggerInstallApp = function () {
+      var nativeBox = document.getElementById("nativeInstallBox");
+      if (nativeBox) {
+        nativeBox.style.display = deferredInstallPrompt ? "block" : "none";
+      }
+      document.getElementById("installModal").classList.remove("hidden");
+    };
+
+    window.closeInstallModal = function () {
+      document.getElementById("installModal").classList.add("hidden");
+    };
+
+    window.confirmNativeInstall = function () {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function () {
+        deferredInstallPrompt = null;
+        closeInstallModal();
+      });
+    };
+  </script>
+
+  <!-- FIREBASE SDK (MODULAR v10) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
+      authDomain: "absensiugd-46b97.firebaseapp.com",
+      projectId: "absensiugd-46b97",
+      storageBucket: "absensiugd-46b97.firebasestorage.app",
+      messagingSenderId: "1019622789771",
+      appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
+    };
+
+    const LOCAL_APP_VERSION = "1.1.0";
+    const QR_VALID_TOKEN = "ABSEN-UGD-SHIFT-VALID";
+    const ACCEPTED_MANUAL_CODES = new Set([
+      "ABSEN-UGD-SHIFT-VALID",
+      "UGD-SHIFT",
+      "RUANG-UGD",
+      "TOKEN-UGD"
+    ]);
+    const WA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz4lDvCLUDXxQaVMNLA14dulLIVMtOemJkyWSSJxWLoPEVh1UxH8waIJ2JQ4X-mNm_C/exec";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const SESSION_KEY = "ugd_shift_session_v1";
+    const DEVICE_KEY = "ugd_shift_device_v1";
+    const VERSION_KEY = "ugd_shift_app_version_v1";
+    const NOTE_KEY = "ugd_colleague_note_v1";
+    const SCHED_BACKUP_PREFIX = "ugd_jadwal_jaga_backup_";
+    const LOGIN_FAIL_KEY = "ugd_login_fail_guard_v1";
+
+    let currentUser = null;
+    let activeVersion = LOCAL_APP_VERSION;
+    let robotVerified = false;
+    let robotVerifiedAt = 0;
+    let html5QrCode = null;
+    let isScanning = false;
+    let isSubmittingScan = false;
+    let isLoggingOut = false;
+    let currentFacingMode = "environment";
+    let torchEnabled = false;
+    let unsubscribeLive = null;
+    let unsubscribeHistory = null;
+    let unsubscribeUsers = null;
+    let unsubSchedCurr = null;
+    let unsubSchedNext = null;
+    let subscribedSchedPairKey = "";
+    let subscribedLiveDate = "";
+    let myHistoryCache = [];
+    let dateShiftRowsCache = [];
+    let latestActiveShiftRows = [];
+    let scheduleByDateMap = {};
+    let usersByIdMap = {};
+    let usersByNameMap = {};
+    let pendingSameDateCallback = null;
+    let lastNotifiedSameDateKey = "";
+    let dismissedReminderKey = "";
+    let colleagueNoteFilter = "all"; // "all" | "same_profession"
+
+    let pendingRegData = null;
+    let pendingRegOtp = null;
+    let pendingRegOtpExpires = 0;
+    let regResendTimer = null;
+
+    let pendingRecUser = null;
+    let pendingRecOtp = null;
+    let pendingRecOtpExpires = 0;
+
+    function normalizeNameKey(raw) {
+      return String(raw || "").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+
+    function normalizeWa(raw) {
+      let num = String(raw || "").replace(/\D/g, "");
+      if (num.startsWith("0")) num = "62" + num.slice(1);
+      return num;
+    }
+
+    function isSameStaff(staffA, staffB) {
+      if (!staffA || !staffB) return false;
+      const idA = String(staffA.id_unik || "").trim().toUpperCase();
+      const idB = String(staffB.id_unik || "").trim().toUpperCase();
+      if (idA && idB && idA === idB) return true;
+      const nameA = normalizeNameKey(staffA.nama);
+      const nameB = normalizeNameKey(staffB.nama);
+      return Boolean(nameA && nameB && nameA === nameB);
+    }
+
+    function resolveStaffPhone(staffObj) {
+      if (staffObj && staffObj.no_wa) {
+        const direct = normalizeWa(staffObj.no_wa);
+        if (direct) return direct;
+      }
+      if (staffObj && staffObj.id_unik) {
+        const byId = usersByIdMap[String(staffObj.id_unik).toUpperCase()];
+        if (byId && byId.no_wa) return normalizeWa(byId.no_wa);
+      }
+      if (staffObj && staffObj.nama) {
+        const byName = usersByNameMap[normalizeNameKey(staffObj.nama)];
+        if (byName && byName.no_wa) return normalizeWa(byName.no_wa);
+      }
+      return "";
+    }
+
+    window.contactStaffWa = function (phoneWa, nama, shiftLabel, tanggalShift, modeLabel) {
+      const cleanWa = normalizeWa(phoneWa);
+      if (!cleanWa) {
+        showToast(`Nomor WA ${nama || "petugas"} belum tersedia di daftar petugas.`, "warning");
+        return;
+      }
+      const msg =
+        `Halo ${nama || "Petugas"}, info panggilan UGD (${modeLabel || "Jaga"} • Shift ${shiftLabel || "-"}, Tgl ${tanggalShift || "-"}): ` +
+        `ada pasien masuk / info jaga di UGD. Mohon segera merespons.`;
+      const url = `https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    };
+
+    window.contactStaffTel = function (phoneWa, nama) {
+      const cleanWa = normalizeWa(phoneWa);
+      if (!cleanWa) {
+        showToast(`Nomor telepon ${nama || "petugas"} belum tersedia di daftar petugas.`, "warning");
+        return;
+      }
+      window.location.href = `tel:+${cleanWa}`;
+    };
+
+    function renderStaffContactButtons(phoneWa, nama, shiftLabel, tanggalShift, modeLabel) {
+      const cleanWa = normalizeWa(phoneWa);
+      if (!cleanWa) {
+        return `<span class="shrink-0 px-2 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-[10px] font-semibold text-slate-400">No. WA kosong</span>`;
+      }
+      const escName = String(nama || "").replace(/'/g, "\\'");
+      const escShift = String(shiftLabel || "").replace(/'/g, "\\'");
+      const escDate = String(tanggalShift || "").replace(/'/g, "\\'");
+      const escMode = String(modeLabel || "").replace(/'/g, "\\'");
+      return `
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button"
+            onclick="contactStaffWa('${cleanWa}', '${escName}', '${escShift}', '${escDate}', '${escMode}')"
+            title="Hubungi via WhatsApp"
+            class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[10px] font-extrabold active:scale-95 transition">
+            💬 WA
+          </button>
+          <button type="button"
+            onclick="contactStaffTel('${cleanWa}', '${escName}')"
+            title="Telepon langsung"
+            class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/25 text-[10px] font-extrabold active:scale-95 transition">
+            📞
+          </button>
+        </div>
+      `;
+    }
+
+    function subscribeUsersDirectory() {
+      if (unsubscribeUsers) unsubscribeUsers();
+      unsubscribeUsers = onSnapshot(collection(db, "users"), (snap) => {
+        const idMap = {};
+        const nameMap = {};
+        snap.forEach((docSnap) => {
+          const d = docSnap.data() || {};
+          const uid = String(d.id_unik || docSnap.id || "").toUpperCase();
+          const nKey = normalizeNameKey(d.nama);
+          if (uid) idMap[uid] = d;
+          if (nKey) nameMap[nKey] = d;
+        });
+        usersByIdMap = idMap;
+        usersByNameMap = nameMap;
+
+        const now = new Date();
+        const ctx = getShiftContext(now);
+        renderScheduleSections(ctx, now);
+        renderLiveDutyItems(latestActiveShiftRows);
+      }, () => {});
+    }
+
+    function setInlineFeedback(elId, message, mode = "error") {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!message) {
+        el.classList.add("hidden");
+        el.textContent = "";
+        return;
+      }
+      const styles = {
+        error: "bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300",
+        success: "bg-teal-500/10 border border-teal-500/30 text-teal-700 dark:text-cyan-300",
+        info: "bg-sky-500/10 border border-sky-500/30 text-sky-700 dark:text-sky-300"
+      };
+      el.className = `rounded-2xl p-3 text-xs font-semibold ${styles[mode] || styles.info}`;
+      el.textContent = message;
+      el.classList.remove("hidden");
+    }
+
+    window.copyTextToClipboard = async function (txt) {
+      const clean = String(txt || "").trim();
+      if (!clean || clean === "-") return;
+      try {
+        await navigator.clipboard.writeText(clean);
+        showToast(`ID Unik ${clean} berhasil disalin!`, "success");
+      } catch {
+        const temp = document.createElement("textarea");
+        temp.value = clean;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast(`ID Unik ${clean} berhasil disalin!`, "success");
+      }
+    };
+
+    function generateOtpCode() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    async function dispatchWaPayload(payloadObj) {
+      if (!WA_WEBHOOK_URL || WA_WEBHOOK_URL.includes("GANTI_DEPLOYMENT_ID")) return false;
+      try {
+        await fetch(WA_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payloadObj)
+        });
+        return true;
+      } catch (err) {
+        console.warn("Webhook WA error:", err);
+        return false;
+      }
+    }
+
+    function applyVersionLabel(ver) {
+      activeVersion = ver;
+      const formatted = ver.startsWith("v") ? ver : `v${ver}`;
+      const badge = document.getElementById("appVersionBadge");
+      const profVer = document.getElementById("profAppVersion");
+      if (badge) badge.textContent = formatted;
+      if (profVer) profVer.textContent = formatted;
+    }
+
+    async function clearCachesAndReload(newVer) {
+      localStorage.setItem(VERSION_KEY, newVer);
+      if ("caches" in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        } catch (_) {}
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", newVer);
+      window.location.replace(url.toString());
+    }
+
+    function subscribeAppVersion() {
+      const savedVer = localStorage.getItem(VERSION_KEY);
+      applyVersionLabel(savedVer || LOCAL_APP_VERSION);
+
+      const verRef = doc(db, "config", "app_version");
+      onSnapshot(verRef, (snap) => {
+        if (!snap.exists()) {
+          if (!savedVer) localStorage.setItem(VERSION_KEY, LOCAL_APP_VERSION);
+          return;
+        }
+        const remoteVer = String(snap.data().version || LOCAL_APP_VERSION).trim();
+        applyVersionLabel(remoteVer);
+
+        const prevVer = localStorage.getItem(VERSION_KEY);
+        if (prevVer && prevVer !== remoteVer) {
+          showToast(`Versi baru v${remoteVer} terdeteksi! Memperbarui aplikasi...`, "info");
+          setTimeout(() => clearCachesAndReload(remoteVer), 900);
+        } else if (!prevVer) {
+          localStorage.setItem(VERSION_KEY, remoteVer);
+        }
+      }, () => {});
+    }
+
+    function getDeviceId() {
+      let devId = localStorage.getItem(DEVICE_KEY);
+      if (!devId) {
+        devId = "DEV-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+        localStorage.setItem(DEVICE_KEY, devId);
+      }
+      return devId;
+    }
+
+    function formatDateYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysToYMD(ymdStr, deltaDays) {
+      const [y, m, d] = ymdStr.split("-").map(Number);
+      const dt = new Date(y, (m || 1) - 1, (d || 1) + deltaDays);
+      return formatDateYMD(dt);
+    }
+
+    function parseLocalDateTime(ymdStr, hh, mm = 0, ss = 0) {
+      const [y, m, d] = String(ymdStr || "").split("-").map(Number);
+      return new Date(y || 1970, (m || 1) - 1, d || 1, hh, mm, ss, 0);
+    }
+
+    function getShiftWindow(tanggalShift, shiftName) {
+      if (!tanggalShift) return null;
+      if (shiftName === "Pagi") {
+        return {
+          start: parseLocalDateTime(tanggalShift, 8, 0, 0),
+          end: parseLocalDateTime(tanggalShift, 14, 0, 0)
+        };
+      }
+      if (shiftName === "Siang") {
+        return {
+          start: parseLocalDateTime(tanggalShift, 14, 0, 0),
+          end: parseLocalDateTime(tanggalShift, 20, 0, 0)
+        };
+      }
+      if (shiftName === "Malam") {
+        const nextDay = addDaysToYMD(tanggalShift, 1);
+        return {
+          start: parseLocalDateTime(tanggalShift, 20, 0, 0),
+          end: parseLocalDateTime(nextDay, 8, 0, 0)
+        };
+      }
+      return null;
+    }
+
+    function getHistoryAttendanceStatus(item, now = new Date()) {
+      const win = getShiftWindow(item?.tanggal_shift, item?.shift);
+      if (!win) {
+        return {
+          label: "Tercatat",
+          badgeClass: "bg-slate-500/15 text-slate-600 dark:text-slate-300"
+        };
+      }
+      if (now >= win.end) {
+        return {
+          label: "Selesai",
+          badgeClass: "bg-slate-500/15 text-slate-600 dark:text-slate-300"
+        };
+      }
+      return {
+        label: "Sedang jaga",
+        badgeClass: "bg-teal-500/15 text-teal-700 dark:text-cyan-300"
+      };
+    }
+
+    function renderMyHistoryItems(items = myHistoryCache) {
+      const listEl = document.getElementById("myHistoryList");
+      if (!listEl) return;
+
+      if (!items || items.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada riwayat absensi jaga.</p>`;
+        return;
+      }
+
+      const sorted = [...items].sort((a, b) =>
+        (b.tanggal_shift || "").localeCompare(a.tanggal_shift || "") ||
+        (b.jam_scan || "").localeCompare(a.jam_scan || "")
+      );
+
+      const now = new Date();
+      listEl.innerHTML = sorted.map((it) => {
+        const statusInfo = getHistoryAttendanceStatus(it, now);
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold text-slate-900 dark:text-white">Tgl Shift: ${it.tanggal_shift}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-teal-500/15 text-teal-700 dark:text-cyan-300 text-[10px] font-bold">${it.shift}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                Jam: ${it.jam_scan || "-"} ${it.catatan ? "• " + it.catatan : ""}
+              </p>
+            </div>
+            <span class="shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg ${statusInfo.badgeClass}">
+              ${statusInfo.label}
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getNextYearMonth(ymStr) {
+      const [yStr, mStr] = ymStr.split("-");
+      let y = Number(yStr);
+      let m = Number(mStr) + 1;
+      if (m > 12) {
+        m = 1;
+        y += 1;
+      }
+      return `${y}-${String(m).padStart(2, "0")}`;
+    }
+
+    function getShiftContext(now = new Date()) {
+      const hour = now.getHours();
+      const todayYmd = formatDateYMD(now);
+
+      if (hour >= 8 && hour < 14) {
+        return { shift: "Pagi", tanggalShift: todayYmd, jamRange: "08:00–14:00" };
+      }
+      if (hour >= 14 && hour < 20) {
+        return { shift: "Siang", tanggalShift: todayYmd, jamRange: "14:00–20:00" };
+      }
+      if (hour >= 20) {
+        return { shift: "Malam", tanggalShift: todayYmd, jamRange: "20:00–08:00" };
+      }
+      const yesterday = new Date(now);
+      yesterday.setDate(yesterday.getDate() - 1);
+      return {
+        shift: "Malam",
+        tanggalShift: formatDateYMD(yesterday),
+        jamRange: "20:00–08:00 (Lanjut Dini Hari)"
+      };
+    }
+
+    function getNextShiftContext(ctx) {
+      if (ctx.shift === "Pagi") {
+        return { shift: "Siang", tanggalShift: ctx.tanggalShift, jamRange: "14:00–20:00" };
+      }
+      if (ctx.shift === "Siang") {
+        return { shift: "Malam", tanggalShift: ctx.tanggalShift, jamRange: "20:00–08:00" };
+      }
+      const nextDay = addDaysToYMD(ctx.tanggalShift, 1);
+      return { shift: "Pagi", tanggalShift: nextDay, jamRange: "08:00–14:00" };
+    }
+
+    function loadScheduleBackup(ym) {
+      try {
+        const raw = localStorage.getItem(SCHED_BACKUP_PREFIX + ym);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed.days === "object") ? parsed.days : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveScheduleBackup(ym, daysObj) {
+      try {
+        localStorage.setItem(SCHED_BACKUP_PREFIX + ym, JSON.stringify({
+          bulan: ym,
+          days: daysObj,
+          saved_at: new Date().toISOString()
+        }));
+      } catch (_) {}
+    }
+
+    function mergeScheduleDays(daysObj) {
+      if (!daysObj || typeof daysObj !== "object") return;
+      Object.keys(daysObj).forEach((dateKey) => {
+        const entry = daysObj[dateKey] || {};
+        scheduleByDateMap[dateKey] = {
+          Pagi: Array.isArray(entry.Pagi) ? entry.Pagi : [],
+          Siang: Array.isArray(entry.Siang) ? entry.Siang : [],
+          Malam: Array.isArray(entry.Malam) ? entry.Malam : [],
+          Izin: Array.isArray(entry.Izin) ? entry.Izin : [],
+          Cuti: Array.isArray(entry.Cuti) ? entry.Cuti : []
+        };
+      });
+    }
+
+    function subscribeScheduleMonths(ymCurr) {
+      const ymNext = getNextYearMonth(ymCurr);
+      const pairKey = `${ymCurr}__${ymNext}`;
+      if (pairKey === subscribedSchedPairKey) return;
+      subscribedSchedPairKey = pairKey;
+
+      if (unsubSchedCurr) unsubSchedCurr();
+      if (unsubSchedNext) unsubSchedNext();
+
+      const attachMonth = (ym, setter) => {
+        const localDays = loadScheduleBackup(ym);
+        if (localDays) mergeScheduleDays(localDays);
+
+        const unsub = onSnapshot(doc(db, "jadwal_jaga", ym), (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && typeof data.days === "object" && data.days !== null) {
+              mergeScheduleDays(data.days);
+              saveScheduleBackup(ym, data.days);
+            }
+          }
+          const now = new Date();
+          renderScheduleSections(getShiftContext(now), now);
+        }, () => {
+          const now = new Date();
+          renderScheduleSections(getShiftContext(now), now);
+        });
+        setter(unsub);
+      };
+
+      attachMonth(ymCurr, (fn) => { unsubSchedCurr = fn; });
+      attachMonth(ymNext, (fn) => { unsubSchedNext = fn; });
+    }
+
+    function getScheduledStaff(dateStr, bucketName) {
+      const dayObj = scheduleByDateMap[dateStr];
+      if (!dayObj || !Array.isArray(dayObj[bucketName])) return [];
+      return dayObj[bucketName].filter((x) => x && x.nama);
+    }
+
+    function renderLeaveBadges(containerEl, dateStr) {
+      if (!containerEl) return;
+      const izinList = getScheduledStaff(dateStr, "Izin");
+      const cutiList = getScheduledStaff(dateStr, "Cuti");
+
+      const badges = [
+        ...izinList.map((u) => `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-300 border border-orange-500/25 text-[11px] font-bold">
+            <span>Izin (I):</span>
+            <span>${u.nama}</span>
+          </span>
+        `),
+        ...cutiList.map((u) => `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/25 text-[11px] font-bold">
+            <span>Cuti (C):</span>
+            <span>${u.nama}</span>
+          </span>
+        `)
+      ];
+
+      if (badges.length === 0) {
+        containerEl.innerHTML = `<span class="text-[11px] text-slate-400">Tidak ada izin/cuti tercatat di kalender.</span>`;
+      } else {
+        containerEl.innerHTML = badges.join("");
+      }
+    }
+
+    window.dismissShiftReminder = function () {
+      const banner = document.getElementById("shiftReminderBanner");
+      if (banner && banner.dataset.reminderKey) {
+        dismissedReminderKey = banner.dataset.reminderKey;
+      }
+      if (banner) banner.classList.add("hidden");
+    };
+
+    function updateShiftReminderBanner(ctx, now = new Date(), attendedRows = []) {
+      const banner = document.getElementById("shiftReminderBanner");
+      if (!banner || !currentUser) return;
+
+      const nextCtx = getNextShiftContext(ctx);
+      const nextWin = getShiftWindow(nextCtx.tanggalShift, nextCtx.shift);
+      const nextScheduledList = getScheduledStaff(nextCtx.tanggalShift, nextCtx.shift);
+      const isUserScheduledNext = nextScheduledList.some((st) => isSameStaff(st, currentUser));
+      const alreadyScannedNext = myHistoryCache.some(
+        (h) => h.tanggal_shift === nextCtx.tanggalShift && h.shift === nextCtx.shift
+      );
+
+      const minutesUntilNext = nextWin
+        ? Math.ceil((nextWin.start.getTime() - now.getTime()) / 60000)
+        : 999;
+
+      const currScheduledList = getScheduledStaff(ctx.tanggalShift, ctx.shift);
+      const isUserScheduledCurr = currScheduledList.some((st) => isSameStaff(st, currentUser));
+      const alreadyScannedCurr = attendedRows.some(
+        (r) => r.shift === ctx.shift && isSameStaff(r, currentUser)
+      );
+
+      let reminder = null;
+
+      if (isUserScheduledNext && !alreadyScannedNext && minutesUntilNext > 0 && minutesUntilNext <= 30) {
+        reminder = {
+          key: `pre_${nextCtx.tanggalShift}_${nextCtx.shift}`,
+          icon: "⏰",
+          tag: "Pengingat Menjelang Shift",
+          countdown: `Mulai ${minutesUntilNext} mnt lagi`,
+          title: `Anda terjadwal Shift ${nextCtx.shift} (${nextCtx.jamRange})`,
+          desc: `Bersiap operan jaga pada ${nextCtx.tanggalShift}. Lakukan scan QR UGD saat jam shift dimulai.`
+        };
+      } else if (isUserScheduledCurr && !alreadyScannedCurr) {
+        reminder = {
+          key: `active_${ctx.tanggalShift}_${ctx.shift}`,
+          icon: "🔔",
+          tag: "Waktunya Absen Jaga",
+          countdown: `Shift ${ctx.shift} Aktif`,
+          title: `Jadwal Jaga Shift ${ctx.shift} Anda Belum Di-scan`,
+          desc: `Tanggal shift ${ctx.tanggalShift} (${ctx.jamRange}) sedang berlangsung. Segera scan QR UGD.`
+        };
+      }
+
+      if (!reminder || dismissedReminderKey === reminder.key) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      banner.dataset.reminderKey = reminder.key;
+      document.getElementById("shiftReminderIcon").textContent = reminder.icon;
+      document.getElementById("shiftReminderTag").textContent = reminder.tag;
+      document.getElementById("shiftReminderCountdown").textContent = reminder.countdown;
+      document.getElementById("shiftReminderTitle").textContent = reminder.title;
+      document.getElementById("shiftReminderDesc").textContent = reminder.desc;
+      banner.classList.remove("hidden");
+    }
+
+    function renderScheduleSections(ctx, now = new Date()) {
+      const nextCtx = getNextShiftContext(ctx);
+      const nextMetaEl = document.getElementById("nextShiftScheduleMeta");
+      const nextBadgeEl = document.getElementById("nextShiftDateBadge");
+      const nextListEl = document.getElementById("nextShiftRosterList");
+
+      if (nextMetaEl) {
+        nextMetaEl.textContent = `Shift ${nextCtx.shift} (${nextCtx.jamRange}) • Standby / Jadwal Berikutnya`;
+      }
+      if (nextBadgeEl) {
+        nextBadgeEl.textContent = `${nextCtx.tanggalShift} • ${nextCtx.shift}`;
+      }
+
+      if (nextListEl) {
+        const nextStaff = getScheduledStaff(nextCtx.tanggalShift, nextCtx.shift);
+        if (nextStaff.length === 0) {
+          nextListEl.innerHTML = `
+            <p class="text-xs text-slate-400 py-2 text-center">
+              Belum ada nama terjadwal di kalender jaga untuk Shift ${nextCtx.shift} (${nextCtx.tanggalShift}).
+            </p>
+          `;
+        } else {
+          nextListEl.innerHTML = nextStaff.map((st) => {
+            const phoneWa = resolveStaffPhone(st);
+            const contactBtns = renderStaffContactButtons(
+              phoneWa,
+              st.nama,
+              nextCtx.shift,
+              nextCtx.tanggalShift,
+              "Standby / Jaga Berikutnya"
+            );
+            const isMe = currentUser && isSameStaff(st, currentUser);
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl ${isMe ? "bg-teal-500/10 border-teal-500/35" : "bg-slate-50 dark:bg-slate-800/70 border-slate-200/70 dark:border-slate-700/70"} border">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${st.nama}</p>
+                    ${isMe ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-teal-600 text-white text-[9px] font-extrabold">Anda</span>` : ""}
+                  </div>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${st.profesi || "Petugas UGD"} • Standby / Berikutnya</p>
+                </div>
+                ${contactBtns}
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      renderLeaveBadges(document.getElementById("nextDateLeaveList"), nextCtx.tanggalShift);
+      renderLeaveBadges(document.getElementById("activeDateLeaveList"), ctx.tanggalShift);
+      renderShiftNamesTable(ctx, dateShiftRowsCache, now);
+      updateShiftReminderBanner(ctx, now, dateShiftRowsCache);
+    }
+
+    // ==================== FILTER CATATAN SESAMA PROFESI ====================
+    window.setColleagueNoteFilter = function (mode) {
+      colleagueNoteFilter = mode === "same_profession" ? "same_profession" : "all";
+      const allBtn = document.getElementById("btnFilterAllNotes");
+      const sameBtn = document.getElementById("btnFilterSameProfNotes");
+
+      if (allBtn && sameBtn) {
+        if (colleagueNoteFilter === "same_profession") {
+          sameBtn.className = "px-2.5 py-1 rounded-xl bg-teal-600 text-white text-[11px] font-extrabold transition";
+          allBtn.className = "px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold hover:bg-teal-500/15 transition";
+        } else {
+          allBtn.className = "px-2.5 py-1 rounded-xl bg-teal-600 text-white text-[11px] font-extrabold transition";
+          sameBtn.className = "px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold hover:bg-teal-500/15 transition";
+        }
+      }
+
+      renderLiveDutyItems(latestActiveShiftRows);
+    };
+
+    function renderLiveDutyItems(activeShiftRows = []) {
+      const listEl = document.getElementById("liveDutyList");
+      if (!listEl) return;
+
+      if (!activeShiftRows || activeShiftRows.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Belum ada petugas sedang jaga di shift ini.</p>`;
+        return;
+      }
+
+      const filteredRows = colleagueNoteFilter === "same_profession" && currentUser
+        ? activeShiftRows.filter((r) => r.profesi === currentUser.profesi)
+        : activeShiftRows;
+
+      if (filteredRows.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Belum ada petugas ${currentUser?.profesi || "seprofesi"} sedang jaga di shift ini.</p>`;
+        return;
+      }
+
+      const ctx = getShiftContext(new Date());
+      const scheduledActive = getScheduledStaff(ctx.tanggalShift, ctx.shift);
+      const sorted = [...filteredRows].sort((a, b) => (a.jam_scan || "").localeCompare(b.jam_scan || ""));
+
+      listEl.innerHTML = sorted.map((r) => {
+        const isSameProfession = Boolean(currentUser && r.profesi === currentUser.profesi);
+        const noteHtml = isSameProfession && r.catatan
+          ? `<p class="text-[11px] text-teal-600 dark:text-cyan-400 font-medium mt-0.5 truncate">📝 Catatan ${r.profesi}: ${r.catatan}</p>`
+          : "";
+        const inSchedule = scheduledActive.length === 0 || scheduledActive.some((s) => isSameStaff(s, r));
+        const scheduleRoleBadge = !inSchedule
+          ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[9px] font-extrabold">Pengganti / Tambahan</span>`
+          : "";
+        const phoneWa = resolveStaffPhone(r);
+        const contactBtns = renderStaffContactButtons(
+          phoneWa,
+          r.nama,
+          r.shift,
+          r.tanggal_shift,
+          "Sedang Jaga"
+        );
+
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${r.nama}</p>
+                ${scheduleRoleBadge}
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${r.profesi} • Sedang jaga (${r.jam_scan || "-"})</p>
+              ${noteHtml}
+            </div>
+            ${contactBtns}
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.syncColleagueNoteToScan = function () {
+      const homeEl = document.getElementById("homeCatatanInput");
+      const scanEl = document.getElementById("scanCatatan");
+      if (homeEl && scanEl) {
+        scanEl.value = homeEl.value;
+      }
+      if (homeEl) {
+        localStorage.setItem(NOTE_KEY, homeEl.value);
+      }
+    };
+
+    window.syncColleagueNoteFromScan = function () {
+      const homeEl = document.getElementById("homeCatatanInput");
+      const scanEl = document.getElementById("scanCatatan");
+      if (homeEl && scanEl) {
+        homeEl.value = scanEl.value;
+      }
+      if (scanEl) {
+        localStorage.setItem(NOTE_KEY, scanEl.value);
+      }
+    };
+
+    window.applyQuickNote = function (presetText) {
+      const scanEl = document.getElementById("scanCatatan");
+      if (!scanEl) return;
+      const curr = scanEl.value.trim();
+      if (!curr) {
+        scanEl.value = presetText;
+      } else if (!curr.includes(presetText)) {
+        scanEl.value = `${curr} • ${presetText}`;
+      }
+      syncColleagueNoteFromScan();
+    };
+
+    window.clearScanCatatan = function () {
+      const scanEl = document.getElementById("scanCatatan");
+      if (scanEl) {
+        scanEl.value = "";
+        syncColleagueNoteFromScan();
+      }
+    };
+
+    window.saveColleagueNote = async function () {
+      const homeEl = document.getElementById("homeCatatanInput");
+      if (!homeEl) return;
+      const noteText = homeEl.value.trim();
+      localStorage.setItem(NOTE_KEY, noteText);
+      syncColleagueNoteToScan();
+
+      if (!currentUser) {
+        showToast("Catatan tersimpan di perangkat.", "success");
+        return;
+      }
+
+      const ctx = getShiftContext(new Date());
+      const docId = buildAttendanceDocId(currentUser.id_unik, ctx.tanggalShift, ctx.shift);
+      const docRef = doc(db, "absensi", docId);
+
+      try {
+        const snap = await getDoc(docRef);
+        if (snap.exists()) {
+          await setDoc(docRef, {
+            catatan: noteText,
+            catatan_updated_at: new Date().toISOString()
+          }, { merge: true });
+          showToast(`Catatan tersimpan untuk sesama ${currentUser.profesi}.`, "success");
+        } else {
+          showToast("Catatan disimpan. Akan otomatis ikut saat scan QR shift ini.", "info");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Catatan tersimpan di HP, gagal sinkron ke Firebase.", "warning");
+      }
+    };
+
+    function updateClockAndShiftUI() {
+      const now = new Date();
+      const ctx = getShiftContext(now);
+      const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const dateStr = now.toLocaleDateString("id-ID", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
+
+      document.getElementById("liveClockHeader").textContent = `${dateStr} • ${timeStr}`;
+
+      const badgeEl = document.getElementById("detectedShiftBadge");
+      const dateLblEl = document.getElementById("detectedShiftDateLabel");
+      if (badgeEl && dateLblEl) {
+        badgeEl.textContent = `Shift ${ctx.shift} (${ctx.jamRange})`;
+        dateLblEl.textContent = `Tanggal Shift: ${ctx.tanggalShift}`;
+      }
+
+      if (currentUser) {
+        subscribeScheduleMonths(ctx.tanggalShift.slice(0, 7));
+        if (ctx.tanggalShift !== subscribedLiveDate) {
+          subscribeLiveShiftBoard(ctx);
+        }
+        if (myHistoryCache.length > 0) {
+          renderMyHistoryItems(myHistoryCache);
+        }
+      }
+
+      renderScheduleSections(ctx, now);
+    }
+
+    function renderShiftNamesTable(ctx, attendedRows = [], now = new Date()) {
+      const tbody = document.getElementById("shiftNamesTableBody");
+      const dateBadge = document.getElementById("shiftTableDateBadge");
+      const summaryBadge = document.getElementById("shiftRealizationSummaryBadge");
+      if (!tbody) return;
+
+      if (dateBadge) {
+        dateBadge.textContent = ctx.tanggalShift || "-";
+      }
+
+      const definitions = [
+        { name: "Pagi", range: "08:00–14:00", badgeCls: "bg-amber-500/15 text-amber-500" },
+        { name: "Siang", range: "14:00–20:00", badgeCls: "bg-sky-500/15 text-sky-500" },
+        { name: "Malam", range: "20:00–08:00", badgeCls: "bg-indigo-500/15 text-indigo-400" }
+      ];
+
+      let totalScheduledAll = 0;
+      let totalRealizedAll = 0;
+
+      tbody.innerHTML = definitions.map((def) => {
+        const scheduled = getScheduledStaff(ctx.tanggalShift, def.name);
+        const attendedInShift = attendedRows.filter((r) => r.shift === def.name);
+        const win = getShiftWindow(ctx.tanggalShift, def.name);
+        const isActiveShift = ctx.shift === def.name;
+        const isPastShift = Boolean(win && now >= win.end && !isActiveShift);
+
+        totalScheduledAll += scheduled.length;
+        totalRealizedAll += attendedInShift.length;
+
+        const chips = [];
+
+        scheduled.forEach((schedPerson) => {
+          const matchedAttendance = attendedInShift.find((att) => isSameStaff(schedPerson, att));
+          if (matchedAttendance) {
+            chips.push(`
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[11px] font-bold">
+                <span>✓</span>
+                <span>${schedPerson.nama}</span>
+                <span class="font-mono text-[10px] opacity-80">(${matchedAttendance.jam_scan || "Hadir"})</span>
+              </span>
+            `);
+          } else if (isActiveShift) {
+            chips.push(`
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-bold">
+                <span>⏳</span>
+                <span>${schedPerson.nama}</span>
+                <span class="text-[10px] opacity-85">• Belum Scan</span>
+              </span>
+            `);
+          } else if (isPastShift) {
+            chips.push(`
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-[11px] font-bold">
+                <span>✕</span>
+                <span>${schedPerson.nama}</span>
+                <span class="text-[10px] opacity-85">• Terlewat</span>
+              </span>
+            `);
+          } else {
+            chips.push(`
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
+                <span>🗓️</span>
+                <span>${schedPerson.nama}</span>
+              </span>
+            `);
+          }
+        });
+
+        const unscheduledAttendees = attendedInShift.filter(
+          (att) => !scheduled.some((schedPerson) => isSameStaff(schedPerson, att))
+        );
+        unscheduledAttendees.forEach((extra) => {
+          chips.push(`
+            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/25 text-[11px] font-bold">
+              <span>+</span>
+              <span>${extra.nama}</span>
+              <span class="font-mono text-[10px] opacity-85">(Pengganti • ${extra.jam_scan || "-"})</span>
+            </span>
+          `);
+        });
+
+        const rosterHtml = chips.length > 0
+          ? `<div class="flex flex-wrap gap-1.5">${chips.join("")}</div>`
+          : `<span class="text-[11px] text-slate-400">Belum dijadwalkan di kalender</span>`;
+
+        const ratioText = scheduled.length > 0
+          ? `${attendedInShift.length}/${scheduled.length} Hadir`
+          : `${attendedInShift.length} Hadir`;
+
+        let ketHtml = "";
+        if (isActiveShift) {
+          const allScheduledPresent = scheduled.length > 0 && scheduled.every((s) => attendedInShift.some((a) => isSameStaff(s, a)));
+          ketHtml = `
+            <span class="inline-block px-2.5 py-1 rounded-xl ${allScheduledPresent ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" : "bg-teal-500/15 text-teal-600 dark:text-cyan-300"} font-extrabold text-[11px]">
+              Aktif • ${ratioText}
+            </span>
+          `;
+        } else if (isPastShift) {
+          ketHtml = `
+            <span class="inline-block px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-[11px]">
+              Selesai • ${ratioText}
+            </span>
+          `;
+        } else {
+          ketHtml = `
+            <span class="inline-block px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold text-[11px]">
+              ${scheduled.length > 0 ? `Terjadwal (${scheduled.length})` : "Menunggu"}
+            </span>
+          `;
+        }
+
+        return `
+          <tr class="${isActiveShift ? "bg-teal-500/5" : ""}">
+            <td class="py-2.5 px-3 align-top whitespace-nowrap">
+              <span class="inline-block px-2.5 py-1 rounded-lg font-extrabold text-[11px] ${def.badgeCls}">${def.name}</span>
+              <span class="block font-mono text-[10px] text-slate-500 dark:text-slate-400 mt-1">${def.range}</span>
+            </td>
+            <td class="py-2.5 px-3 align-top">${rosterHtml}</td>
+            <td class="py-2.5 px-3 align-top text-right whitespace-nowrap">${ketHtml}</td>
+          </tr>
+        `;
+      }).join("");
+
+      if (summaryBadge) {
+        summaryBadge.textContent = totalScheduledAll > 0
+          ? `Realisasi: ${totalRealizedAll}/${totalScheduledAll} Petugas`
+          : `Hadir Hari Ini: ${totalRealizedAll}`;
+      }
+    }
+
+    window.openMemoModal = function () {
+      document.getElementById("memoModal").classList.remove("hidden");
+    };
+
+    window.closeMemoModal = function () {
+      document.getElementById("memoModal").classList.add("hidden");
+    };
+
+    window.showToast = function (msg, type = "info") {
+      const toast = document.getElementById("toast");
+      const box = document.getElementById("toastBox");
+      const icon = document.getElementById("toastIcon");
+      const text = document.getElementById("toastMsg");
+
+      const styles = {
+        success: "bg-teal-950/95 text-cyan-200 border-teal-500/40",
+        error: "bg-rose-950/95 text-rose-200 border-rose-500/40",
+        warning: "bg-amber-950/95 text-amber-200 border-amber-500/40",
+        info: "bg-slate-900/95 text-slate-100 border-slate-700"
+      };
+      const icons = { success: "✅", error: "⛔", warning: "⚠️", info: "ℹ️" };
+
+      box.className = `px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 border ${styles[type] || styles.info}`;
+      icon.textContent = icons[type] || "ℹ️";
+      text.textContent = msg;
+
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 3400);
+    };
+
+    window.toggleTheme = function () {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle("dark");
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+    };
+
+    window.switchAuthTab = function (tab) {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerContainer").classList.toggle("hidden", isLogin);
+
+      document.getElementById("tabLoginBtn").className = isLogin
+        ? "py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow transition"
+        : "py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 transition";
+      document.getElementById("tabRegisterBtn").className = !isLogin
+        ? "py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow transition"
+        : "py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 transition";
+    };
+
+    function updateStepperVisual(stepNum) {
+      document.getElementById("regStep1Form").classList.toggle("hidden", stepNum !== 1);
+      document.getElementById("regStep2Form").classList.toggle("hidden", stepNum !== 2);
+      document.getElementById("regStep3View").classList.toggle("hidden", stepNum !== 3);
+
+      [1, 2, 3].forEach((n) => {
+        const pill = document.getElementById(`stepPill${n}`);
+        if (!pill) return;
+        if (n === stepNum) {
+          pill.className = "rounded-2xl px-2.5 py-2 bg-teal-600 text-white text-center shadow transition";
+        } else if (n < stepNum) {
+          pill.className = "rounded-2xl px-2.5 py-2 bg-teal-500/15 text-teal-700 dark:text-cyan-300 text-center transition";
+        } else {
+          pill.className = "rounded-2xl px-2.5 py-2 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-center transition";
+        }
+      });
+    }
+
+    window.goToRegisterStep = function (stepNum) {
+      setInlineFeedback("regFeedback1", "");
+      setInlineFeedback("regFeedback2", "");
+      updateStepperVisual(stepNum);
+    };
+
+    window.resetRegistrationFlow = function () {
+      pendingRegData = null;
+      pendingRegOtp = null;
+      pendingRegOtpExpires = 0;
+      if (regResendTimer) clearInterval(regResendTimer);
+      document.getElementById("regStep1Form").reset();
+      document.getElementById("regStep2Form").reset();
+      setInlineFeedback("regFeedback1", "");
+      setInlineFeedback("regFeedback2", "");
+      updateStepperVisual(1);
+    };
+
+    window.proceedFromStep3ToLogin = function () {
+      const createdId = document.getElementById("createdUniqueIdText").textContent.trim();
+      switchAuthTab("login");
+      if (createdId && createdId !== "-") {
+        document.getElementById("loginIdInput").value = createdId;
+      }
+      setInlineFeedback("loginFeedbackBox", "ID Unik siap dipakai. Silakan verifikasi 'Saya bukan robot' lalu masuk.", "success");
+    };
+
+    function startResendCooldown(btnEl, seconds = 30) {
+      if (!btnEl) return;
+      if (regResendTimer) clearInterval(regResendTimer);
+      let left = seconds;
+      btnEl.disabled = true;
+      btnEl.textContent = `Kirim Ulang (${left}d)`;
+
+      regResendTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(regResendTimer);
+          btnEl.disabled = false;
+          btnEl.textContent = "Kirim Ulang OTP";
+        } else {
+          btnEl.textContent = `Kirim Ulang (${left}d)`;
+        }
+      }, 1000);
+    }
+
+    function cleanDisplayName(raw) {
+      return String(raw || "").replace(/\s+/g, " ").trim();
+    }
+
+    async function sendRegistrationOtpInternal(nama, profesi, noWa) {
+      const otpCode = generateOtpCode();
+      pendingRegData = { nama, profesi, no_wa: noWa };
+      pendingRegOtp = otpCode;
+      pendingRegOtpExpires = Date.now() + 5 * 60 * 1000;
+
+      const sent = await dispatchWaPayload({
+        action: "send_otp",
+        purpose: "registration",
+        otp: otpCode,
+        nama,
+        profesi,
+        no_wa: noWa
+      });
+
+      document.getElementById("regOtpTargetText").textContent =
+        `Kode OTP 6 digit dikirim ke WA +${noWa} (berlaku 5 menit).`;
+
+      if (!sent) {
+        setInlineFeedback("regFeedback2", `Mode Uji Lokal — Kode OTP Anda: ${otpCode}`, "info");
+      } else {
+        setInlineFeedback("regFeedback2", `Kode OTP telah dikirim ke WhatsApp +${noWa}.`, "success");
+      }
+
+      updateStepperVisual(2);
+      startResendCooldown(document.getElementById("btnResendRegOtp"), 30);
+    }
+
+    window.handleSendRegOtp = async function (e) {
+      e.preventDefault();
+      setInlineFeedback("regFeedback1", "");
+
+      const nama = cleanDisplayName(document.getElementById("regNama").value);
+      const profesi = document.querySelector('input[name="regProfesi"]:checked').value;
+      const noWa = normalizeWa(document.getElementById("regWa").value);
+
+      if (nama.length < 3) {
+        setInlineFeedback("regFeedback1", "Nama lengkap minimal 3 karakter agar mudah dikenali di jadwal.", "error");
+        return;
+      }
+      if (!/^628\d{8,12}$/.test(noWa)) {
+        setInlineFeedback("regFeedback1", "Format nomor WhatsApp belum sesuai. Gunakan contoh: 081234567890.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnSendRegOtp");
+      const spinner = document.getElementById("regStep1Spinner");
+      const label = document.getElementById("regStep1Label");
+
+      btn.disabled = true;
+      spinner.classList.remove("hidden");
+      label.textContent = "Memeriksa & mengirim OTP...";
+
+      try {
+        const qWa = query(collection(db, "users"), where("no_wa", "==", noWa));
+        const existingWa = await getDocs(qWa);
+        if (!existingWa.empty) {
+          const existingDoc = existingWa.docs[0].data();
+          setInlineFeedback(
+            "regFeedback1",
+            `Nomor WA sudah terdaftar dengan ID ${existingDoc.id_unik}. Silakan masuk atau gunakan menu Lupa ID / Ganti HP.`,
+            "error"
+          );
+          return;
+        }
+
+        await sendRegistrationOtpInternal(nama, profesi, noWa);
+      } catch (err) {
+        console.error(err);
+        setInlineFeedback("regFeedback1", "Koneksi sedang bermasalah. Silakan coba lagi beberapa saat.", "error");
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add("hidden");
+        label.textContent = "Lanjut • Kirim Kode OTP via WA";
+      }
+    };
+
+    window.resendRegistrationOtp = async function () {
+      if (!pendingRegData) {
+        updateStepperVisual(1);
+        return;
+      }
+      await sendRegistrationOtpInternal(pendingRegData.nama, pendingRegData.profesi, pendingRegData.no_wa);
+      showToast("Kode OTP baru telah dikirim ulang.", "info");
+    };
+
+    function generateUniqueId(profesi) {
+      const prefix = profesi === "Bidan Jaga" ? "UGD-BDN" : "UGD-PRW";
+      const rand = Math.floor(100 + Math.random() * 900);
+      return `${prefix}-${rand}`;
+    }
+
+    window.handleVerifyRegOtp = async function (e) {
+      e.preventDefault();
+      setInlineFeedback("regFeedback2", "");
+
+      if (!pendingRegData || !pendingRegOtp) {
+        setInlineFeedback("regFeedback2", "Sesi OTP tidak ditemukan. Silakan ulangi dari Langkah 1.", "error");
+        return;
+      }
+      if (Date.now() > pendingRegOtpExpires) {
+        setInlineFeedback("regFeedback2", "Kode OTP sudah kedaluwarsa. Klik 'Kirim Ulang OTP'.", "error");
+        return;
+      }
+
+      const codeInput = document.getElementById("regOtpInput").value.trim();
+      if (codeInput !== pendingRegOtp) {
+        setInlineFeedback("regFeedback2", "Kode OTP tidak sesuai. Periksa kembali pesan WA Anda.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnVerifyRegOtp");
+      const spinner = document.getElementById("regStep2Spinner");
+      const label = document.getElementById("regStep2Label");
+      btn.disabled = true;
+      spinner.classList.remove("hidden");
+      label.textContent = "Mengaktifkan akun...";
+
+      try {
+        let idUnik = generateUniqueId(pendingRegData.profesi);
+        for (let i = 0; i < 5; i++) {
+          const checkSnap = await getDoc(doc(db, "users", idUnik));
+          if (!checkSnap.exists()) break;
+          idUnik = generateUniqueId(pendingRegData.profesi);
+        }
+
+        const userPayload = {
+          id_unik: idUnik,
+          nama: pendingRegData.nama,
+          profesi: pendingRegData.profesi,
+          no_wa: pendingRegData.no_wa,
+          device_id: getDeviceId(),
+          status: "aktif",
+          verified_otp: true,
+          created_at: new Date().toISOString()
+        };
+
+        await setDoc(doc(db, "users", idUnik), userPayload);
+
+        await dispatchWaPayload({
+          action: "send_unique_id",
+          id_unik: idUnik,
+          nama: pendingRegData.nama,
+          profesi: pendingRegData.profesi,
+          no_wa: pendingRegData.no_wa
+        });
+
+        document.getElementById("createdUserName").textContent = userPayload.nama;
+        document.getElementById("createdUserRole").textContent = `${userPayload.profesi} • +${userPayload.no_wa}`;
+        document.getElementById("createdUniqueIdText").textContent = idUnik;
+        document.getElementById("createdWaNotice").textContent =
+          `ID Unik ${idUnik} aktif dan telah dikirim ke WhatsApp +${userPayload.no_wa}.`;
+
+        if (regResendTimer) clearInterval(regResendTimer);
+        updateStepperVisual(3);
+        showToast("Pendaftaran selesai! ID Unik Anda sudah aktif.", "success");
+      } catch (err) {
+        console.error(err);
+        setInlineFeedback("regFeedback2", "Gagal mengaktifkan akun. Silakan coba lagi.", "error");
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add("hidden");
+        label.textContent = "Verifikasi & Aktifkan ID Unik";
+      }
+    };
+
+    window.openRecoveryModal = function () {
+      pendingRecUser = null;
+      pendingRecOtp = null;
+      pendingRecOtpExpires = 0;
+      document.getElementById("recWaInput").value = "";
+      document.getElementById("recOtpInput").value = "";
+      setInlineFeedback("recFeedback1", "");
+      setInlineFeedback("recFeedback2", "");
+      document.getElementById("recStep1").classList.remove("hidden");
+      document.getElementById("recStep2").classList.add("hidden");
+      document.getElementById("recStep3").classList.add("hidden");
+      document.getElementById("recoveryModal").classList.remove("hidden");
+    };
+
+    window.closeRecoveryModal = function () {
+      document.getElementById("recoveryModal").classList.add("hidden");
+    };
+
+    window.backRecoveryStep1 = function () {
+      setInlineFeedback("recFeedback2", "");
+      document.getElementById("recStep2").classList.add("hidden");
+      document.getElementById("recStep1").classList.remove("hidden");
+    };
+
+    window.sendRecoveryOtp = async function () {
+      setInlineFeedback("recFeedback1", "");
+      const noWa = normalizeWa(document.getElementById("recWaInput").value);
+      if (!/^628\d{8,12}$/.test(noWa)) {
+        setInlineFeedback("recFeedback1", "Masukkan nomor WhatsApp terdaftar dengan format yang benar.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnRecSendOtp");
+      const spinner = document.getElementById("recSendSpinner");
+      const label = document.getElementById("recSendLabel");
+      btn.disabled = true;
+      spinner.classList.remove("hidden");
+      label.textContent = "Mencari akun...";
+
+      try {
+        const qWa = query(collection(db, "users"), where("no_wa", "==", noWa));
+        const snap = await getDocs(qWa);
+        if (snap.empty) {
+          setInlineFeedback("recFeedback1", "Nomor WhatsApp tersebut belum terdaftar di sistem.", "error");
+          return;
+        }
+
+        const userDoc = snap.docs[0].data();
+        const otpCode = generateOtpCode();
+        pendingRecUser = userDoc;
+        pendingRecOtp = otpCode;
+        pendingRecOtpExpires = Date.now() + 5 * 60 * 1000;
+
+        const sent = await dispatchWaPayload({
+          action: "send_recovery_otp",
+          otp: otpCode,
+          id_unik: userDoc.id_unik,
+          nama: userDoc.nama,
+          no_wa: noWa
+        });
+
+        document.getElementById("recOtpInfo").textContent =
+          `Kode OTP pemulihan dikirim ke WA +${noWa} untuk akun ${userDoc.nama}.`;
+
+        if (!sent) {
+          setInlineFeedback("recFeedback2", `Mode Uji Lokal — Kode OTP Pemulihan: ${otpCode}`, "info");
+        } else {
+          setInlineFeedback("recFeedback2", "Kode OTP telah dikirim ke WhatsApp Anda.", "success");
+        }
+
+        document.getElementById("recStep1").classList.add("hidden");
+        document.getElementById("recStep2").classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        setInlineFeedback("recFeedback1", "Gagal mengirim OTP. Periksa koneksi internet Anda.", "error");
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add("hidden");
+        label.textContent = "Kirim Kode OTP Pemulihan";
+      }
+    };
+
+    window.verifyRecoveryOtp = async function () {
+      setInlineFeedback("recFeedback2", "");
+      if (!pendingRecUser || !pendingRecOtp) {
+        setInlineFeedback("recFeedback2", "Silakan ulangi pengiriman OTP dari awal.", "error");
+        return;
+      }
+      if (Date.now() > pendingRecOtpExpires) {
+        setInlineFeedback("recFeedback2", "Kode OTP sudah kedaluwarsa. Kembali dan kirim ulang.", "error");
+        return;
+      }
+
+      const codeInput = document.getElementById("recOtpInput").value.trim();
+      if (codeInput !== pendingRecOtp) {
+        setInlineFeedback("recFeedback2", "Kode OTP salah. Silakan cek ulang.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnRecVerify");
+      const spinner = document.getElementById("recVerifySpinner");
+      btn.disabled = true;
+      spinner.classList.remove("hidden");
+
+      try {
+        const newDevId = getDeviceId();
+        await setDoc(doc(db, "users", pendingRecUser.id_unik), {
+          device_id: newDevId,
+          recovered_at: new Date().toISOString()
+        }, { merge: true });
+
+        pendingRecUser.device_id = newDevId;
+        document.getElementById("recRecoveredName").textContent = `${pendingRecUser.nama} (${pendingRecUser.profesi})`;
+        document.getElementById("recRecoveredId").textContent = pendingRecUser.id_unik;
+        document.getElementById("recStep2").classList.add("hidden");
+        document.getElementById("recStep3").classList.remove("hidden");
+        showToast("Akses & kunci HP berhasil dipulihkan!", "success");
+      } catch (err) {
+        console.error(err);
+        setInlineFeedback("recFeedback2", "Gagal memperbarui kunci perangkat.", "error");
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add("hidden");
+      }
+    };
+
+    window.useRecoveredIdForLogin = function () {
+      if (!pendingRecUser) return;
+      document.getElementById("loginIdInput").value = pendingRecUser.id_unik;
+      setInlineFeedback("loginFeedbackBox", `ID ${pendingRecUser.id_unik} siap digunakan di HP ini.`, "success");
+      closeRecoveryModal();
+    };
+
+    function getLoginGuardState() {
+      try {
+        const raw = localStorage.getItem(LOGIN_FAIL_KEY);
+        if (!raw) return { count: 0, lockUntil: 0 };
+        const parsed = JSON.parse(raw);
+        return {
+          count: Number(parsed.count || 0),
+          lockUntil: Number(parsed.lockUntil || 0)
+        };
+      } catch {
+        return { count: 0, lockUntil: 0 };
+      }
+    }
+
+    function recordFailedLogin() {
+      const state = getLoginGuardState();
+      const nextCount = state.count + 1;
+      const lockUntil = nextCount >= 5 ? Date.now() + 60 * 1000 : state.lockUntil;
+      localStorage.setItem(LOGIN_FAIL_KEY, JSON.stringify({ count: nextCount, lockUntil }));
+      return { count: nextCount, lockUntil };
+    }
+
+    function clearFailedLogin() {
+      localStorage.removeItem(LOGIN_FAIL_KEY);
+    }
+
+    window.toggleRobotCheck = function () {
+      if (robotVerified) return;
+      const spinner = document.getElementById("robotSpinner");
+      const checkIcon = document.getElementById("robotCheckIcon");
+      const indicator = document.getElementById("robotCheckIndicator");
+      const label = document.getElementById("robotLabel");
+      const sub = document.getElementById("robotSubLabel");
+      const btn = document.getElementById("btnLoginSubmit");
+
+      spinner.classList.remove("hidden");
+      sub.textContent = "Memverifikasi...";
+
+      setTimeout(() => {
+        spinner.classList.add("hidden");
+        checkIcon.classList.remove("hidden");
+        indicator.className = "w-7 h-7 rounded-lg border-2 border-teal-500 bg-teal-500/15 flex items-center justify-center transition";
+        label.textContent = "Terverifikasi bukan robot";
+        sub.textContent = "Silakan klik Masuk ke Aplikasi UGD";
+        document.getElementById("robotBox").setAttribute("aria-checked", "true");
+        robotVerified = true;
+        robotVerifiedAt = Date.now();
+        btn.disabled = false;
+      }, 650);
+    };
+
+    function resetRobotCheck() {
+      robotVerified = false;
+      robotVerifiedAt = 0;
+      document.getElementById("robotSpinner").classList.add("hidden");
+      document.getElementById("robotCheckIcon").classList.add("hidden");
+      document.getElementById("robotCheckIndicator").className = "w-7 h-7 rounded-lg border-2 border-slate-400 dark:border-slate-500 bg-white dark:bg-slate-900 flex items-center justify-center transition";
+      document.getElementById("robotLabel").textContent = "Saya bukan robot";
+      document.getElementById("robotSubLabel").textContent = "Ketuk kotak centang untuk verifikasi";
+      document.getElementById("robotBox").setAttribute("aria-checked", "false");
+      document.getElementById("btnLoginSubmit").disabled = true;
+    }
+
+    window.handleLogin = async function (e) {
+      e.preventDefault();
+      setInlineFeedback("loginFeedbackBox", "");
+
+      const guard = getLoginGuardState();
+      if (guard.lockUntil > Date.now()) {
+        const secLeft = Math.ceil((guard.lockUntil - Date.now()) / 1000);
+        setInlineFeedback("loginFeedbackBox", `Terlalu banyak percobaan masuk. Coba lagi dalam ${secLeft} detik.`, "error");
+        return;
+      }
+
+      if (!robotVerified || (Date.now() - robotVerifiedAt) < 400) {
+        setInlineFeedback("loginFeedbackBox", "Centang 'Saya bukan robot' terlebih dahulu untuk melanjutkan.", "error");
+        return;
+      }
+
+      const idInput = document.getElementById("loginIdInput").value.trim().toUpperCase();
+      const btn = document.getElementById("btnLoginSubmit");
+      const spinner = document.getElementById("loginSpinner");
+      const btnLabel = document.getElementById("loginBtnLabel");
+
+      btn.disabled = true;
+      spinner.classList.remove("hidden");
+      btnLabel.textContent = "Memeriksa ID Unik...";
+
+      try {
+        const snap = await getDoc(doc(db, "users", idInput));
+        if (!snap.exists()) {
+          const updated = recordFailedLogin();
+          const msg = updated.lockUntil > Date.now()
+            ? "ID Unik tidak ditemukan. Akun sementara ditahan 60 detik karena 5x gagal."
+            : "ID Unik tidak ditemukan. Periksa penulisan atau daftar mandiri.";
+          setInlineFeedback("loginFeedbackBox", msg, "error");
+          resetRobotCheck();
+          return;
+        }
+
+        const userData = snap.data();
+        const myDevId = getDeviceId();
+
+        if (userData.device_id && userData.device_id !== myDevId) {
+          recordFailedLogin();
+          setInlineFeedback(
+            "loginFeedbackBox",
+            "ID Unik ini sedang aktif di HP lain. Keluar dulu dari HP tersebut atau gunakan 'Lupa ID / Ganti HP'.",
+            "error"
+          );
+          resetRobotCheck();
+          return;
+        }
+
+        await setDoc(doc(db, "users", idInput), {
+          device_id: myDevId,
+          last_login_at: new Date().toISOString()
+        }, { merge: true });
+        userData.device_id = myDevId;
+
+        clearFailedLogin();
+        setInlineFeedback("loginFeedbackBox", "");
+        localStorage.setItem(SESSION_KEY, JSON.stringify(userData));
+        enterApp(userData);
+        showToast(`Selamat bertugas, ${userData.nama}!`, "success");
+      } catch (err) {
+        console.error(err);
+        setInlineFeedback("loginFeedbackBox", "Gagal terhubung ke server. Periksa koneksi internet Anda.", "error");
+        resetRobotCheck();
+      } finally {
+        spinner.classList.add("hidden");
+        btnLabel.textContent = "Masuk ke Aplikasi UGD";
+      }
+    };
+
+    window.logoutUser = async function () {
+      if (isLoggingOut) return;
+      isLoggingOut = true;
+
+      const activeAccount = currentUser;
+      await stopQrScanner();
+
+      if (activeAccount && activeAccount.id_unik) {
+        try {
+          await setDoc(doc(db, "users", activeAccount.id_unik), {
+            device_id: "",
+            last_logout_at: new Date().toISOString()
+          }, { merge: true });
+        } catch (err) {
+          console.warn("Gagal melepas kunci device_id di server:", err);
+        }
+      }
+
+      if (unsubscribeLive) unsubscribeLive();
+      if (unsubscribeHistory) unsubscribeHistory();
+      if (unsubscribeUsers) unsubscribeUsers();
+      if (unsubSchedCurr) unsubSchedCurr();
+      if (unsubSchedNext) unsubSchedNext();
+      subscribedSchedPairKey = "";
+      subscribedLiveDate = "";
+      dismissedReminderKey = "";
+      colleagueNoteFilter = "all";
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      myHistoryCache = [];
+      dateShiftRowsCache = [];
+      latestActiveShiftRows = [];
+      resetRobotCheck();
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("btnLogoutTop").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
+      isLoggingOut = false;
+      showToast("Anda keluar. Kunci HP dilepas & ID Unik bisa dipakai di HP lain.", "info");
+    };
+
+    function enterApp(userData) {
+      currentUser = userData;
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+      document.getElementById("bottomNav").classList.remove("hidden");
+      document.getElementById("btnLogoutTop").classList.remove("hidden");
+
+      document.getElementById("welcomeUserTitle").textContent = `Halo, ${userData.nama}`;
+      document.getElementById("profNama").textContent = userData.nama;
+      document.getElementById("profProfesi").textContent = userData.profesi;
+      document.getElementById("profIdUnik").textContent = userData.id_unik;
+      document.getElementById("profWa").textContent = userData.no_wa;
+
+      const savedNote = localStorage.getItem(NOTE_KEY) || "";
+      if (savedNote) {
+        document.getElementById("homeCatatanInput").value = savedNote;
+        document.getElementById("scanCatatan").value = savedNote;
+      }
+
+      const now = new Date();
+      const ctx = getShiftContext(now);
+      prepareScanDefaults();
+      subscribeUsersDirectory();
+      subscribeScheduleMonths(ctx.tanggalShift.slice(0, 7));
+      subscribeLiveShiftBoard(ctx);
+      subscribeMyHistory();
+      renderScheduleSections(ctx, now);
+      openTab("home");
+    }
+
+    window.openTab = function (tabName) {
+      ["home", "scan", "history", "profile"].forEach((t) => {
+        document.getElementById(`page-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        const active = btn.dataset.nav === tabName;
+        btn.className = active
+          ? "nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-teal-600 dark:text-cyan-400 bg-teal-500/10"
+          : "nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400";
+      });
+
+      if (tabName === "scan") {
+        prepareScanDefaults();
+        checkDuplicateBeforeScan(true);
+      } else {
+        stopQrScanner();
+      }
+      if (tabName === "history") {
+        renderMyHistoryItems(myHistoryCache);
+      }
+    };
+
+    function refreshScanTargetSummary() {
+      const shift = document.getElementById("scanShiftSelect")?.value || "-";
+      const tanggalShift = document.getElementById("scanTanggalShift")?.value || "-";
+      const pill = document.getElementById("scanTargetPill");
+      const overrideBox = document.getElementById("manualOverrideNotice");
+      const autoHint = document.getElementById("scanAutoClockHint");
+
+      if (pill) {
+        pill.textContent = `${shift} • ${tanggalShift}`;
+      }
+
+      const autoCtx = getShiftContext(new Date());
+      const isManual = shift !== autoCtx.shift || tanggalShift !== autoCtx.tanggalShift;
+
+      if (overrideBox) {
+        overrideBox.classList.toggle("hidden", !isManual);
+      }
+      if (autoHint) {
+        autoHint.textContent = isManual
+          ? `Waktu otomatis: Shift ${autoCtx.shift} (${autoCtx.tanggalShift})`
+          : `Sesuai jam aktif (${autoCtx.jamRange})`;
+      }
+    }
+
+    function prepareScanDefaults() {
+      const ctx = getShiftContext(new Date());
+      document.getElementById("scanShiftSelect").value = ctx.shift;
+      document.getElementById("scanTanggalShift").value = ctx.tanggalShift;
+      refreshScanTargetSummary();
+    }
+
+    window.resetScanToCurrentShift = function () {
+      prepareScanDefaults();
+      checkDuplicateBeforeScan(false);
+      showToast("Kembali ke shift dan tanggal otomatis saat ini.", "info");
+    };
+
+    function getSameDateRecords(tanggalShiftOverride) {
+      if (!currentUser) return [];
+      const tgl = tanggalShiftOverride || document.getElementById("scanTanggalShift").value;
+      if (!tgl) return [];
+      return myHistoryCache
+        .filter((d) => d.tanggal_shift === tgl)
+        .sort((a, b) => (a.jam_scan || "").localeCompare(b.jam_scan || ""));
+    }
+
+    function openSameDatePopup(tanggalShift, targetShift, sameDateRecords, onProceed) {
+      const exactSameShift = sameDateRecords.find((r) => r.shift === targetShift);
+      const modal = document.getElementById("sameDatePopupModal");
+      const titleEl = document.getElementById("sameDatePopupTitle");
+      const dateEl = document.getElementById("sameDatePopupDate");
+      const descEl = document.getElementById("sameDatePopupDesc");
+      const listEl = document.getElementById("sameDateExistingShiftsList");
+      const targetBadge = document.getElementById("sameDateTargetShiftBadge");
+      const btnProceed = document.getElementById("btnContinueSameDateScan");
+
+      dateEl.textContent = tanggalShift;
+      targetBadge.textContent = `Shift ${targetShift}`;
+
+      listEl.innerHTML = sameDateRecords.map((r) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-900/90 border border-amber-500/20">
+          <span class="font-extrabold text-amber-600 dark:text-amber-300">Shift ${r.shift}</span>
+          <span class="font-mono text-[11px] text-slate-600 dark:text-slate-300">Jam ${r.jam_scan || "-"}</span>
+        </div>
+      `).join("");
+
+      if (exactSameShift) {
+        titleEl.textContent = "Sudah Absen di Shift & Tanggal Ini";
+        descEl.textContent = `Anda sudah tercatat absen jaga pada Shift ${targetShift} tanggal ${tanggalShift} (1x per shift, anti-dobel aktif).`;
+        btnProceed.classList.add("hidden");
+      } else {
+        const recordedShifts = sameDateRecords.map((r) => `Shift ${r.shift}`).join(" & ");
+        titleEl.textContent = "Absen Lanjutan di Tanggal Sama";
+        descEl.textContent = `Terdeteksi Anda sudah absen (${recordedShifts}) pada tanggal shift ${tanggalShift}, dan kini memilih Shift ${targetShift}.`;
+        btnProceed.classList.remove("hidden");
+      }
+
+      pendingSameDateCallback = typeof onProceed === "function" ? onProceed : null;
+      modal.classList.remove("hidden");
+    }
+
+    window.closeSameDatePopup = function (shouldProceed) {
+      document.getElementById("sameDatePopupModal").classList.add("hidden");
+      const cb = pendingSameDateCallback;
+      pendingSameDateCallback = null;
+      if (shouldProceed && cb) {
+        cb();
+      }
+    };
+
+    window.inspectSameDateShifts = function () {
+      const tanggalShift = document.getElementById("scanTanggalShift").value;
+      const shift = document.getElementById("scanShiftSelect").value;
+      const records = getSameDateRecords(tanggalShift);
+      if (records.length > 0) {
+        openSameDatePopup(tanggalShift, shift, records, null);
+      }
+    };
+
+    function updateSameDateUi(showPopupIfNew = false) {
+      const tanggalShift = document.getElementById("scanTanggalShift").value;
+      const shift = document.getElementById("scanShiftSelect").value;
+      const banner = document.getElementById("sameDateAlertBanner");
+      const bannerTitle = document.getElementById("sameDateBannerTitle");
+      const bannerSub = document.getElementById("sameDateBannerSub");
+
+      if (!currentUser || !tanggalShift) {
+        if (banner) banner.classList.add("hidden");
+        return;
+      }
+
+      const sameDateRecords = getSameDateRecords(tanggalShift);
+      if (sameDateRecords.length === 0) {
+        if (banner) banner.classList.add("hidden");
+        return;
+      }
+
+      const summaryText = sameDateRecords
+        .map((r) => `${r.shift} (${r.jam_scan || "-"})`)
+        .join(" • ");
+
+      if (banner) {
+        banner.classList.remove("hidden");
+        bannerTitle.textContent = `Auto-Deteksi Tanggal ${tanggalShift} (${sameDateRecords.length}x absen)`;
+        bannerSub.textContent = `Tercatat: ${summaryText} → Target: ${shift}`;
+      }
+
+      const notifyKey = `${currentUser.id_unik}_${tanggalShift}_${shift}_${sameDateRecords.length}`;
+      if (showPopupIfNew && notifyKey !== lastNotifiedSameDateKey) {
+        lastNotifiedSameDateKey = notifyKey;
+        openSameDatePopup(tanggalShift, shift, sameDateRecords, null);
+      }
+    }
+
+    window.handleScanContextChange = function () {
+      refreshScanTargetSummary();
+      checkDuplicateBeforeScan(true);
+    };
+
+    function subscribeLiveShiftBoard(ctx = getShiftContext(new Date())) {
+      subscribedLiveDate = ctx.tanggalShift;
+      if (unsubscribeLive) unsubscribeLive();
+
+      document.getElementById("liveBoardSubtitle").textContent =
+        `Shift ${ctx.shift} • Tanggal Shift ${ctx.tanggalShift}`;
+
+      const qLive = query(
+        collection(db, "absensi"),
+        where("tanggal_shift", "==", ctx.tanggalShift)
+      );
+
+      unsubscribeLive = onSnapshot(qLive, (snap) => {
+        const now = new Date();
+        const currentCtx = getShiftContext(now);
+        const statusEl = document.getElementById("myCurrentShiftStatus");
+        const badgeEl = document.getElementById("myCurrentShiftBadge");
+
+        const dateRows = [];
+        const activeShiftRows = [];
+        let myEntry = null;
+
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          dateRows.push(d);
+          if (d.shift === currentCtx.shift) {
+            activeShiftRows.push(d);
+            if (currentUser && d.id_unik === currentUser.id_unik) {
+              myEntry = d;
+            }
+          }
+        });
+
+        dateShiftRowsCache = dateRows;
+        latestActiveShiftRows = activeShiftRows;
+        renderShiftNamesTable(currentCtx, dateShiftRowsCache, now);
+        updateShiftReminderBanner(currentCtx, now, dateShiftRowsCache);
+
+        if (myEntry) {
+          statusEl.textContent = `Sedang jaga • ${myEntry.jam_scan}`;
+          badgeEl.textContent = "Sedang jaga";
+          badgeEl.className = "px-2.5 py-1 rounded-xl bg-cyan-400/20 text-cyan-100 text-[11px] font-bold";
+          const homeNoteEl = document.getElementById("homeCatatanInput");
+          if (homeNoteEl && document.activeElement !== homeNoteEl && typeof myEntry.catatan === "string" && myEntry.catatan) {
+            homeNoteEl.value = myEntry.catatan;
+            syncColleagueNoteToScan();
+          }
+        } else {
+          statusEl.textContent = `Belum Absen Jaga (${currentCtx.shift})`;
+          badgeEl.textContent = "Menu Scan QR";
+          badgeEl.className = "px-2.5 py-1 rounded-xl bg-amber-400/20 text-amber-200 text-[11px] font-bold";
+        }
+
+        renderLiveDutyItems(activeShiftRows);
+      });
+    }
+
+    function subscribeMyHistory() {
+      if (!currentUser) return;
+      if (unsubscribeHistory) unsubscribeHistory();
+
+      const qHist = query(
+        collection(db, "absensi"),
+        where("id_unik", "==", currentUser.id_unik)
+      );
+
+      unsubscribeHistory = onSnapshot(qHist, (snap) => {
+        const items = [];
+        let pagi = 0, siang = 0, malam = 0;
+
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          items.push(d);
+          if (d.shift === "Pagi") pagi++;
+          else if (d.shift === "Siang") siang++;
+          else if (d.shift === "Malam") malam++;
+        });
+
+        myHistoryCache = items;
+        document.getElementById("statPagi").textContent = pagi;
+        document.getElementById("statSiang").textContent = siang;
+        document.getElementById("statMalam").textContent = malam;
+
+        updateSameDateUi(false);
+        renderMyHistoryItems(items);
+        const now = new Date();
+        updateShiftReminderBanner(getShiftContext(now), now, dateShiftRowsCache);
+      });
+    }
+
+    function buildAttendanceDocId(idUnik, tanggalShift, shift) {
+      return `${idUnik}_${tanggalShift}_${shift}`;
+    }
+
+    window.checkDuplicateBeforeScan = async function (triggerPopup = false) {
+      if (!currentUser) return false;
+      const shift = document.getElementById("scanShiftSelect").value;
+      const tanggalShift = document.getElementById("scanTanggalShift").value;
+      const badge = document.getElementById("duplicateWarningBadge");
+
+      if (!tanggalShift) return false;
+
+      const docId = buildAttendanceDocId(currentUser.id_unik, tanggalShift, shift);
+      const snap = await getDoc(doc(db, "absensi", docId));
+
+      updateSameDateUi(triggerPopup);
+
+      if (snap.exists()) {
+        const data = snap.data();
+        badge.textContent = `Sudah Absen (${data.jam_scan})`;
+        badge.classList.remove("hidden");
+        return true;
+      } else {
+        badge.classList.add("hidden");
+        return false;
+      }
+    };
+
+    function setScannerVisualState(active) {
+      document.getElementById("scannerIdleOverlay").classList.toggle("hidden", active);
+      document.getElementById("scannerActiveFrame").classList.toggle("hidden", !active);
+      document.getElementById("btnStartScanner").classList.toggle("hidden", active);
+      document.getElementById("btnStopScanner").classList.toggle("hidden", !active);
+      document.getElementById("btnSwitchCamera").classList.toggle("hidden", !active);
+      if (!active) {
+        torchEnabled = false;
+        const torchBtn = document.getElementById("btnToggleTorch");
+        torchBtn.classList.add("hidden");
+        torchBtn.textContent = "🔦 Senter";
+      }
+    }
+
+    function checkTorchCapability() {
+      const torchBtn = document.getElementById("btnToggleTorch");
+      if (!torchBtn) return;
+      try {
+        const videoEl = document.querySelector("#reader video");
+        const stream = videoEl && videoEl.srcObject;
+        const track = stream && stream.getVideoTracks && stream.getVideoTracks()[0];
+        const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+        if (caps && caps.torch) {
+          torchBtn.classList.remove("hidden");
+        } else {
+          torchBtn.classList.add("hidden");
+        }
+      } catch (_) {
+        torchBtn.classList.add("hidden");
+      }
+    }
+
+    window.toggleCameraTorch = async function () {
+      try {
+        const videoEl = document.querySelector("#reader video");
+        const stream = videoEl && videoEl.srcObject;
+        const track = stream && stream.getVideoTracks && stream.getVideoTracks()[0];
+        if (!track) return;
+        torchEnabled = !torchEnabled;
+        await track.applyConstraints({ advanced: [{ torch: torchEnabled }] });
+        const torchBtn = document.getElementById("btnToggleTorch");
+        torchBtn.textContent = torchEnabled ? "🔦 Senter ON" : "🔦 Senter";
+      } catch (_) {
+        showToast("Senter tidak didukung pada kamera ini.", "warning");
+      }
+    };
+
+    window.switchCameraFacing = async function () {
+      currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+      await stopQrScanner();
+      await startQrScanner();
+    };
+
+    window.startQrScanner = async function () {
+      if (isScanning) return;
+      document.getElementById("cameraPermissionHelpBox").classList.add("hidden");
+
+      const isDup = await checkDuplicateBeforeScan(false);
+      if (isDup) {
+        const shift = document.getElementById("scanShiftSelect").value;
+        const tanggalShift = document.getElementById("scanTanggalShift").value;
+        const records = getSameDateRecords(tanggalShift);
+        if (records.length > 0) {
+          openSameDatePopup(tanggalShift, shift, records, null);
+        }
+        showToast("Anda sudah absen jaga di tanggal & shift ini. Cegah dobel aktif!", "warning");
+        return;
+      }
+
+      if (!html5QrCode) {
+        html5QrCode = new Html5Qrcode("reader");
+      }
+
+      try {
+        isScanning = true;
+        setScannerVisualState(true);
+
+        await html5QrCode.start(
+          { facingMode: currentFacingMode },
+          { fps: 12, qrbox: { width: 215, height: 215 } },
+          async (decodedText) => {
+            if (isSubmittingScan) return;
+            await onQrScanned(decodedText.trim(), "qr_camera");
+          },
+          () => {}
+        );
+
+        setTimeout(checkTorchCapability, 500);
+      } catch (err) {
+        isScanning = false;
+        setScannerVisualState(false);
+        document.getElementById("cameraPermissionHelpBox").classList.remove("hidden");
+        showToast("Gagal membuka kamera. Periksa izin atau gunakan token manual.", "error");
+      }
+    };
+
+    window.stopQrScanner = async function () {
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+        } catch (_) {}
+      }
+      isScanning = false;
+      setScannerVisualState(false);
+    };
+
+    // ==================== INPUT TOKEN / KODE RUANGAN MANUAL ====================
+    window.submitManualRoomCode = async function () {
+      if (isSubmittingScan || !currentUser) return;
+      const inputEl = document.getElementById("manualRoomCodeInput");
+      const codeVal = String(inputEl?.value || "").trim().toUpperCase();
+
+      if (!codeVal) {
+        showToast("Masukkan token atau kode ruangan UGD terlebih dahulu.", "warning");
+        return;
+      }
+
+      if (!ACCEPTED_MANUAL_CODES.has(codeVal)) {
+        showToast("Token / kode ruangan tidak valid. Gunakan kode ruangan UGD yang berlaku.", "error");
+        return;
+      }
+
+      await onQrScanned(QR_VALID_TOKEN, `manual:${codeVal}`);
+      if (inputEl) inputEl.value = "";
+    };
+
+    async function onQrScanned(decodedText, method = "qr_camera") {
+      if (decodedText !== QR_VALID_TOKEN) {
+        showToast("QR Code tidak valid untuk Absensi Jaga UGD!", "error");
+        return;
+      }
+
+      isSubmittingScan = true;
+      document.getElementById("scannerSavingOverlay").classList.remove("hidden");
+      await stopQrScanner();
+
+      try {
+        const shift = document.getElementById("scanShiftSelect").value;
+        const tanggalShift = document.getElementById("scanTanggalShift").value;
+        const catatan = document.getElementById("scanCatatan").value.trim();
+        const now = new Date();
+        const jamScan = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+        const docId = buildAttendanceDocId(currentUser.id_unik, tanggalShift, shift);
+        const docRef = doc(db, "absensi", docId);
+        const existing = await getDoc(docRef);
+
+        if (existing.exists()) {
+          const prev = existing.data();
+          const records = getSameDateRecords(tanggalShift);
+          if (records.length > 0) {
+            openSameDatePopup(tanggalShift, shift, records, null);
+          }
+          showToast(`Ditolak! Sudah absen Shift ${shift} Tgl ${tanggalShift} jam ${prev.jam_scan}.`, "warning");
+          checkDuplicateBeforeScan(false);
+          return;
+        }
+
+        const prevSameDate = getSameDateRecords(tanggalShift);
+
+        const payload = {
+          id_unik: currentUser.id_unik,
+          nama: currentUser.nama,
+          profesi: currentUser.profesi,
+          status_absen: "JAGA",
+          shift,
+          tanggal_shift: tanggalShift,
+          jam_scan: jamScan,
+          waktu_scan: now.toISOString(),
+          metode_absen: method,
+          catatan,
+          app_version: activeVersion,
+          device_id: getDeviceId()
+        };
+
+        await setDoc(docRef, payload);
+
+        if (navigator.vibrate) navigator.vibrate(60);
+        document.getElementById("scanCatatan").value = "";
+        document.getElementById("homeCatatanInput").value = "";
+        localStorage.removeItem(NOTE_KEY);
+        lastNotifiedSameDateKey = "";
+        await checkDuplicateBeforeScan(false);
+
+        const updatedSameDate = [...prevSameDate, payload];
+        if (prevSameDate.length > 0) {
+          openSameDatePopup(tanggalShift, shift, updatedSameDate, null);
+        }
+
+        showToast(`Sedang jaga tercatat! Shift ${shift} • Tgl ${tanggalShift} (${jamScan}).`, "success");
+        openTab("home");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menyimpan absensi jaga ke Firebase.", "error");
+      } finally {
+        isSubmittingScan = false;
+        document.getElementById("scannerSavingOverlay").classList.add("hidden");
+      }
+    }
+
+    subscribeAppVersion();
+    updateClockAndShiftUI();
+    setInterval(updateClockAndShiftUI, 1000);
+
+    const savedSession = localStorage.getItem(SESSION_KEY);
+    if (savedSession) {
+      try {
+        const parsed = JSON.parse(savedSession);
+        if (parsed && parsed.id_unik) {
+          enterApp(parsed);
+        }
+      } catch (_) {}
+    }
+  </script>
+</body>
+</html>

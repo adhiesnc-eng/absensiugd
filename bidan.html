@@ -38,21 +38,21 @@
             .excel-container { padding: 20px; }
         }
 
-        .bidan-desa-box {
+        .info-panel-box {
             background: #fff7fa;
             border: 1px solid #fbcfe8;
             border-radius: 12px;
             padding: 10px 12px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
-        .bidan-desa-table {
+        .info-panel-table {
             width: 100%;
             border-collapse: collapse;
             background: #ffffff;
         }
 
-        .bidan-desa-table th {
+        .info-panel-table th {
             position: static !important;
             background: #fce7f3;
             color: #831843;
@@ -64,7 +64,7 @@
             border: 1px solid #fbcfe8;
         }
 
-        .bidan-desa-table td {
+        .info-panel-table td {
             padding: 6px 8px;
             font-size: 9px;
             font-weight: 700;
@@ -74,9 +74,29 @@
             min-width: 0;
         }
 
+        .officer-picker-select {
+            width: 100%;
+            background: #fdf2f8;
+            border: 1px solid #f9a8d4;
+            border-radius: 8px;
+            padding: 4px 6px;
+            font-size: 9px;
+            font-weight: 800;
+            color: #831843;
+            text-transform: uppercase;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .officer-picker-select:focus {
+            border-color: #db2777;
+            box-shadow: 0 0 0 2px rgba(219, 39, 119, 0.15);
+        }
+
         @media (min-width: 768px) {
-            .bidan-desa-table th { font-size: 9px; padding: 7px 10px; }
-            .bidan-desa-table td { font-size: 10px; padding: 7px 10px; }
+            .info-panel-table th { font-size: 9px; padding: 7px 10px; }
+            .info-panel-table td { font-size: 10px; padding: 7px 10px; }
+            .officer-picker-select { font-size: 10px; padding: 5px 8px; }
         }
 
         .table-wrapper {
@@ -391,14 +411,34 @@
             <p id="export-period-label" class="text-[9px] font-bold text-pink-700 uppercase mt-1"></p>
         </div>
 
+        <!-- TABEL NAMA BIDKOR DI ATAS TABEL KALENDER JAGA -->
+        <div id="bidkor-section" class="info-panel-box">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[9px] font-black uppercase tracking-wider text-pink-800">Daftar Nama Bidkor</span>
+                <span class="text-[8px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">Koordinator Kebidanan</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table id="bidkor-table" class="info-panel-table">
+                    <thead>
+                        <tr>
+                            <th class="w-10 text-center">No</th>
+                            <th>Jabatan</th>
+                            <th>Nama Bidkor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bidkor-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- TABEL NAMA PETUGAS BIDAN DESA DI ATAS TABEL KALENDER JAGA (TANPA NIP) -->
-        <div id="bidan-desa-section" class="bidan-desa-box">
+        <div id="bidan-desa-section" class="info-panel-box">
             <div class="flex items-center justify-between mb-2">
                 <span class="text-[9px] font-black uppercase tracking-wider text-pink-800">Daftar Petugas Bidan Desa</span>
                 <span class="text-[8px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">4 Desa</span>
             </div>
             <div class="overflow-x-auto">
-                <table id="bidan-desa-table" class="bidan-desa-table">
+                <table id="bidan-desa-table" class="info-panel-table">
                     <thead>
                         <tr>
                             <th class="w-10 text-center">No</th>
@@ -406,28 +446,7 @@
                             <th>Nama Petugas Bidan Desa</th>
                         </tr>
                     </thead>
-                    <tbody id="bidan-desa-tbody">
-                        <tr>
-                            <td class="text-center font-mono text-pink-500">1</td>
-                            <td class="text-pink-800">Desa Sampanahan Hilir</td>
-                            <td class="uppercase">Siti Maimunah, A.Md. Keb</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-mono text-pink-500">2</td>
-                            <td class="text-pink-800">Desa Sampanahan</td>
-                            <td class="uppercase">Nurisniyanti, Am.Keb</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-mono text-pink-500">3</td>
-                            <td class="text-pink-800">Desa Sukamaju</td>
-                            <td class="uppercase">Suyanti, A.Md.Keb</td>
-                        </tr>
-                        <tr>
-                            <td class="text-center font-mono text-pink-500">4</td>
-                            <td class="text-pink-800">Desa Banjarsari</td>
-                            <td class="uppercase">Ari Kurnia Sari, Amd.Keb</td>
-                        </tr>
-                    </tbody>
+                    <tbody id="bidan-desa-tbody"></tbody>
                 </table>
             </div>
         </div>
@@ -491,9 +510,22 @@
     const LOCAL_STORAGE_KEY = "schedule_bidan_db_cache";
     const SCHED_BACKUP_PREFIX = "ugd_jadwal_jaga_bidan_backup_";
 
+    const DEFAULT_BIDKOR = [
+        { id: "bidkor-1", jabatan: "Bidan Koordinator (Bidkor)", nama: "BIDKOR PUSKESMAS SAMPANAHAN" }
+    ];
+
+    const DEFAULT_BIDAN_DESA = [
+        { id: "desa-1", desa: "Desa Sampanahan Hilir", nama: "Siti Maimunah, A.Md. Keb" },
+        { id: "desa-2", desa: "Desa Sampanahan", nama: "Nurisniyanti, Am.Keb" },
+        { id: "desa-3", desa: "Desa Sukamaju", nama: "Suyanti, A.Md.Keb" },
+        { id: "desa-4", desa: "Desa Banjarsari", nama: "Ari Kurnia Sari, Amd.Keb" }
+    ];
+
     let db = { 
         officers: [], 
         schedule: {}, 
+        bidkor: DEFAULT_BIDKOR.map(x => ({ ...x })),
+        villageMidwives: DEFAULT_BIDAN_DESA.map(x => ({ ...x })),
         config: { 
             shifts: ["P", "S", "M", "POLI", "PONED"] 
         } 
@@ -532,6 +564,134 @@
             )
         );
     }
+
+    function normalizeBidkorList(rawList) {
+        if (!Array.isArray(rawList) || rawList.length === 0) {
+            return DEFAULT_BIDKOR.map(x => ({ ...x }));
+        }
+        return rawList.map((item, idx) => ({
+            id: item.id || `bidkor-${idx + 1}`,
+            jabatan: String(item.jabatan || "Bidan Koordinator (Bidkor)").trim(),
+            nama: normalizeFullName(item.nama || "") || DEFAULT_BIDKOR[0].nama
+        }));
+    }
+
+    function normalizeVillageMidwivesList(rawList) {
+        if (!Array.isArray(rawList) || rawList.length === 0) {
+            return DEFAULT_BIDAN_DESA.map(x => ({ ...x }));
+        }
+        return DEFAULT_BIDAN_DESA.map((def, idx) => {
+            const match = rawList.find(r => r && (r.id === def.id || String(r.desa || "").toLowerCase() === def.desa.toLowerCase())) || rawList[idx] || {};
+            return {
+                id: def.id,
+                desa: String(match.desa || def.desa).trim(),
+                nama: normalizeFullName(match.nama || def.nama)
+            };
+        });
+    }
+
+    function ensureAssignmentsInOfficers() {
+        const extraNames = [];
+        (db.bidkor || []).forEach(b => {
+            if (b && b.nama) extraNames.push(b.nama);
+        });
+        (db.villageMidwives || []).forEach(v => {
+            if (v && v.nama) extraNames.push(v.nama);
+        });
+        db.officers = normalizeOfficersList([...db.officers, ...extraNames]);
+        db.officers.forEach(n => registerMidwifeMeta(n));
+    }
+
+    function getSelectableMidwifeOptions(currentName) {
+        ensureAssignmentsInOfficers();
+        const normCurrent = normalizeFullName(currentName);
+        const list = [...db.officers];
+        if (normCurrent && !list.includes(normCurrent)) {
+            list.unshift(normCurrent);
+        }
+        return list;
+    }
+
+    function renderBidkorTable() {
+        const tbody = document.getElementById('bidkor-tbody');
+        if (!tbody) return;
+        const rows = normalizeBidkorList(db.bidkor);
+        db.bidkor = rows;
+
+        tbody.innerHTML = rows.map((item, idx) => {
+            const options = getSelectableMidwifeOptions(item.nama);
+            const optionTags = options.map(opt =>
+                `<option value="${opt.replace(/"/g, '&quot;')}" ${normalizeFullName(item.nama) === opt ? 'selected' : ''}>${opt}</option>`
+            ).join('');
+
+            const contentHtml = appMode === 'edit'
+                ? `<select class="officer-picker-select" onchange="updateBidkorName(${idx}, this.value)">${optionTags}</select>`
+                : `<span class="uppercase text-rose-950">${item.nama}</span>`;
+
+            return `
+                <tr>
+                    <td class="text-center font-mono text-pink-500">${idx + 1}</td>
+                    <td class="text-pink-800">${item.jabatan}</td>
+                    <td>${contentHtml}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderVillageMidwivesTable() {
+        const tbody = document.getElementById('bidan-desa-tbody');
+        if (!tbody) return;
+        const rows = normalizeVillageMidwivesList(db.villageMidwives);
+        db.villageMidwives = rows;
+
+        tbody.innerHTML = rows.map((item, idx) => {
+            const options = getSelectableMidwifeOptions(item.nama);
+            const optionTags = options.map(opt =>
+                `<option value="${opt.replace(/"/g, '&quot;')}" ${normalizeFullName(item.nama) === opt ? 'selected' : ''}>${opt}</option>`
+            ).join('');
+
+            const contentHtml = appMode === 'edit'
+                ? `<select class="officer-picker-select" onchange="updateVillageMidwifeName(${idx}, this.value)">${optionTags}</select>`
+                : `<span class="uppercase text-rose-950">${item.nama}</span>`;
+
+            return `
+                <tr>
+                    <td class="text-center font-mono text-pink-500">${idx + 1}</td>
+                    <td class="text-pink-800">${item.desa}</td>
+                    <td>${contentHtml}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    window.updateBidkorName = function(index, newVal) {
+        if (appMode === 'view') return;
+        const cleanName = normalizeFullName(newVal);
+        if (!cleanName) return;
+        if (!Array.isArray(db.bidkor) || !db.bidkor[index]) return;
+        db.bidkor[index].nama = cleanName;
+        ensureAssignmentsInOfficers();
+        saveToLocalCache();
+        renderBidkorTable();
+        renderVillageMidwivesTable();
+        renderTable(false);
+        showToast(`Bidkor diubah menjadi ${cleanName}`);
+    };
+
+    window.updateVillageMidwifeName = function(index, newVal) {
+        if (appMode === 'view') return;
+        const cleanName = normalizeFullName(newVal);
+        if (!cleanName) return;
+        if (!Array.isArray(db.villageMidwives) || !db.villageMidwives[index]) return;
+        const desaLabel = db.villageMidwives[index].desa;
+        db.villageMidwives[index].nama = cleanName;
+        ensureAssignmentsInOfficers();
+        saveToLocalCache();
+        renderBidkorTable();
+        renderVillageMidwivesTable();
+        renderTable(false);
+        showToast(`${desaLabel}: ${cleanName}`);
+    };
 
     function extractMidwifeNameFromDoc(d) {
         if (!d || typeof d !== "object") return "";
@@ -697,7 +857,10 @@
                 ...midwifeNames
             ]);
 
+            ensureAssignmentsInOfficers();
             saveToLocalCache();
+            renderBidkorTable();
+            renderVillageMidwivesTable();
             renderTable(false);
             if (document.getElementById("modal-add-midwife").style.display === "flex") {
                 renderMidwifeManagerList();
@@ -722,13 +885,17 @@
                 db = {
                     officers: normalizeOfficersList(parsed.officers),
                     schedule: parsed.schedule && typeof parsed.schedule === "object" ? parsed.schedule : {},
+                    bidkor: normalizeBidkorList(parsed.bidkor),
+                    villageMidwives: normalizeVillageMidwivesList(parsed.villageMidwives),
                     config: {
                         shifts: (parsed.config && Array.isArray(parsed.config.shifts) && parsed.config.shifts.length > 0)
                             ? parsed.config.shifts
                             : ["P", "S", "M", "POLI", "PONED"]
                     }
                 };
-                db.officers.forEach((n) => registerMidwifeMeta(n));
+                ensureAssignmentsInOfficers();
+                renderBidkorTable();
+                renderVillageMidwivesTable();
                 renderTable();
             } catch (e) {
                 console.error("Gagal parse cache lokal bidan.");
@@ -737,7 +904,9 @@
     }
 
     function saveToLocalCache() {
-        db.officers = normalizeOfficersList(db.officers);
+        ensureAssignmentsInOfficers();
+        db.bidkor = normalizeBidkorList(db.bidkor);
+        db.villageMidwives = normalizeVillageMidwivesList(db.villageMidwives);
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(db));
     }
 
@@ -757,6 +926,8 @@
             }
         });
         
+        renderBidkorTable();
+        renderVillageMidwivesTable();
         renderTable(); 
         showToast("Mode " + mode.toUpperCase());
     };
@@ -843,6 +1014,8 @@
         registerMidwifeMeta(name);
         input.value = "";
         renderMidwifeManagerList();
+        renderBidkorTable();
+        renderVillageMidwivesTable();
         renderTable();
         saveToLocalCache();
         showToast(`Bidan ${name} ditambahkan`);
@@ -854,6 +1027,8 @@
             db.officers.splice(index, 1);
             if (db.schedule[name]) delete db.schedule[name];
             renderMidwifeManagerList();
+            renderBidkorTable();
+            renderVillageMidwivesTable();
             renderTable();
             saveToLocalCache();
             showToast("Berhasil dihapus");
@@ -872,7 +1047,15 @@
                 db.schedule[formatted] = db.schedule[oldName];
                 delete db.schedule[oldName];
             }
+            db.bidkor.forEach(b => {
+                if (normalizeFullName(b.nama) === oldName) b.nama = formatted;
+            });
+            db.villageMidwives.forEach(v => {
+                if (normalizeFullName(v.nama) === oldName) v.nama = formatted;
+            });
             renderMidwifeManagerList();
+            renderBidkorTable();
+            renderVillageMidwivesTable();
             renderTable();
             saveToLocalCache();
             showToast("Nama diubah");
@@ -949,6 +1132,12 @@
                 if (data.schedule && typeof data.schedule === "object") {
                     db.schedule = { ...data.schedule, ...db.schedule };
                 }
+                if (Array.isArray(data.bidkor) && data.bidkor.length > 0) {
+                    db.bidkor = normalizeBidkorList(data.bidkor);
+                }
+                if (Array.isArray(data.villageMidwives) && data.villageMidwives.length > 0) {
+                    db.villageMidwives = normalizeVillageMidwivesList(data.villageMidwives);
+                }
                 if (data.config && Array.isArray(data.config.shifts) && data.config.shifts.length > 0) {
                     db.config.shifts = data.config.shifts;
                 }
@@ -958,7 +1147,9 @@
             if (db.officers.length === 0) {
                 db.officers = ["CONTOH BIDAN"];
             }
-            db.officers.forEach((n) => registerMidwifeMeta(n));
+            ensureAssignmentsInOfficers();
+            renderBidkorTable();
+            renderVillageMidwivesTable();
             renderTable(true);
 
             onSnapshot(SCHEDULE_DOC_REF, (docSnap) => {
@@ -966,8 +1157,14 @@
                 const d = docSnap.data() || {};
                 if (d.officers) {
                     db.officers = normalizeOfficersList(d.officers);
-                    db.officers.forEach((n) => registerMidwifeMeta(n));
                 }
+                if (Array.isArray(d.bidkor) && d.bidkor.length > 0) {
+                    db.bidkor = normalizeBidkorList(d.bidkor);
+                }
+                if (Array.isArray(d.villageMidwives) && d.villageMidwives.length > 0) {
+                    db.villageMidwives = normalizeVillageMidwivesList(d.villageMidwives);
+                }
+                ensureAssignmentsInOfficers();
                 if (d.schedule && typeof d.schedule === "object") {
                     db.schedule = d.schedule;
                 }
@@ -975,12 +1172,17 @@
                     db.config.shifts = d.config.shifts;
                 }
                 localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(db));
+                renderBidkorTable();
+                renderVillageMidwivesTable();
                 renderTable(false);
             });
         } catch (error) {
             console.log("Offline atau error Firestore, menggunakan data cache bidan.", error);
             if (db.officers.length === 0) {
                 db.officers = ["CONTOH BIDAN"];
+                ensureAssignmentsInOfficers();
+                renderBidkorTable();
+                renderVillageMidwivesTable();
                 renderTable(true);
             }
         }
@@ -1121,14 +1323,19 @@
         btn.disabled = true; 
         btn.innerHTML = `⏳...`;
         try {
+            ensureAssignmentsInOfficers();
             const cleanOfficers = normalizeOfficersList(db.officers);
             db.officers = cleanOfficers;
+            db.bidkor = normalizeBidkorList(db.bidkor);
+            db.villageMidwives = normalizeVillageMidwivesList(db.villageMidwives);
             const year = parseInt(document.getElementById('select-year').value);
             const monthIndex = parseInt(document.getElementById('select-month').value);
 
             await setDoc(SCHEDULE_DOC_REF, {
                 config: db.config,
                 officers: cleanOfficers,
+                bidkor: db.bidkor,
+                villageMidwives: db.villageMidwives,
                 schedule: db.schedule,
                 updatedAt: serverTimestamp()
             }, { merge: true });
@@ -1146,19 +1353,42 @@
         }
     };
 
+    function extractTableRowsForExport(tableEl) {
+        const rows = [];
+        if (!tableEl) return rows;
+        tableEl.querySelectorAll('tr').forEach(tr => {
+            const cols = Array.from(tr.querySelectorAll('th, td')).map(cell => {
+                const sel = cell.querySelector('select');
+                if (sel) {
+                    const chosen = sel.options[sel.selectedIndex];
+                    return (chosen ? chosen.text : sel.value || '').trim();
+                }
+                return cell.innerText.trim();
+            });
+            if (cols.length) rows.push(cols);
+        });
+        return rows;
+    }
+
     window.exportToExcel = function() {
         const month = monthNames[document.getElementById('select-month').value];
         const year = document.getElementById('select-year').value;
         const wb = XLSX.utils.book_new();
 
-        const desaRows = [];
-        document.querySelectorAll('#bidan-desa-table tr').forEach(tr => {
-            const cols = Array.from(tr.querySelectorAll('th, td')).map(cell => cell.innerText.trim());
-            if (cols.length) desaRows.push(cols);
-        });
+        const infoRows = [];
+        const bidkorRows = extractTableRowsForExport(document.getElementById('bidkor-table'));
+        if (bidkorRows.length) {
+            infoRows.push(["DAFTAR NAMA BIDKOR"]);
+            infoRows.push(...bidkorRows, []);
+        }
+        const desaRows = extractTableRowsForExport(document.getElementById('bidan-desa-table'));
         if (desaRows.length) {
-            const wsDesa = XLSX.utils.aoa_to_sheet(desaRows);
-            XLSX.utils.book_append_sheet(wb, wsDesa, "Bidan Desa");
+            infoRows.push(["DAFTAR PETUGAS BIDAN DESA"]);
+            infoRows.push(...desaRows);
+        }
+        if (infoRows.length) {
+            const wsInfo = XLSX.utils.aoa_to_sheet(infoRows);
+            XLSX.utils.book_append_sheet(wb, wsInfo, "Bidkor & Bidan Desa");
         }
 
         const table = document.getElementById("main-table").cloneNode(true);
@@ -1248,6 +1478,8 @@
 
     window.onload = () => { 
         initFilters(); 
+        renderBidkorTable();
+        renderVillageMidwivesTable();
         loadFromLocalCache(); 
         fetchData();          
         setAppMode('view');   

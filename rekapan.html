@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <title>Panel Bendahara — Pencairan Uang Jaga UGD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .jadwal-table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+    }
+    .jadwal-table th,
+    .jadwal-table td {
+      border: 1px solid rgba(51, 65, 85, 0.9);
+    }
+    .sticky-col-no {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+    .sticky-col-petugas {
+      position: sticky;
+      left: 44px;
+      z-index: 10;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .jadwal-table {
+        width: 100% !important;
+      }
+      .jadwal-table th,
+      .jadwal-table td {
+        border: 1px solid #000 !important;
+        color: #000 !important;
+        background: #fff !important;
+      }
+      .sticky-col-no,
+      .sticky-col-petugas {
+        position: static !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen transition-colors">
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-4 right-4 z-50 max-w-sm hidden no-print">
+    <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 border">
+      <span id="toastIcon">ℹ️</span>
+      <span id="toastMsg">Pesan</span>
+    </div>
+  </div>
+
+  <!-- BENDAHARA LOGIN GATE -->
+  <section id="bendaharaAuthGate" class="min-h-screen flex items-center justify-center p-4">
+    <form id="bendaharaLoginForm" onsubmit="handleBendaharaLogin(event)" class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white shadow-lg shadow-emerald-500/20">
+          BND
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold text-white">Panel Bendahara UGD</h1>
+          <p class="text-xs text-slate-400">Pembagian & Pencairan Uang Jaga Bulanan</p>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">PIN Akses Bendahara</label>
+        <input id="bendaharaPinInput" type="password" required placeholder="Masukkan PIN Bendahara"
+          class="w-full px-4 py-3 rounded-2xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <p class="text-[11px] text-slate-400 mt-1">Default PIN: <span class="font-mono text-emerald-400">BND2026</span> (ubah di konfigurasi kode).</p>
+      </div>
+
+      <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 transition">
+        Masuk Panel Bendahara
+      </button>
+    </form>
+  </section>
+
+  <!-- MAIN BENDAHARA DASHBOARD -->
+  <section id="bendaharaDashboard" class="hidden w-full max-w-6xl mx-auto p-3 sm:p-6 space-y-5">
+
+    <!-- TOP BAR -->
+    <header class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-slate-900 border border-slate-800 p-4 no-print">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white">
+          BND
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold text-white truncate">Pencairan Uang Jaga Bulanan UGD</h1>
+            <span id="bendaharaVersionTag" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-mono font-bold">v1.4.0</span>
+          </div>
+          <p id="bendaharaSyncInfo" class="text-xs text-slate-400 truncate">Sinkron real-time Firebase (users, absensi & pencairan_jaga)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="saveTarifAndPayoutNow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+          💾 Simpan Tarif & Rekap
+        </button>
+        <button onclick="exportPayoutCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
+          ⬇️ Export CSV
+        </button>
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
+          🖨️ Cetak
+        </button>
+        <button onclick="bendaharaLogout()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition">
+          Keluar
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI RINGKASAN PENCAIRAN -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Total Shift Terabsen</p>
+        <p id="kpiTotalShiftBulan" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-1">0 Shift</p>
+        <p id="kpiShiftDetail" class="text-[11px] text-slate-400 mt-0.5">P 0 • S 0 • M 0</p>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Total Dibagikan</p>
+        <p id="kpiTotalDibagikan" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">Rp 0</p>
+        <p id="kpiPetugasAktif" class="text-[11px] text-slate-400 mt-0.5">0 petugas jaga</p>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Status Pencairan</p>
+        <p id="kpiPeriodeLabel" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-1">Periode -</p>
+        <p id="kpiStatusCairSummary" class="text-[11px] text-slate-400 mt-0.5">0 cair • 0 belum cair</p>
+      </div>
+    </div>
+
+    <!-- PANEL PENGATURAN PERIODE & FORMULA PEMBAGIAN -->
+    <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm font-extrabold text-white">Pengaturan Bulan & Skema Pembagian Uang Jaga</h2>
+            <span id="badgeModePembagian" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">
+              Tarif per Shift
+            </span>
+          </div>
+          <p id="catatanModePembagian" class="text-xs text-slate-400 mt-0.5">
+            Nominal dihitung dari akumulasi tarif per shift masing-masing petugas.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="saveTarifAndPayoutNow()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
+            💾 Simpan Tarif
+          </button>
+          <button onclick="markAllPaid(true)" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold transition">
+            ✅ Tandai Semua Cair
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Bulan Pencairan</label>
+          <input id="bulanPencairan" type="month" onchange="onBulanPencairanChange()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Tarif Shift Pagi (Rp)</label>
+          <input id="tarifPagiInput" type="number" min="0" step="1000" value="100000" oninput="onTarifOrConfigChanged()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-amber-300" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Tarif Shift Siang (Rp)</label>
+          <input id="tarifSiangInput" type="number" min="0" step="1000" value="100000" oninput="onTarifOrConfigChanged()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-sky-300" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Tarif Shift Malam (Rp)</label>
+          <input id="tarifMalamInput" type="number" min="0" step="1000" value="125000" oninput="onTarifOrConfigChanged()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-indigo-300" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filterProfesiBendahara" onchange="recalculatePayout()"
+            class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white">
+            <option value="ALL">Semua Profesi</option>
+            <option value="Perawat UGD">Perawat UGD</option>
+            <option value="Bidan Jaga">Bidan Jaga</option>
+          </select>
+          <input id="cariPetugasBendahara" type="text" oninput="recalculatePayout()" placeholder="Cari nama / ID unik..."
+            class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white w-48 sm:w-60" />
+        </div>
+
+        <button onclick="applyEqualTarifAllShifts()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">
+          Samakan Tarif Semua Shift (Rp 100.000)
+        </button>
+      </div>
+    </div>
+
+    <!-- TABEL MATRIKS JADWAL & REKAP UANG JAGA PER TANGGAL -->
+    <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">Matriks Jadwal & Rekap Uang Jaga Per Tanggal</h3>
+          <p id="payoutTableSubtitle" class="text-xs text-slate-400">Otomatis tersinkron dari data absensi masuk bulanan</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">P = Pagi</span>
+          <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-mono font-bold">S = Siang</span>
+          <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-mono font-bold">M = Malam</span>
+          <span id="payoutCountBadge" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
+            0 Petugas
+          </span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-700 bg-slate-950/60">
+        <table id="jadwalMatrixTable" class="jadwal-table text-left text-xs">
+          <thead id="jadwalMatrixHead">
+            <tr class="bg-slate-800 text-slate-100 font-extrabold uppercase tracking-wider text-[11px]">
+              <th class="py-2.5 px-2 text-center w-11">No</th>
+              <th class="py-2.5 px-3 min-w-[180px]">Petugas</th>
+              <th class="py-2.5 px-2 text-center">Pagi</th>
+              <th class="py-2.5 px-2 text-center">Siang</th>
+              <th class="py-2.5 px-2 text-center">Malam</th>
+              <th class="py-2.5 px-2 text-center">Total Shift</th>
+              <th class="py-2.5 px-3 text-right">Nominal Cair</th>
+              <th class="py-2.5 px-3 text-center">Status Cair</th>
+              <th class="py-2.5 px-3 text-center no-print">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="payoutTableBody" class="divide-y divide-slate-800 text-slate-200">
+            <tr><td colspan="9" class="py-6 text-center text-slate-400">Memuat data rekap absensi...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- FIREBASE SDK (MODULAR v10) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
+      authDomain: "absensiugd-46b97.firebaseapp.com",
+      projectId: "absensiugd-46b97",
+      storageBucket: "absensiugd-46b97.firebasestorage.app",
+      messagingSenderId: "1019622789771",
+      appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
+    };
+
+    const LOCAL_APP_VERSION = "1.4.0";
+    const BENDAHARA_PIN = "BND2026";
+    const WA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz4lDvCLUDXxQaVMNLA14dulLIVMtOemJkyWSSJxWLoPEVh1UxH8waIJ2JQ4X-mNm_C/exec";
+    const BENDAHARA_SESSION_KEY = "ugd_bendahara_auth_v1";
+    const BENDAHARA_TARIF_KEY = "ugd_bendahara_tarif_v1";
+
+    const DEFAULT_CONFIG = {
+      tarif_pagi: 100000,
+      tarif_siang: 100000,
+      tarif_malam: 125000
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let usersList = [];
+    let attendanceList = [];
+    let payoutRowsCache = [];
+    let paidStatusMap = {};
+    let loadedFirestoreMonth = "";
+    let lastKnownSystemYM = getCurrentYearMonth();
+    let userManuallyPickedMonth = false;
+    let periodWatcherTimer = null;
+    let unsubUsers = null;
+    let unsubAtt = null;
+    let unsubVer = null;
+    let unsubMonthPayout = null;
+
+    function formatVersionTag(ver) {
+      const clean = String(ver || LOCAL_APP_VERSION).trim();
+      if (!clean) return `v${LOCAL_APP_VERSION}`;
+      return clean.startsWith("v") ? clean : `v${clean}`;
+    }
+
+    function formatRupiah(num) {
+      const n = Number(num || 0);
+      return "Rp " + Math.round(n).toLocaleString("id-ID");
+    }
+
+    function getCurrentYearMonth() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function normalizeDateParts(rawDate) {
+      if (!rawDate) return null;
+      if (rawDate && typeof rawDate.toDate === "function") {
+        const dt = rawDate.toDate();
+        return {
+          year: dt.getFullYear(),
+          month: dt.getMonth() + 1,
+          day: dt.getDate()
+        };
+      }
+      if (rawDate instanceof Date && !Number.isNaN(rawDate.getTime())) {
+        return {
+          year: rawDate.getFullYear(),
+          month: rawDate.getMonth() + 1,
+          day: rawDate.getDate()
+        };
+      }
+      const str = String(rawDate).trim();
+      // Cocokkan YYYY-MM-DD atau YYYY/MM/DD atau awal ISO YYYY-MM-DDTHH:mm...
+      const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (isoMatch) {
+        return {
+          year: Number(isoMatch[1]),
+          month: Number(isoMatch[2]),
+          day: Number(isoMatch[3])
+        };
+      }
+      // Cocokkan DD-MM-YYYY atau DD/MM/YYYY
+      const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (dmyMatch) {
+        return {
+          year: Number(dmyMatch[3]),
+          month: Number(dmyMatch[2]),
+          day: Number(dmyMatch[1])
+        };
+      }
+      return null;
+    }
+
+    function getNormalizedYM(rawDate) {
+      const parts = normalizeDateParts(rawDate);
+      if (!parts) return "";
+      return `${parts.year}-${String(parts.month).padStart(2, "0")}`;
+    }
+
+    function getDaysInYearMonth(ymStr) {
+      const parts = String(ymStr || "").split("-");
+      const year = Number(parts[0]) || new Date().getFullYear();
+      const month = Number(parts[1]) || (new Date().getMonth() + 1);
+      return new Date(year, month, 0).getDate();
+    }
+
+    function getDayInitial(ymStr, dayNum) {
+      const parts = String(ymStr || "").split("-");
+      const year = Number(parts[0]) || new Date().getFullYear();
+      const month = Number(parts[1]) || (new Date().getMonth() + 1);
+      const d = new Date(year, month - 1, dayNum);
+      const hariSingkat = ["M", "Sn", "Sl", "Rb", "Km", "Jm", "Sb"];
+      return hariSingkat[d.getDay()] || "";
+    }
+
+    function startPeriodWatcher() {
+      if (periodWatcherTimer) clearInterval(periodWatcherTimer);
+      lastKnownSystemYM = getCurrentYearMonth();
+
+      const checkPeriodChange = () => {
+        const currentYM = getCurrentYearMonth();
+        const bulanInput = document.getElementById("bulanPencairan");
+        if (!bulanInput) return;
+
+        if (currentYM !== lastKnownSystemYM) {
+          lastKnownSystemYM = currentYM;
+          if (!userManuallyPickedMonth) {
+            bulanInput.value = currentYM;
+            loadedFirestoreMonth = "";
+            subscribeMonthPayoutDoc(currentYM);
+            showToast(`Periode otomatis diperbarui ke bulan ${currentYM}.`, "info");
+          }
+        }
+        recalculatePayout();
+      };
+
+      periodWatcherTimer = setInterval(checkPeriodChange, 60000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) checkPeriodChange();
+      });
+    }
+
+    function loadSavedLocalConfig() {
+      try {
+        const raw = localStorage.getItem(BENDAHARA_TARIF_KEY);
+        if (!raw) return { ...DEFAULT_CONFIG };
+        const parsed = JSON.parse(raw);
+        return {
+          tarif_pagi: Number.isFinite(Number(parsed.tarif_pagi)) ? Number(parsed.tarif_pagi) : DEFAULT_CONFIG.tarif_pagi,
+          tarif_siang: Number.isFinite(Number(parsed.tarif_siang)) ? Number(parsed.tarif_siang) : DEFAULT_CONFIG.tarif_siang,
+          tarif_malam: Number.isFinite(Number(parsed.tarif_malam)) ? Number(parsed.tarif_malam) : DEFAULT_CONFIG.tarif_malam
+        };
+      } catch (_) {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function applyConfigToInputs(cfg) {
+      const pagiEl = document.getElementById("tarifPagiInput");
+      const siangEl = document.getElementById("tarifSiangInput");
+      const malamEl = document.getElementById("tarifMalamInput");
+
+      if (pagiEl && document.activeElement !== pagiEl && typeof cfg.tarif_pagi === "number") {
+        pagiEl.value = cfg.tarif_pagi;
+      }
+      if (siangEl && document.activeElement !== siangEl && typeof cfg.tarif_siang === "number") {
+        siangEl.value = cfg.tarif_siang;
+      }
+      if (malamEl && document.activeElement !== malamEl && typeof cfg.tarif_malam === "number") {
+        malamEl.value = cfg.tarif_malam;
+      }
+    }
+
+    function saveLocalConfig() {
+      const cfg = {
+        tarif_pagi: Math.max(0, Number(document.getElementById("tarifPagiInput").value || 0)),
+        tarif_siang: Math.max(0, Number(document.getElementById("tarifSiangInput").value || 0)),
+        tarif_malam: Math.max(0, Number(document.getElementById("tarifMalamInput").value || 0))
+      };
+      localStorage.setItem(BENDAHARA_TARIF_KEY, JSON.stringify(cfg));
+      return cfg;
+    }
+
+    window.showToast = function (msg, type = "info") {
+      const toast = document.getElementById("toast");
+      const box = document.getElementById("toastBox");
+      const icon = document.getElementById("toastIcon");
+      const text = document.getElementById("toastMsg");
+      const styles = {
+        success: "bg-emerald-950 text-emerald-200 border-emerald-500/40",
+        error: "bg-rose-950 text-rose-200 border-rose-500/40",
+        warning: "bg-amber-950 text-amber-200 border-amber-500/40",
+        info: "bg-slate-900 text-slate-100 border-slate-700"
+      };
+      const icons = { success: "✅", error: "⛔", warning: "⚠️", info: "ℹ️" };
+      box.className = `px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 border ${styles[type] || styles.info}`;
+      icon.textContent = icons[type] || "ℹ️";
+      text.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._bndToast);
+      window._bndToast = setTimeout(() => toast.classList.add("hidden"), 3200);
+    };
+
+    window.handleBendaharaLogin = function (e) {
+      e.preventDefault();
+      const pin = document.getElementById("bendaharaPinInput").value.trim();
+      if (pin !== BENDAHARA_PIN) {
+        showToast("PIN Bendahara salah!", "error");
+        return;
+      }
+      sessionStorage.setItem(BENDAHARA_SESSION_KEY, "1");
+      openBendaharaDashboard();
+      showToast("Berhasil masuk Panel Bendahara UGD.", "success");
+    };
+
+    window.bendaharaLogout = function () {
+      sessionStorage.removeItem(BENDAHARA_SESSION_KEY);
+      if (periodWatcherTimer) clearInterval(periodWatcherTimer);
+      if (unsubUsers) unsubUsers();
+      if (unsubAtt) unsubAtt();
+      if (unsubVer) unsubVer();
+      if (unsubMonthPayout) unsubMonthPayout();
+      document.getElementById("bendaharaDashboard").classList.add("hidden");
+      document.getElementById("bendaharaAuthGate").classList.remove("hidden");
+      document.getElementById("bendaharaPinInput").value = "";
+    };
+
+    function openBendaharaDashboard() {
+      document.getElementById("bendaharaAuthGate").classList.add("hidden");
+      document.getElementById("bendaharaDashboard").classList.remove("hidden");
+
+      const verTag = document.getElementById("bendaharaVersionTag");
+      if (verTag) verTag.textContent = formatVersionTag(LOCAL_APP_VERSION);
+
+      const localCfg = loadSavedLocalConfig();
+      applyConfigToInputs(localCfg);
+
+      const currentYM = getCurrentYearMonth();
+      lastKnownSystemYM = currentYM;
+      const bulanInput = document.getElementById("bulanPencairan");
+      if (bulanInput && !bulanInput.value) {
+        bulanInput.value = currentYM;
+        userManuallyPickedMonth = false;
+      }
+
+      startPeriodWatcher();
+      subscribeBendaharaStreams();
+      subscribeMonthPayoutDoc(bulanInput.value || currentYM);
+      recalculatePayout();
+    }
+
+    window.onBulanPencairanChange = function () {
+      const bulanInput = document.getElementById("bulanPencairan");
+      const bulan = bulanInput.value || getCurrentYearMonth();
+      if (!bulanInput.value) {
+        bulanInput.value = bulan;
+      }
+      userManuallyPickedMonth = bulan !== getCurrentYearMonth();
+      loadedFirestoreMonth = "";
+      subscribeMonthPayoutDoc(bulan);
+      recalculatePayout();
+    };
+
+    window.onTarifOrConfigChanged = function () {
+      saveLocalConfig();
+      recalculatePayout();
+    };
+
+    function subscribeMonthPayoutDoc(bulan) {
+      if (unsubMonthPayout) unsubMonthPayout();
+      unsubMonthPayout = onSnapshot(doc(db, "pencairan_jaga", bulan), (snap) => {
+        if (!snap.exists()) {
+          recalculatePayout();
+          return;
+        }
+        const data = snap.data();
+        const isFirstLoadForMonth = loadedFirestoreMonth !== bulan;
+        loadedFirestoreMonth = bulan;
+
+        const mergedCfg = {
+          tarif_pagi: typeof data.tarif_pagi === "number" ? data.tarif_pagi : loadSavedLocalConfig().tarif_pagi,
+          tarif_siang: typeof data.tarif_siang === "number" ? data.tarif_siang : loadSavedLocalConfig().tarif_siang,
+          tarif_malam: typeof data.tarif_malam === "number" ? data.tarif_malam : loadSavedLocalConfig().tarif_malam
+        };
+
+        if (isFirstLoadForMonth) {
+          localStorage.setItem(BENDAHARA_TARIF_KEY, JSON.stringify(mergedCfg));
+          applyConfigToInputs(mergedCfg);
+        }
+
+        if (Array.isArray(data.rincian)) {
+          data.rincian.forEach((item) => {
+            if (item && item.id_unik) {
+              paidStatusMap[`${bulan}_${item.id_unik}`] = Boolean(item.is_cair);
+            }
+          });
+        }
+        recalculatePayout();
+      });
+    }
+
+    function subscribeBendaharaStreams() {
+      if (unsubUsers) unsubUsers();
+      if (unsubAtt) unsubAtt();
+      if (unsubVer) unsubVer();
+
+      unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
+        usersList = snap.docs.map((d) => d.data());
+        recalculatePayout();
+      });
+
+      unsubAtt = onSnapshot(collection(db, "absensi"), (snap) => {
+        attendanceList = snap.docs.map((d) => d.data());
+        recalculatePayout();
+      });
+
+      unsubVer = onSnapshot(doc(db, "config", "app_version"), (snap) => {
+        const tag = document.getElementById("bendaharaVersionTag");
+        if (tag) {
+          tag.textContent = snap.exists()
+            ? formatVersionTag(snap.data().version)
+            : formatVersionTag(LOCAL_APP_VERSION);
+        }
+      });
+    }
+
+    window.applyEqualTarifAllShifts = function () {
+      document.getElementById("tarifPagiInput").value = 100000;
+      document.getElementById("tarifSiangInput").value = 100000;
+      document.getElementById("tarifMalamInput").value = 100000;
+      saveLocalConfig();
+      recalculatePayout();
+      showToast("Tarif semua shift diatur ke Rp 100.000 & tersimpan.", "info");
+    };
+
+    window.saveTarifAndPayoutNow = async function () {
+      saveLocalConfig();
+      await saveMonthlyPayoutBatch(true);
+    };
+
+    window.togglePaidStatus = async function (idUnik) {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      const key = `${bulan}_${idUnik}`;
+      const nextVal = !paidStatusMap[key];
+      paidStatusMap[key] = nextVal;
+      saveLocalConfig();
+      recalculatePayout();
+      await saveMonthlyPayoutBatch(false);
+      showToast(
+        `Status ${idUnik} (${bulan}) diperbarui: ${nextVal ? "SUDAH CAIR" : "BELUM CAIR"}.`,
+        nextVal ? "success" : "info"
+      );
+    };
+
+    window.markAllPaid = async function (isPaid) {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      payoutRowsCache.forEach((r) => {
+        paidStatusMap[`${bulan}_${r.id_unik}`] = isPaid;
+      });
+      saveLocalConfig();
+      recalculatePayout();
+      await saveMonthlyPayoutBatch(false);
+      showToast(isPaid ? "Semua petugas ditandai SUDAH CAIR & tersimpan." : "Status cair direset & tersimpan.", "success");
+    };
+
+    window.recalculatePayout = function () {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      const daysInMonth = getDaysInYearMonth(bulan);
+      const tarifPagi = Math.max(0, Number(document.getElementById("tarifPagiInput").value || 0));
+      const tarifSiang = Math.max(0, Number(document.getElementById("tarifSiangInput").value || 0));
+      const tarifMalam = Math.max(0, Number(document.getElementById("tarifMalamInput").value || 0));
+      const profFilter = document.getElementById("filterProfesiBendahara").value;
+      const searchQ = document.getElementById("cariPetugasBendahara").value.trim().toLowerCase();
+
+      const monthLogs = attendanceList.filter((a) => getNormalizedYM(a.tanggal_shift) === bulan);
+
+      const map = new Map();
+      usersList.forEach((u) => {
+        if (!u.id_unik) return;
+        map.set(u.id_unik, {
+          id_unik: u.id_unik,
+          nama: u.nama || u.id_unik,
+          profesi: u.profesi || "Petugas UGD",
+          no_wa: u.no_wa || "",
+          pagi: 0,
+          siang: 0,
+          malam: 0,
+          total_shift: 0,
+          nominal: 0,
+          is_cair: false,
+          byDay: {}
+        });
+      });
+
+      let bulanPagi = 0;
+      let bulanSiang = 0;
+      let bulanMalam = 0;
+
+      monthLogs.forEach((log) => {
+        const id = log.id_unik || log.nama;
+        if (!id) return;
+        if (!map.has(id)) {
+          map.set(id, {
+            id_unik: id,
+            nama: log.nama || id,
+            profesi: log.profesi || "Petugas UGD",
+            no_wa: "",
+            pagi: 0,
+            siang: 0,
+            malam: 0,
+            total_shift: 0,
+            nominal: 0,
+            is_cair: false,
+            byDay: {}
+          });
+        }
+        const entry = map.get(id);
+        const dateParts = normalizeDateParts(log.tanggal_shift);
+        const dayNum = dateParts ? dateParts.day : 0;
+        const shiftKode = log.shift === "Pagi" ? "P" : log.shift === "Siang" ? "S" : log.shift === "Malam" ? "M" : (log.shift || "");
+
+        if (dayNum >= 1 && dayNum <= daysInMonth && shiftKode) {
+          if (!entry.byDay[dayNum]) entry.byDay[dayNum] = [];
+          if (!entry.byDay[dayNum].includes(shiftKode)) {
+            entry.byDay[dayNum].push(shiftKode);
+          }
+        }
+
+        if (log.shift === "Pagi") {
+          entry.pagi++;
+          bulanPagi++;
+        } else if (log.shift === "Siang") {
+          entry.siang++;
+          bulanSiang++;
+        } else if (log.shift === "Malam") {
+          entry.malam++;
+          bulanMalam++;
+        }
+        entry.total_shift++;
+      });
+
+      let rows = Array.from(map.values()).filter((r) => {
+        if (profFilter !== "ALL" && r.profesi !== profFilter) return false;
+        if (searchQ) {
+          const hay = `${r.nama} ${r.id_unik} ${r.profesi}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+
+      rows.forEach((r) => {
+        r.nominal = (r.pagi * tarifPagi) + (r.siang * tarifSiang) + (r.malam * tarifMalam);
+        r.is_cair = Boolean(paidStatusMap[`${bulan}_${r.id_unik}`]);
+      });
+
+      rows.sort((a, b) => b.total_shift - a.total_shift || a.nama.localeCompare(b.nama));
+      payoutRowsCache = rows;
+
+      const totalDibagikan = rows.reduce((sum, r) => sum + r.nominal, 0);
+      const cairCount = rows.filter((r) => r.is_cair && r.total_shift > 0).length;
+      const activeStaffCount = rows.filter((r) => r.total_shift > 0).length;
+
+      document.getElementById("badgeModePembagian").textContent = "Tarif per Shift";
+      document.getElementById("catatanModePembagian").textContent =
+        "Nominal dihitung dari akumulasi tarif per shift (Pagi, Siang, Malam) masing-masing petugas.";
+
+      document.getElementById("kpiPeriodeLabel").textContent = `Bulan ${bulan}`;
+      document.getElementById("kpiTotalShiftBulan").textContent = `${bulanPagi + bulanSiang + bulanMalam} Shift`;
+      document.getElementById("kpiShiftDetail").textContent = `P ${bulanPagi} • S ${bulanSiang} • M ${bulanMalam}`;
+      document.getElementById("kpiTotalDibagikan").textContent = formatRupiah(totalDibagikan);
+      document.getElementById("kpiPetugasAktif").textContent = `${activeStaffCount} petugas ber-shift`;
+      document.getElementById("kpiStatusCairSummary").textContent = `${cairCount} cair • ${Math.max(0, activeStaffCount - cairCount)} belum cair`;
+
+      document.getElementById("payoutCountBadge").textContent = `${rows.length} Petugas`;
+      document.getElementById("payoutTableSubtitle").textContent =
+        `Jadwal Tanggal 1–${daysInMonth} (${bulan}) • Mode: Tarif per Shift`;
+
+      const thead = document.getElementById("jadwalMatrixHead");
+      const dayThs = Array.from({ length: daysInMonth }, (_, i) => {
+        const d = i + 1;
+        const h = getDayInitial(bulan, d);
+        return `<th class="py-1.5 px-1 text-center w-9 min-w-[36px]">
+          <div class="font-mono font-extrabold text-white text-[11px]">${String(d).padStart(2, "0")}</div>
+          <div class="text-[9px] font-semibold text-slate-400 leading-none mt-0.5">${h}</div>
+        </th>`;
+      }).join("");
+
+      thead.innerHTML = `
+        <tr class="bg-slate-800 text-slate-100 font-extrabold uppercase tracking-wider text-[11px]">
+          <th class="py-2 px-2 text-center w-11 min-w-[44px] sticky-col-no bg-slate-800">No</th>
+          <th class="py-2 px-3 min-w-[185px] sticky-col-petugas bg-slate-800">Petugas</th>
+          ${dayThs}
+          <th class="py-2 px-2 text-center text-amber-300 w-12 min-w-[46px] bg-slate-800/95">Pagi</th>
+          <th class="py-2 px-2 text-center text-sky-300 w-12 min-w-[46px] bg-slate-800/95">Siang</th>
+          <th class="py-2 px-2 text-center text-indigo-300 w-12 min-w-[48px] bg-slate-800/95">Malam</th>
+          <th class="py-2 px-2 text-center text-white w-14 min-w-[54px] bg-slate-800">Total</th>
+          <th class="py-2 px-3 text-right min-w-[125px] bg-slate-800/95">Nominal Cair</th>
+          <th class="py-2 px-3 text-center min-w-[115px] bg-slate-800/95">Status Cair</th>
+          <th class="py-2 px-3 text-center no-print min-w-[95px] bg-slate-800/95">Aksi</th>
+        </tr>
+      `;
+
+      const totalCols = 2 + daysInMonth + 7;
+      const tbody = document.getElementById("payoutTableBody");
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${totalCols}" class="py-6 text-center text-slate-400">Belum ada data petugas atau absensi pada bulan ${bulan}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, idx) => {
+        const dayCells = Array.from({ length: daysInMonth }, (_, i) => {
+          const d = i + 1;
+          const codes = r.byDay[d] || [];
+          if (!codes.length) {
+            return `<td class="py-2 px-1 text-center text-slate-600 font-mono text-[10px]">·</td>`;
+          }
+          const label = codes.join("/");
+          const primary = codes[0];
+          const cls = primary === "P"
+            ? "bg-amber-500/20 text-amber-300 font-extrabold"
+            : primary === "S"
+              ? "bg-sky-500/20 text-sky-300 font-extrabold"
+              : "bg-indigo-500/20 text-indigo-300 font-extrabold";
+          return `<td class="py-2 px-1 text-center font-mono text-[11px] ${cls}">${label}</td>`;
+        }).join("");
+
+        return `
+          <tr class="hover:bg-slate-800/35 align-middle">
+            <td class="py-2 px-2 text-center font-mono font-bold text-slate-400 sticky-col-no bg-slate-900">${idx + 1}</td>
+            <td class="py-2 px-3 sticky-col-petugas bg-slate-900">
+              <p class="font-bold text-white leading-tight">${r.nama}</p>
+              <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5">${r.id_unik} • <span class="font-sans">${r.profesi}</span></p>
+            </td>
+            ${dayCells}
+            <td class="py-2 px-2 text-center font-mono font-bold text-amber-400">${r.pagi}</td>
+            <td class="py-2 px-2 text-center font-mono font-bold text-sky-400">${r.siang}</td>
+            <td class="py-2 px-2 text-center font-mono font-bold text-indigo-400">${r.malam}</td>
+            <td class="py-2 px-2 text-center font-mono font-extrabold text-white bg-slate-800/40">${r.total_shift}</td>
+            <td class="py-2 px-3 text-right font-mono font-extrabold text-emerald-400 whitespace-nowrap">${formatRupiah(r.nominal)}</td>
+            <td class="py-2 px-3 text-center whitespace-nowrap">
+              <button onclick="togglePaidStatus('${r.id_unik}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${
+                r.is_cair
+                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                  : "bg-amber-500/15 text-amber-300 border border-amber-500/25"
+              }">
+                ${r.is_cair ? "✅ Cair" : "⏳ Belum Cair"}
+              </button>
+            </td>
+            <td class="py-2 px-3 text-center no-print whitespace-nowrap">
+              <button onclick="sendPayoutSlipWa('${r.id_unik}')" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-[11px] border border-slate-700 transition">
+                Kirim WA
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    window.sendPayoutSlipWa = async function (idUnik) {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      const row = payoutRowsCache.find((r) => r.id_unik === idUnik);
+      if (!row) return;
+      if (!row.no_wa) {
+        showToast(`Nomor WA ${row.nama} belum tercatat.`, "warning");
+        return;
+      }
+
+      const pesan =
+        `Rincian Uang Jaga UGD (${bulan})\n` +
+        `Nama: ${row.nama} (${row.id_unik})\n` +
+        `Shift: Pagi ${row.pagi} | Siang ${row.siang} | Malam ${row.malam} (Total: ${row.total_shift})\n` +
+        `Nominal: *${formatRupiah(row.nominal)}*\n` +
+        `Status: *${row.is_cair ? "SUDAH CAIR" : "PROSES PENCAIRAN"}*`;
+
+      try {
+        await fetch(WA_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "send_payout_slip",
+            id_unik: row.id_unik,
+            nama: row.nama,
+            no_wa: row.no_wa,
+            bulan,
+            total_shift: row.total_shift,
+            nominal: row.nominal,
+            message: pesan
+          })
+        });
+        showToast(`Slip pencairan ${bulan} dikirim ke WA ${row.nama}.`, "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal mengirim notifikasi WA.", "error");
+      }
+    };
+
+    window.saveMonthlyPayoutBatch = async function (showSuccessToast = true) {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      const cfg = saveLocalConfig();
+      const totalDibagikan = payoutRowsCache.reduce((sum, r) => sum + r.nominal, 0);
+
+      try {
+        await setDoc(doc(db, "pencairan_jaga", bulan), {
+          bulan,
+          mode_pembagian: "tarif_shift",
+          tarif_pagi: cfg.tarif_pagi,
+          tarif_siang: cfg.tarif_siang,
+          tarif_malam: cfg.tarif_malam,
+          total_dibagikan: totalDibagikan,
+          rincian: payoutRowsCache.map((r) => ({
+            id_unik: r.id_unik,
+            nama: r.nama,
+            profesi: r.profesi,
+            pagi: r.pagi,
+            siang: r.siang,
+            malam: r.malam,
+            total_shift: r.total_shift,
+            nominal: r.nominal,
+            is_cair: r.is_cair
+          })),
+          updated_at: new Date().toISOString()
+        });
+        if (showSuccessToast) {
+          showToast(`Tarif & rekap pencairan bulan ${bulan} tersimpan.`, "success");
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal menyimpan ke Firebase (tarif lokal tetap tersimpan).", "error");
+      }
+    };
+
+    window.exportPayoutCSV = function () {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      if (!payoutRowsCache.length) {
+        showToast("Tidak ada data pencairan untuk di-export.", "warning");
+        return;
+      }
+      const headers = ["bulan", "id_unik", "nama", "profesi", "pagi", "siang", "malam", "total_shift", "nominal", "status_cair"];
+      const lines = [
+        headers.join(","),
+        ...payoutRowsCache.map((r) => [
+          bulan,
+          r.id_unik,
+          r.nama,
+          r.profesi,
+          r.pagi,
+          r.siang,
+          r.malam,
+          r.total_shift,
+          r.nominal,
+          r.is_cair ? "CAIR" : "BELUM_CAIR"
+        ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pencairan-uang-jaga-ugd-${bulan}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`CSV pencairan ${bulan} berhasil diunduh.`, "success");
+    };
+
+    if (sessionStorage.getItem(BENDAHARA_SESSION_KEY) === "1") {
+      openBendaharaDashboard();
+    }
+  </script>
+</body>
+</html>

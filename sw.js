@@ -1,7 +1,13 @@
-var CACHE_NAME = "ugd-absensi-jaga-v5";
+var CACHE_NAME = "ugd-absensi-jaga-v6";
 var PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./bidan.html",
+  "./superadmin.html",
+  "./karo.html",
+  "./perawat.html",
+  "./bidkor.html",
+  "./rekapan.html",
   "https://cdn.tailwindcss.com",
   "https://unpkg.com/html5-qrcode",
   "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"

@@ -14,23 +14,24 @@
 
     <style>
         :root {
-            --primary: #0f172a;
-            --accent: #0d9488;
-            --sunday: #ef4444;
+            --primary: #831843;
+            --accent: #db2777;
+            --accent-soft: #fdf2f8;
+            --sunday: #e11d48;
         }
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f1f5f9;
-            color: #1e293b;
+            background: linear-gradient(180deg, #fdf6f9 0%, #f8f3f6 100%);
+            color: #271b22;
             overscroll-behavior-y: contain;
         }
         
         .excel-container {
-            background: white;
+            background: #ffffff;
             border-radius: 16px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 10px 25px -5px rgba(190, 24, 93, 0.06);
             overflow: hidden;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #f5d0e3;
             padding: 12px;
         }
         @media (min-width: 768px) {
@@ -38,8 +39,8 @@
         }
 
         .bidan-desa-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: #fff7fa;
+            border: 1px solid #fbcfe8;
             border-radius: 12px;
             padding: 10px 12px;
             margin-bottom: 14px;
@@ -48,27 +49,28 @@
         .bidan-desa-table {
             width: 100%;
             border-collapse: collapse;
+            background: #ffffff;
         }
 
         .bidan-desa-table th {
             position: static !important;
-            background: #f1f5f9;
-            color: #475569;
+            background: #fce7f3;
+            color: #831843;
             font-size: 8px;
             font-weight: 800;
             text-transform: uppercase;
             padding: 6px 8px;
             text-align: left;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #fbcfe8;
         }
 
         .bidan-desa-table td {
             padding: 6px 8px;
             font-size: 9px;
             font-weight: 700;
-            color: #1e293b;
+            color: #271b22;
             text-align: left;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #fce7f3;
             min-width: 0;
         }
 
@@ -80,7 +82,7 @@
         .table-wrapper {
             overflow: auto;
             max-height: 70vh;
-            border: 1px solid #f1f5f9;
+            border: 1px solid #fbcfe8;
             border-radius: 12px;
             scroll-behavior: smooth;
             -webkit-overflow-scrolling: touch;
@@ -93,17 +95,17 @@
         }
 
         table#main-table th {
-            background: #f8fafc;
+            background: #fdf2f8;
             position: sticky;
             top: 0;
             z-index: 20;
             font-size: 8px;
             font-weight: 800;
             text-transform: uppercase;
-            color: #64748b;
+            color: #9d174d;
             padding: 8px 4px;
-            border-bottom: 2px solid #e2e8f0;
-            border-right: 1px solid #e2e8f0;
+            border-bottom: 2px solid #f9a8d4;
+            border-right: 1px solid #fce7f3;
             white-space: nowrap;
         }
         @media (min-width: 768px) {
@@ -112,8 +114,8 @@
 
         table#main-table td {
             padding: 0;
-            border-bottom: 1px solid #f1f5f9;
-            border-right: 1px solid #f1f5f9;
+            border-bottom: 1px solid #fce7f3;
+            border-right: 1px solid #fce7f3;
             font-size: 10px;
             text-align: center;
             min-width: 45px;
@@ -125,18 +127,19 @@
         .sticky-col {
             position: sticky;
             left: 0;
-            background: white !important;
+            background: #ffffff !important;
             z-index: 25;
             text-align: left;
             padding-left: 12px !important;
             padding-right: 4px !important;
             font-weight: 700;
+            color: #271b22;
             min-width: 110px;
             max-width: 140px;
-            border-right: 2px solid #e2e8f0 !important;
+            border-right: 2px solid #f9a8d4 !important;
             height: 44px;
             font-size: 9px;
-            box-shadow: 2px 0 5px rgba(0,0,0,0.02);
+            box-shadow: 2px 0 5px rgba(190, 24, 93, 0.04);
         }
         @media (min-width: 768px) {
             .sticky-col { 
@@ -149,7 +152,8 @@
 
         table#main-table th.sticky-col {
             z-index: 40 !important;
-            background: #f8fafc !important;
+            background: #fdf2f8 !important;
+            color: #831843;
         }
         
         select.shift-input {
@@ -175,45 +179,45 @@
             select.shift-input { height: 52px; font-size: 11px; }
         }
 
-        .cell-P { background-color: #f0fdfa !important; color: #0d9488 !important; }
-        .cell-S { background-color: #fffbeb !important; color: #d97706 !important; }
-        .cell-M { background-color: #eff6ff !important; color: #2563eb !important; }
-        .cell-POLI { background-color: #f5f3ff !important; color: #7c3aed !important; }
-        .cell-PONED { background-color: #fdf2f8 !important; color: #db2777 !important; }
+        .cell-P { background-color: #ecfdf5 !important; color: #047857 !important; }
+        .cell-S { background-color: #fff7ed !important; color: #c2410c !important; }
+        .cell-M { background-color: #f5f3ff !important; color: #6d28d9 !important; }
+        .cell-POLI { background-color: #fdf2f8 !important; color: #be185d !important; }
+        .cell-PONED { background-color: #ffe4e6 !important; color: #be123c !important; }
         
-        .cell-custom { background-color: #f8fafc !important; color: #64748b !important; }
+        .cell-custom { background-color: #faf5ff !important; color: #7e22ce !important; }
 
         .cell-sunday { color: var(--sunday) !important; }
-        th.cell-sunday { background-color: #fef2f2; }
-        td.cell-sunday:not([class*="cell-"]) { background-color: #fffafb; }
+        th.cell-sunday { background-color: #ffe4e6 !important; color: #be123c !important; }
+        td.cell-sunday:not([class*="cell-"]) { background-color: #fff5f7; }
 
         .cell-today { outline: 2px solid var(--accent); outline-offset: -2px; position: relative; }
         th.cell-today::after { 
             content: 'HARI INI'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
-            background: var(--accent); color: white; font-size: 5px; padding: 1px 3px; border-radius: 3px;
+            background: var(--accent); color: white; font-size: 5px; padding: 1px 4px; border-radius: 3px;
         }
 
         #toast-container { position: fixed; top: 10px; right: 10px; z-index: 9999; left: 10px; pointer-events: none; }
         @media (min-width: 768px) { #toast-container { left: auto; top: 20px; right: 20px; } }
         
         .toast { 
-            background: white; border-radius: 12px; padding: 12px 16px; 
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); border-left: 4px solid #10b981; 
+            background: #ffffff; border-radius: 12px; padding: 12px 16px; 
+            box-shadow: 0 10px 15px -3px rgba(190, 24, 93, 0.14); border-left: 4px solid #db2777; 
             display: flex; align-items: center; gap: 10px; transform: translateY(-100px); transition: 0.4s;
             pointer-events: auto; margin-bottom: 8px;
         }
         .toast.show { transform: translateY(0); }
 
         .modal-overlay {
-            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7);
+            position: fixed; inset: 0; background: rgba(67, 20, 46, 0.55);
             backdrop-filter: blur(8px); z-index: 1000;
             display: none; align-items: center; justify-content: center;
             padding: 16px;
         }
         .modal-card {
-            background: white; width: 100%; max-width: 450px;
-            border-radius: 24px; padding: 20px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            background: #ffffff; width: 100%; max-width: 450px;
+            border-radius: 24px; padding: 20px; border: 1px solid #fbcfe8;
+            box-shadow: 0 25px 50px -12px rgba(131, 24, 67, 0.25);
             max-height: 90vh; display: flex; flex-direction: column;
         }
 
@@ -225,8 +229,8 @@
         }
         .list-item {
             display: flex; align-items: center; justify-content: space-between;
-            background: #f8fafc; padding: 10px 14px; border-radius: 12px;
-            margin-bottom: 6px; border: 1px solid #f1f5f9;
+            background: #fdf2f8; padding: 10px 14px; border-radius: 12px;
+            margin-bottom: 6px; border: 1px solid #fbcfe8;
         }
 
         .action-grid {
@@ -246,14 +250,14 @@
             text-transform: uppercase;
             transition: all 0.2s ease;
         }
-        .btn-toggle.active { background: var(--primary); color: white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-        .btn-toggle.inactive { background: transparent; color: #64748b; }
+        .btn-toggle.active { background: var(--primary); color: #ffffff; box-shadow: 0 4px 6px -1px rgba(131, 24, 67, 0.2); }
+        .btn-toggle.inactive { background: transparent; color: #9d174d; }
 
         .export-footer {
             display: none;
             margin-top: 15px;
             padding-top: 10px;
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid #fbcfe8;
             justify-content: space-between;
             align-items: center;
         }
@@ -265,7 +269,7 @@
         .animate-slideIn { animation: slideIn 0.3s ease-out forwards; }
     </style>
 
-    <meta name="theme-color" content="#0d9488">
+    <meta name="theme-color" content="#db2777">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -280,22 +284,22 @@
     <div class="modal-card">
         <div class="flex justify-between items-center mb-3">
             <div>
-                <h3 class="font-black text-slate-900 text-base uppercase">Manajemen Bidan</h3>
-                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Daftar Bidan Terhubung Absensi</p>
+                <h3 class="font-black text-rose-950 text-base uppercase">Manajemen Bidan</h3>
+                <p class="text-[9px] font-bold text-rose-400 uppercase tracking-widest">Daftar Bidan Terhubung Absensi</p>
             </div>
             <div class="flex items-center gap-1.5">
-                <button onclick="syncMidwivesFromAttendanceDb()" class="px-2.5 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-lg text-[8px] font-black uppercase border border-teal-200">
+                <button onclick="syncMidwivesFromAttendanceDb()" class="px-2.5 py-1.5 bg-pink-50 hover:bg-pink-100 text-pink-700 rounded-lg text-[8px] font-black uppercase border border-pink-200">
                     🔄 Ambil Absensi
                 </button>
-                <button onclick="closeAddMidwifeModal()" class="w-8 h-8 flex items-center justify-center bg-slate-50 rounded-full text-slate-300">✕</button>
+                <button onclick="closeAddMidwifeModal()" class="w-8 h-8 flex items-center justify-center bg-rose-50 rounded-full text-rose-400">✕</button>
             </div>
         </div>
         <div id="midwife-manager-list" class="scroll-list"></div>
-        <div class="border-t border-slate-100 pt-4 mt-2">
-            <label class="text-[9px] font-black uppercase text-slate-400 block mb-2">Tambah Bidan Baru</label>
+        <div class="border-t border-rose-100 pt-4 mt-2">
+            <label class="text-[9px] font-black uppercase text-rose-400 block mb-2">Tambah Bidan Baru</label>
             <div class="flex flex-col gap-2">
-                <input type="text" id="new-midwife-input" class="w-full bg-slate-50 border-2 border-slate-100 p-3 rounded-xl outline-none focus:border-teal-500 transition-all font-bold text-xs uppercase" placeholder="Nama Lengkap Bidan...">
-                <button onclick="submitNewMidwife()" class="w-full py-3 rounded-xl font-black text-[10px] uppercase bg-teal-600 text-white shadow-lg shadow-teal-100">Tambah</button>
+                <input type="text" id="new-midwife-input" class="w-full bg-rose-50/60 border-2 border-rose-100 p-3 rounded-xl outline-none focus:border-pink-500 transition-all font-bold text-xs uppercase text-rose-950" placeholder="Nama Lengkap Bidan...">
+                <button onclick="submitNewMidwife()" class="w-full py-3 rounded-xl font-black text-[10px] uppercase bg-pink-600 hover:bg-pink-700 text-white shadow-lg shadow-pink-100">Tambah</button>
             </div>
         </div>
     </div>
@@ -305,17 +309,17 @@
     <div class="modal-card">
         <div class="flex justify-between items-center mb-3">
             <div>
-                <h3 class="font-black text-slate-900 text-base uppercase">Daftar Nama Shift</h3>
-                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Kategori Pilihan Jadwal Bidan</p>
+                <h3 class="font-black text-rose-950 text-base uppercase">Daftar Nama Shift</h3>
+                <p class="text-[9px] font-bold text-rose-400 uppercase tracking-widest">Kategori Pilihan Jadwal Bidan</p>
             </div>
-            <button onclick="closeShiftModal()" class="w-8 h-8 flex items-center justify-center bg-slate-50 rounded-full text-slate-300">✕</button>
+            <button onclick="closeShiftModal()" class="w-8 h-8 flex items-center justify-center bg-rose-50 rounded-full text-rose-400">✕</button>
         </div>
         <div id="shift-manager-list" class="scroll-list"></div>
-        <div class="border-t border-slate-100 pt-4 mt-2">
-            <label class="text-[9px] font-black uppercase text-slate-400 block mb-2">Tambah Jenis Shift Baru</label>
+        <div class="border-t border-rose-100 pt-4 mt-2">
+            <label class="text-[9px] font-black uppercase text-rose-400 block mb-2">Tambah Jenis Shift Baru</label>
             <div class="flex flex-col gap-2">
-                <input type="text" id="new-shift-input" maxlength="10" class="w-full bg-slate-50 border-2 border-slate-100 p-3 rounded-xl outline-none focus:border-teal-500 transition-all font-bold text-xs uppercase" placeholder="Contoh: PONED, POLI, CUTI, atau L">
-                <button onclick="submitNewShift()" class="w-full py-3 rounded-xl font-black text-[10px] uppercase bg-slate-900 text-white shadow-lg">Tambah Shift</button>
+                <input type="text" id="new-shift-input" maxlength="10" class="w-full bg-rose-50/60 border-2 border-rose-100 p-3 rounded-xl outline-none focus:border-pink-500 transition-all font-bold text-xs uppercase text-rose-950" placeholder="Contoh: PONED, POLI, CUTI, atau L">
+                <button onclick="submitNewShift()" class="w-full py-3 rounded-xl font-black text-[10px] uppercase bg-rose-900 hover:bg-rose-950 text-white shadow-lg">Tambah Shift</button>
             </div>
         </div>
     </div>
@@ -324,74 +328,74 @@
 <div class="max-w-full mx-auto">
     <div class="flex flex-col lg:flex-row justify-between items-center mb-6 gap-4">
         <div class="flex items-center gap-3 w-full lg:w-auto">
-            <div class="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg">
+            <div class="w-12 h-12 bg-gradient-to-br from-pink-600 to-rose-700 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg shadow-pink-200">
                 🩺
             </div>
             <div class="flex-1">
-                <h1 class="text-xl font-black tracking-tighter uppercase leading-none">Editor <span class="text-teal-600">Jadwal Bidan</span></h1>
-                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Puskesmas Sampanahan</p>
+                <h1 class="text-xl font-black tracking-tighter uppercase leading-none text-rose-950">Editor <span class="text-pink-600">Jadwal Bidan</span></h1>
+                <p class="text-[9px] font-bold text-rose-400 uppercase tracking-widest mt-1">Puskesmas Sampanahan</p>
             </div>
         </div>
 
         <div class="action-grid w-full lg:w-auto">
-            <button onclick="openAddMidwifeModal()" class="py-3 px-2 md:px-5 bg-slate-900 text-white rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-2">
+            <button onclick="openAddMidwifeModal()" class="py-3 px-2 md:px-5 bg-rose-900 hover:bg-rose-950 text-white rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-2 shadow-sm">
                 <span>👩‍⚕️</span> Bidan
             </button>
-            <button onclick="openShiftModal()" class="py-3 px-2 md:px-5 bg-slate-800 text-white rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-2 shadow-sm">
+            <button onclick="openShiftModal()" class="py-3 px-2 md:px-5 bg-pink-700 hover:bg-pink-800 text-white rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-2 shadow-sm">
                 <span>⚡</span> Shift
             </button>
-            <button onclick="exportToImage(event)" class="py-3 px-2 md:px-5 bg-amber-500 text-white rounded-xl text-[9px] font-black uppercase shadow-lg shadow-amber-100 flex items-center justify-center gap-2">
+            <button onclick="exportToImage(event)" class="py-3 px-2 md:px-5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-[9px] font-black uppercase shadow-lg shadow-amber-100 flex items-center justify-center gap-2">
                 📸 Foto
             </button>
-            <button onclick="saveToCloud()" id="btn-save" class="py-3 px-2 md:px-5 bg-teal-600 text-white rounded-xl text-[9px] font-black uppercase shadow-xl shadow-teal-100 flex items-center justify-center gap-2">
+            <button onclick="saveToCloud()" id="btn-save" class="py-3 px-2 md:px-5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[9px] font-black uppercase shadow-xl shadow-emerald-100 flex items-center justify-center gap-2">
                 <span>💾</span> Simpan
             </button>
         </div>
     </div>
 
-    <div class="bg-white p-4 md:p-6 rounded-2xl md:rounded-[28px] border border-slate-200 flex flex-col gap-4 mb-4">
+    <div class="bg-white p-4 md:p-6 rounded-2xl md:rounded-[28px] border border-pink-200/80 shadow-sm flex flex-col gap-4 mb-4">
         <div class="flex flex-col md:flex-row gap-3 items-center w-full">
-            <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 w-full md:w-48">
+            <div class="flex bg-pink-50 p-1 rounded-xl border border-pink-200 w-full md:w-48">
                 <button id="view-monthly" onclick="setViewMode('monthly')" class="btn-toggle active flex-1 text-center">Bulan</button>
                 <button id="view-weekly" onclick="setViewMode('weekly')" class="btn-toggle inactive flex-1 text-center">Minggu</button>
             </div>
 
             <div class="flex gap-2 w-full md:flex-1">
-                <select id="select-month" onchange="handleMonthYearChange()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-[10px] font-bold outline-none flex-1"></select>
-                <select id="select-year" onchange="handleMonthYearChange()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-[10px] font-bold outline-none flex-1"></select>
+                <select id="select-month" onchange="handleMonthYearChange()" class="bg-rose-50/50 border border-pink-200 rounded-xl px-3 py-2.5 text-[10px] font-bold text-rose-950 outline-none flex-1"></select>
+                <select id="select-year" onchange="handleMonthYearChange()" class="bg-rose-50/50 border border-pink-200 rounded-xl px-3 py-2.5 text-[10px] font-bold text-rose-950 outline-none flex-1"></select>
             </div>
             
-            <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 w-full md:w-48">
+            <div class="flex bg-pink-50 p-1 rounded-xl border border-pink-200 w-full md:w-48">
                 <button id="app-mode-view" onclick="setAppMode('view')" class="btn-toggle active flex-1 text-center">View</button>
                 <button id="app-mode-edit" onclick="setAppMode('edit')" class="btn-toggle inactive flex-1 text-center">Edit</button>
             </div>
         </div>
 
-        <div id="week-selector-container" class="hidden w-full bg-teal-50/50 p-3 rounded-xl border border-teal-100 animate-slideIn">
-            <label class="text-[9px] font-black uppercase text-teal-600 block mb-1.5 ml-1">Pilih Minggu Kerja (Sen-Min):</label>
-            <select id="select-week" onchange="renderTable()" class="bg-white border border-teal-100 rounded-xl px-3 py-2.5 text-[10px] font-bold outline-none w-full text-teal-800 shadow-sm"></select>
+        <div id="week-selector-container" class="hidden w-full bg-pink-50/80 p-3 rounded-xl border border-pink-200 animate-slideIn">
+            <label class="text-[9px] font-black uppercase text-pink-700 block mb-1.5 ml-1">Pilih Minggu Kerja (Sen-Min):</label>
+            <select id="select-week" onchange="renderTable()" class="bg-white border border-pink-200 rounded-xl px-3 py-2.5 text-[10px] font-bold outline-none w-full text-pink-900 shadow-sm"></select>
         </div>
 
         <div class="flex flex-col md:flex-row gap-3">
             <div class="flex-1">
-                <input type="text" id="search-midwife" oninput="renderTable()" placeholder="Cari nama lengkap bidan..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-[10px] font-bold outline-none focus:border-teal-500">
+                <input type="text" id="search-midwife" oninput="renderTable()" placeholder="Cari nama lengkap bidan..." class="w-full bg-rose-50/40 border border-pink-200 rounded-xl px-4 py-3 text-[10px] font-bold text-rose-950 outline-none focus:border-pink-500">
             </div>
-            <div id="toolbar-legend" class="flex flex-wrap gap-2 text-[8px] font-black uppercase justify-center items-center">
+            <div id="toolbar-legend" class="flex flex-wrap gap-2 text-[8px] font-black uppercase text-rose-900 justify-center items-center">
             </div>
         </div>
     </div>
 
     <div id="capture-area" class="excel-container">
         <div id="export-header" class="hidden mb-4 text-center">
-            <h2 class="text-base font-black uppercase tracking-tighter">Jadwal Jaga Bidan</h2>
-            <p id="export-period-label" class="text-[9px] font-bold text-slate-500 uppercase mt-1"></p>
+            <h2 class="text-base font-black uppercase tracking-tighter text-rose-950">Jadwal Jaga Bidan</h2>
+            <p id="export-period-label" class="text-[9px] font-bold text-pink-700 uppercase mt-1"></p>
         </div>
 
         <!-- TABEL NAMA PETUGAS BIDAN DESA DI ATAS TABEL KALENDER JAGA (TANPA NIP) -->
         <div id="bidan-desa-section" class="bidan-desa-box">
             <div class="flex items-center justify-between mb-2">
-                <span class="text-[9px] font-black uppercase tracking-wider text-teal-700">Daftar Petugas Bidan Desa</span>
-                <span class="text-[8px] font-bold uppercase text-slate-400">4 Desa</span>
+                <span class="text-[9px] font-black uppercase tracking-wider text-pink-800">Daftar Petugas Bidan Desa</span>
+                <span class="text-[8px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">4 Desa</span>
             </div>
             <div class="overflow-x-auto">
                 <table id="bidan-desa-table" class="bidan-desa-table">
@@ -404,23 +408,23 @@
                     </thead>
                     <tbody id="bidan-desa-tbody">
                         <tr>
-                            <td class="text-center font-mono text-slate-400">1</td>
-                            <td class="text-teal-700">Desa Sampanahan Hilir</td>
+                            <td class="text-center font-mono text-pink-500">1</td>
+                            <td class="text-pink-800">Desa Sampanahan Hilir</td>
                             <td class="uppercase">Siti Maimunah, A.Md. Keb</td>
                         </tr>
                         <tr>
-                            <td class="text-center font-mono text-slate-400">2</td>
-                            <td class="text-teal-700">Desa Sampanahan</td>
+                            <td class="text-center font-mono text-pink-500">2</td>
+                            <td class="text-pink-800">Desa Sampanahan</td>
                             <td class="uppercase">Nurisniyanti, Am.Keb</td>
                         </tr>
                         <tr>
-                            <td class="text-center font-mono text-slate-400">3</td>
-                            <td class="text-teal-700">Desa Sukamaju</td>
+                            <td class="text-center font-mono text-pink-500">3</td>
+                            <td class="text-pink-800">Desa Sukamaju</td>
                             <td class="uppercase">Suyanti, A.Md.Keb</td>
                         </tr>
                         <tr>
-                            <td class="text-center font-mono text-slate-400">4</td>
-                            <td class="text-teal-700">Desa Banjarsari</td>
+                            <td class="text-center font-mono text-pink-500">4</td>
+                            <td class="text-pink-800">Desa Banjarsari</td>
                             <td class="uppercase">Ari Kurnia Sari, Amd.Keb</td>
                         </tr>
                     </tbody>
@@ -433,25 +437,25 @@
                 <thead id="table-head"></thead>
                 <tbody id="table-body">
                     <tr>
-                        <td colspan="40" class="py-20 text-slate-300 font-bold uppercase text-[9px]">Memuat Data...</td>
+                        <td colspan="40" class="py-20 text-pink-300 font-bold uppercase text-[9px]">Memuat Data...</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
-        <div id="export-legend" class="hidden mt-4 flex justify-center flex-wrap gap-4 pb-4 border-b border-slate-100">
+        <div id="export-legend" class="hidden mt-4 flex justify-center flex-wrap gap-4 pb-4 border-b border-pink-100">
         </div>
 
         <div id="capture-footer" class="export-footer">
-            <div class="text-[8px] font-black text-slate-400 uppercase">UPTD Puskesmas Sampanahan</div>
-            <div class="text-[8px] font-black text-slate-900 uppercase italic">© 2026. All Rights Reserved.</div>
+            <div class="text-[8px] font-black text-pink-700 uppercase">UPTD Puskesmas Sampanahan</div>
+            <div class="text-[8px] font-black text-rose-950 uppercase italic">© 2026. All Rights Reserved.</div>
         </div>
     </div>
     
     <div class="mt-4 flex flex-col md:flex-row justify-between items-center gap-2">
-        <p class="text-[8px] font-bold text-slate-400 uppercase italic text-center">* Geser tabel ke samping untuk melihat seluruh tanggal.</p>
+        <p class="text-[8px] font-bold text-rose-400 uppercase italic text-center">* Geser tabel ke samping untuk melihat seluruh tanggal.</p>
         <div class="flex gap-4">
-            <button onclick="exportToExcel()" class="text-[9px] font-black uppercase text-teal-600 hover:underline">📥 Unduh Excel (.xlsx)</button>
+            <button onclick="exportToExcel()" class="text-[9px] font-black uppercase text-pink-700 hover:underline">📥 Unduh Excel (.xlsx)</button>
         </div>
     </div>
 </div>
@@ -505,7 +509,7 @@
         const container = document.getElementById('toast-container');
         const t = document.createElement('div');
         t.className = `toast show`;
-        t.innerHTML = `<span>✅</span> <span class="font-bold text-[9px] uppercase tracking-wider">${msg}</span>`;
+        t.innerHTML = `<span>🌸</span> <span class="font-bold text-[9px] uppercase tracking-wider text-rose-950">${msg}</span>`;
         container.appendChild(t);
         setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3000);
     }
@@ -772,8 +776,8 @@
         const list = document.getElementById('shift-manager-list');
         list.innerHTML = db.config.shifts.map((code, index) => `
             <div class="list-item">
-                <span class="text-[10px] font-black uppercase text-slate-700">${code}</span>
-                <button onclick="deleteShift(${index})" class="w-7 h-7 bg-rose-50 text-rose-500 rounded-lg flex items-center justify-center text-[10px]">🗑️</button>
+                <span class="text-[10px] font-black uppercase text-rose-950">${code}</span>
+                <button onclick="deleteShift(${index})" class="w-7 h-7 bg-rose-100 text-rose-600 rounded-lg flex items-center justify-center text-[10px]">🗑️</button>
             </div>
         `).join('');
     }
@@ -816,15 +820,15 @@
     function renderMidwifeManagerList() {
         const list = document.getElementById('midwife-manager-list');
         if (db.officers.length === 0) {
-            list.innerHTML = `<p class="text-[9px] text-center text-slate-300 py-6 font-bold italic uppercase">Belum ada data bidan</p>`;
+            list.innerHTML = `<p class="text-[9px] text-center text-rose-300 py-6 font-bold italic uppercase">Belum ada data bidan</p>`;
             return;
         }
         list.innerHTML = db.officers.map((name, index) => `
             <div class="list-item">
-                <span class="text-[10px] font-black uppercase text-slate-700 truncate mr-2">${name}</span>
+                <span class="text-[10px] font-black uppercase text-rose-950 truncate mr-2">${name}</span>
                 <div class="flex gap-1.5 flex-shrink-0">
-                    <button onclick="editMidwifeName(${index})" class="w-7 h-7 bg-indigo-50 text-indigo-500 rounded-lg flex items-center justify-center text-[10px]">✏️</button>
-                    <button onclick="deleteMidwife(${index})" class="w-7 h-7 bg-rose-50 text-rose-500 rounded-lg flex items-center justify-center text-[10px]">🗑️</button>
+                    <button onclick="editMidwifeName(${index})" class="w-7 h-7 bg-pink-100 text-pink-700 rounded-lg flex items-center justify-center text-[10px]">✏️</button>
+                    <button onclick="deleteMidwife(${index})" class="w-7 h-7 bg-rose-100 text-rose-600 rounded-lg flex items-center justify-center text-[10px]">🗑️</button>
                 </div>
             </div>
         `).join('');
@@ -1035,7 +1039,7 @@
         let bodyHtml = "";
         const filtered = db.officers.filter(name => name.toLowerCase().includes(search));
         if (filtered.length === 0) {
-            bodyHtml = `<tr><td colspan="${daysToRender.length + 1}" class="py-12 text-slate-400 font-bold text-[9px] uppercase text-center">Data Kosong</td></tr>`;
+            bodyHtml = `<tr><td colspan="${daysToRender.length + 1}" class="py-12 text-rose-300 font-bold text-[9px] uppercase text-center">Data Kosong</td></tr>`;
         } else {
             filtered.forEach(name => {
                 bodyHtml += `<tr><td class="sticky-col uppercase truncate" title="${name}">${name}</td>`;
@@ -1076,16 +1080,16 @@
         let html = "";
         db.config.shifts.forEach(sh => {
             const shiftClass = getShiftClass(sh);
-            html += `<div class="flex items-center gap-1"><div class="w-2.5 h-2.5 rounded-sm ${shiftClass}"></div> ${sh}</div>`;
+            html += `<div class="flex items-center gap-1"><div class="w-2.5 h-2.5 rounded-sm border border-pink-200 ${shiftClass}"></div> ${sh}</div>`;
         });
         toolbar.innerHTML = html;
 
         let exportHtml = "";
         db.config.shifts.forEach(sh => {
             const shiftClass = getShiftClass(sh);
-            exportHtml += `<div class="export-legend-item flex items-center"><div class="legend-box ${shiftClass}" style="width:14px; height:14px; border-radius:4px;"></div><span class="text-[8px] font-black uppercase ml-1">${sh}</span></div>`;
+            exportHtml += `<div class="export-legend-item flex items-center"><div class="legend-box border border-pink-200 ${shiftClass}" style="width:14px; height:14px; border-radius:4px;"></div><span class="text-[8px] font-black uppercase ml-1 text-rose-950">${sh}</span></div>`;
         });
-        exportHtml += `<div class="export-legend-item flex items-center"><div class="legend-box" style="width:14px; height:14px; border-radius:4px; background:#fef2f2"></div><span class="text-[8px] font-black uppercase ml-1 text-red-500">Minggu</span></div>`;
+        exportHtml += `<div class="export-legend-item flex items-center"><div class="legend-box border border-rose-200" style="width:14px; height:14px; border-radius:4px; background:#ffe4e6"></div><span class="text-[8px] font-black uppercase ml-1 text-rose-600">Minggu</span></div>`;
         exportL.innerHTML = exportHtml;
     }
 

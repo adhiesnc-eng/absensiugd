@@ -44,21 +44,86 @@
       left: 44px;
       z-index: 10;
     }
+    .print-only-header {
+      display: none;
+    }
+
     @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; color: #000 !important; }
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      html,
+      body,
+      #bendaharaDashboard,
+      #bendaharaDashboard > div,
+      .overflow-x-auto {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        overflow-x: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        border: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .print-only-header {
+        display: block !important;
+        margin-bottom: 8px !important;
+        padding-bottom: 6px !important;
+        border-bottom: 1.5px solid #000 !important;
+      }
+
       .jadwal-table {
         width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        font-size: 6.5pt !important;
       }
+
       .jadwal-table th,
       .jadwal-table td {
-        border: 1px solid #000 !important;
+        border: 0.75px solid #000 !important;
         color: #000 !important;
         background: #fff !important;
+        padding: 2px 1px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        white-space: normal !important;
+        word-break: break-word !important;
       }
+
+      .jadwal-table th:first-child,
+      .jadwal-table td:first-child {
+        width: 18px !important;
+      }
+
+      .jadwal-table th:nth-child(2),
+      .jadwal-table td:nth-child(2) {
+        width: 92px !important;
+        text-align: left !important;
+        padding-left: 3px !important;
+      }
+
+      .jadwal-table tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
       .sticky-col-no,
       .sticky-col-petugas {
         position: static !important;
+        left: auto !important;
       }
     }
   </style>
@@ -74,7 +139,7 @@
   </div>
 
   <!-- BENDAHARA LOGIN GATE -->
-  <section id="bendaharaAuthGate" class="min-h-screen flex items-center justify-center p-4">
+  <section id="bendaharaAuthGate" class="min-h-screen flex items-center justify-center p-4 no-print">
     <form id="bendaharaLoginForm" onsubmit="handleBendaharaLogin(event)" class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white shadow-lg shadow-emerald-500/20">
@@ -102,6 +167,16 @@
   <!-- MAIN BENDAHARA DASHBOARD -->
   <section id="bendaharaDashboard" class="hidden w-full max-w-6xl mx-auto p-3 sm:p-6 space-y-5">
 
+    <!-- HEADER KHUSUS CETAK -->
+    <div id="printHeaderBlock" class="print-only-header">
+      <div style="font-size: 11pt; font-weight: 800; text-transform: uppercase;">
+        Rekap Pencairan Uang Jaga Bulanan UGD — UPTD Puskesmas Sampanahan
+      </div>
+      <div id="printMetaLine" style="font-size: 8pt; margin-top: 2px;">
+        Periode: - | Tarif Pagi: Rp 0 | Siang: Rp 0 | Malam: Rp 0
+      </div>
+    </div>
+
     <!-- TOP BAR -->
     <header class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-slate-900 border border-slate-800 p-4 no-print">
       <div class="flex items-center gap-3 min-w-0">
@@ -124,7 +199,7 @@
         <button onclick="exportPayoutCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
           ⬇️ Export CSV
         </button>
-        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
+        <button onclick="prepareAndPrint()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
           🖨️ Cetak
         </button>
         <button onclick="bendaharaLogout()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition">
@@ -227,7 +302,7 @@
           <h3 class="text-sm font-extrabold text-white">Matriks Jadwal & Rekap Uang Jaga Per Tanggal</h3>
           <p id="payoutTableSubtitle" class="text-xs text-slate-400">Otomatis tersinkron dari data absensi masuk bulanan</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 no-print">
           <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">P = Pagi</span>
           <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-mono font-bold">S = Siang</span>
           <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-mono font-bold">M = Malam</span>
@@ -341,7 +416,6 @@
         };
       }
       const str = String(rawDate).trim();
-      // Cocokkan YYYY-MM-DD atau YYYY/MM/DD atau awal ISO YYYY-MM-DDTHH:mm...
       const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (isoMatch) {
         return {
@@ -350,7 +424,6 @@
           day: Number(isoMatch[3])
         };
       }
-      // Cocokkan DD-MM-YYYY atau DD/MM/YYYY
       const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
       if (dmyMatch) {
         return {
@@ -383,6 +456,27 @@
       const hariSingkat = ["M", "Sn", "Sl", "Rb", "Km", "Jm", "Sb"];
       return hariSingkat[d.getDay()] || "";
     }
+
+    function updatePrintHeaderInfo() {
+      const bulan = document.getElementById("bulanPencairan")?.value || getCurrentYearMonth();
+      const tarifPagi = Math.max(0, Number(document.getElementById("tarifPagiInput")?.value || 0));
+      const tarifSiang = Math.max(0, Number(document.getElementById("tarifSiangInput")?.value || 0));
+      const tarifMalam = Math.max(0, Number(document.getElementById("tarifMalamInput")?.value || 0));
+      const totalDibagikan = payoutRowsCache.reduce((sum, r) => sum + r.nominal, 0);
+
+      const metaEl = document.getElementById("printMetaLine");
+      if (metaEl) {
+        metaEl.textContent =
+          `Periode: ${bulan} | Tarif Pagi: ${formatRupiah(tarifPagi)} | Siang: ${formatRupiah(tarifSiang)} | Malam: ${formatRupiah(tarifMalam)} | Total: ${formatRupiah(totalDibagikan)}`;
+      }
+    }
+
+    window.prepareAndPrint = function () {
+      updatePrintHeaderInfo();
+      window.print();
+    };
+
+    window.addEventListener("beforeprint", updatePrintHeaderInfo);
 
     function startPeriodWatcher() {
       if (periodWatcherTimer) clearInterval(periodWatcherTimer);
@@ -775,6 +869,7 @@
       const tbody = document.getElementById("payoutTableBody");
       if (rows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="${totalCols}" class="py-6 text-center text-slate-400">Belum ada data petugas atau absensi pada bulan ${bulan}.</td></tr>`;
+        updatePrintHeaderInfo();
         return;
       }
 
@@ -825,6 +920,8 @@
           </tr>
         `;
       }).join("");
+
+      updatePrintHeaderInfo();
     };
 
     window.sendPayoutSlipWa = async function (idUnik) {

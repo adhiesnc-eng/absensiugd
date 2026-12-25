@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <title>Rekap Bu Karo — Uang Jaga & Kehadiran Perawat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .jadwal-table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+    }
+    .jadwal-table th,
+    .jadwal-table td {
+      border: 1px solid rgba(51, 65, 85, 0.9);
+    }
+    .sticky-col-no {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+    .sticky-col-petugas {
+      position: sticky;
+      left: 44px;
+      z-index: 10;
+    }
+    .print-only-header {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      html,
+      body,
+      #buKaroDashboard,
+      #buKaroDashboard > div,
+      .overflow-x-auto {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        overflow-x: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        border: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .print-only-header {
+        display: block !important;
+        margin-bottom: 8px !important;
+        padding-bottom: 6px !important;
+        border-bottom: 1.5px solid #000 !important;
+      }
+
+      .jadwal-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+        font-size: 6.5pt !important;
+      }
+
+      .jadwal-table th,
+      .jadwal-table td {
+        border: 0.75px solid #000 !important;
+        color: #000 !important;
+        background: #fff !important;
+        padding: 2px 1px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+      }
+
+      .jadwal-table th:first-child,
+      .jadwal-table td:first-child {
+        width: 18px !important;
+      }
+
+      .jadwal-table th:nth-child(2),
+      .jadwal-table td:nth-child(2) {
+        width: 96px !important;
+        text-align: left !important;
+        padding-left: 3px !important;
+      }
+
+      .jadwal-table tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      .sticky-col-no,
+      .sticky-col-petugas {
+        position: static !important;
+        left: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen transition-colors">
+
+  <section id="buKaroDashboard" class="w-full max-w-6xl mx-auto p-3 sm:p-6 space-y-5">
+
+    <div id="printHeaderBlock" class="print-only-header">
+      <div style="font-size: 11pt; font-weight: 800; text-transform: uppercase;">
+        Rekapitulasi Bulanan Perawat & Uang Jaga (Bu Karo) — UPTD Puskesmas Sampanahan
+      </div>
+      <div id="printMetaLine" style="font-size: 8pt; margin-top: 2px;">
+        Periode: - | Total Perawat: 0 | Total Shift: 0 | Total Nominal: Rp 0
+      </div>
+    </div>
+
+    <header class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-slate-900 border border-slate-800 p-4 no-print">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white">
+          KRO
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-extrabold text-white truncate">Rekap Bu Karo — Perawat</h1>
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-mono font-bold">KHUSUS PERAWAT</span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">UPTD Puskesmas Sampanahan • Sinkron pencairan_jaga, users & absensi</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="exportKaroCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
+          ⬇️ Export CSV
+        </button>
+        <button onclick="prepareAndPrint()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+          🖨️ Cetak Full
+        </button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Total Shift Perawat</p>
+        <p id="kpiTotalShift" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-1">0 Shift</p>
+        <p id="kpiShiftBreakdown" class="text-[11px] text-slate-400 mt-0.5">P 0 • S 0 • M 0</p>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Total Nominal Perawat</p>
+        <p id="kpiTotalNominal" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">Rp 0</p>
+        <p id="kpiStaffCount" class="text-[11px] text-slate-400 mt-0.5">0 perawat tercatat</p>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+        <p class="text-xs text-slate-400 font-semibold">Periode & Status Cair</p>
+        <p id="kpiPeriode" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-1">Periode -</p>
+        <p id="kpiStatusCair" class="text-[11px] text-slate-400 mt-0.5">0 cair • 0 belum cair</p>
+      </div>
+    </div>
+
+    <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-3 no-print">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Bulan Rekap</label>
+          <input id="bulanRekapKaro" type="month" onchange="onBulanChange()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Filter Perawat</label>
+          <select id="filterProfesiKaro" onchange="renderKaroRekap()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white">
+            <option value="ALL">Semua Perawat</option>
+            <option value="Perawat UGD">Perawat UGD</option>
+            <option value="Perawat">Perawat</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Cari Perawat</label>
+          <input id="cariPetugasKaro" type="text" oninput="renderKaroRekap()" placeholder="Cari nama / ID unik..."
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white" />
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">Matriks Kehadiran & Rekap Uang Jaga Perawat (Bu Karo)</h3>
+          <p id="tableSubtitleKaro" class="text-xs text-slate-400">Menampilkan rekap bulanan khusus perawat</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">P = Pagi</span>
+          <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-mono font-bold">S = Siang</span>
+          <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-mono font-bold">M = Malam</span>
+          <span id="countBadgeKaro" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">0 Perawat</span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-700 bg-slate-950/60">
+        <table class="jadwal-table text-left text-xs">
+          <thead id="matrixHeadKaro"></thead>
+          <tbody id="matrixBodyKaro" class="divide-y divide-slate-800 text-slate-200">
+            <tr><td colspan="9" class="py-6 text-center text-slate-400">Memuat data rekap perawat Bu Karo...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
+      authDomain: "absensiugd-46b97.firebaseapp.com",
+      projectId: "absensiugd-46b97",
+      storageBucket: "absensiugd-46b97.firebasestorage.app",
+      messagingSenderId: "1019622789771",
+      appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let usersList = [];
+    let attendanceList = [];
+    let payoutDocData = null;
+    let cachedRows = [];
+    let unsubPayout = null;
+
+    function isMidwifeRecord(record) {
+      if (!record || typeof record !== "object") return false;
+      const roleText = String(
+        record.profesi ?? record.jabatan ?? record.role ?? record.kategori ?? record.unit ?? ""
+      ).toLowerCase().trim();
+      return (
+        roleText.includes("bidan") ||
+        roleText.includes("midwife") ||
+        roleText.includes("kebidanan") ||
+        roleText.includes("poned") ||
+        roleText.includes("kia")
+      );
+    }
+
+    function getCurrentYM() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function formatRupiah(num) {
+      return "Rp " + Math.round(Number(num || 0)).toLocaleString("id-ID");
+    }
+
+    function normalizeDateParts(rawDate) {
+      if (!rawDate) return null;
+      if (rawDate && typeof rawDate.toDate === "function") {
+        const dt = rawDate.toDate();
+        return { year: dt.getFullYear(), month: dt.getMonth() + 1, day: dt.getDate() };
+      }
+      if (rawDate instanceof Date && !Number.isNaN(rawDate.getTime())) {
+        return { year: rawDate.getFullYear(), month: rawDate.getMonth() + 1, day: rawDate.getDate() };
+      }
+      const str = String(rawDate).trim();
+      const iso = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (iso) return { year: Number(iso[1]), month: Number(iso[2]), day: Number(iso[3]) };
+      const dmy = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (dmy) return { year: Number(dmy[3]), month: Number(dmy[2]), day: Number(dmy[1]) };
+      return null;
+    }
+
+    function getNormalizedYM(rawDate) {
+      const p = normalizeDateParts(rawDate);
+      return p ? `${p.year}-${String(p.month).padStart(2, "0")}` : "";
+    }
+
+    function getDaysInYM(ymStr) {
+      const [y, m] = String(ymStr || "").split("-").map(Number);
+      return new Date(y || new Date().getFullYear(), m || (new Date().getMonth() + 1), 0).getDate();
+    }
+
+    function getDayInitial(ymStr, dayNum) {
+      const [y, m] = String(ymStr || "").split("-").map(Number);
+      const d = new Date(y || new Date().getFullYear(), (m || (new Date().getMonth() + 1)) - 1, dayNum);
+      return ["M", "Sn", "Sl", "Rb", "Km", "Jm", "Sb"][d.getDay()] || "";
+    }
+
+    function updatePrintMeta() {
+      const bulan = document.getElementById("bulanRekapKaro").value || getCurrentYM();
+      const totalShift = cachedRows.reduce((s, r) => s + r.total_shift, 0);
+      const totalNom = cachedRows.reduce((s, r) => s + r.nominal, 0);
+      document.getElementById("printMetaLine").textContent =
+        `Periode: ${bulan} | Perawat: ${cachedRows.length} | Total Shift: ${totalShift} | Total Nominal: ${formatRupiah(totalNom)}`;
+    }
+
+    window.prepareAndPrint = function () {
+      updatePrintMeta();
+      window.print();
+    };
+
+    window.addEventListener("beforeprint", updatePrintMeta);
+
+    function subscribePayoutDoc(bulan) {
+      if (unsubPayout) unsubPayout();
+      unsubPayout = onSnapshot(doc(db, "pencairan_jaga", bulan), (snap) => {
+        payoutDocData = snap.exists() ? snap.data() : null;
+        renderKaroRekap();
+      });
+    }
+
+    window.onBulanChange = function () {
+      const bulan = document.getElementById("bulanRekapKaro").value || getCurrentYM();
+      subscribePayoutDoc(bulan);
+      renderKaroRekap();
+    };
+
+    window.renderKaroRekap = function () {
+      const bulan = document.getElementById("bulanRekapKaro").value || getCurrentYM();
+      const daysInMonth = getDaysInYM(bulan);
+      const profFilter = document.getElementById("filterProfesiKaro").value;
+      const searchQ = document.getElementById("cariPetugasKaro").value.trim().toLowerCase();
+
+      const tarifPagi = Number(payoutDocData?.tarif_pagi ?? 100000);
+      const tarifSiang = Number(payoutDocData?.tarif_siang ?? 100000);
+      const tarifMalam = Number(payoutDocData?.tarif_malam ?? 125000);
+
+      const midwifeIds = new Set();
+      const midwifeNames = new Set();
+
+      usersList.forEach((u) => {
+        if (isMidwifeRecord(u)) {
+          if (u.id_unik) midwifeIds.add(String(u.id_unik).trim().toUpperCase());
+          if (u.nama) midwifeNames.add(String(u.nama).trim().toUpperCase());
+        }
+      });
+
+      const isMidwifeEntry = (item) => {
+        if (isMidwifeRecord(item)) return true;
+        const idKey = String(item?.id_unik || "").trim().toUpperCase();
+        const nameKey = String(item?.nama || "").trim().toUpperCase();
+        return (idKey && midwifeIds.has(idKey)) || (nameKey && midwifeNames.has(nameKey));
+      };
+
+      const savedMap = new Map();
+      if (payoutDocData && Array.isArray(payoutDocData.rincian)) {
+        payoutDocData.rincian.forEach((item) => {
+          if (item && item.id_unik && !isMidwifeEntry(item)) {
+            savedMap.set(String(item.id_unik), item);
+          }
+        });
+      }
+
+      const monthLogs = attendanceList.filter(
+        (a) => getNormalizedYM(a.tanggal_shift) === bulan && !isMidwifeEntry(a)
+      );
+      const map = new Map();
+
+      usersList.forEach((u) => {
+        if (!u.id_unik || isMidwifeEntry(u)) return;
+        const saved = savedMap.get(String(u.id_unik));
+        map.set(String(u.id_unik), {
+          id_unik: String(u.id_unik),
+          nama: u.nama || saved?.nama || String(u.id_unik),
+          profesi: u.profesi || saved?.profesi || "Perawat UGD",
+          pagi: 0,
+          siang: 0,
+          malam: 0,
+          total_shift: 0,
+          nominal: 0,
+          is_cair: Boolean(saved?.is_cair),
+          hasSavedItem: Boolean(saved),
+          byDay: {}
+        });
+      });
+
+      monthLogs.forEach((log) => {
+        const id = String(log.id_unik || log.nama || "");
+        if (!id || isMidwifeEntry(log)) return;
+        const saved = savedMap.get(id);
+        if (!map.has(id)) {
+          map.set(id, {
+            id_unik: id,
+            nama: log.nama || saved?.nama || id,
+            profesi: log.profesi || saved?.profesi || "Perawat UGD",
+            pagi: 0,
+            siang: 0,
+            malam: 0,
+            total_shift: 0,
+            nominal: 0,
+            is_cair: Boolean(saved?.is_cair),
+            hasSavedItem: Boolean(saved),
+            byDay: {}
+          });
+        }
+        const entry = map.get(id);
+        const parts = normalizeDateParts(log.tanggal_shift);
+        const dayNum = parts ? parts.day : 0;
+        const kode = log.shift === "Pagi" ? "P" : log.shift === "Siang" ? "S" : log.shift === "Malam" ? "M" : (log.shift || "");
+
+        if (dayNum >= 1 && dayNum <= daysInMonth && kode) {
+          if (!entry.byDay[dayNum]) entry.byDay[dayNum] = [];
+          if (!entry.byDay[dayNum].includes(kode)) entry.byDay[dayNum].push(kode);
+        }
+
+        if (log.shift === "Pagi") entry.pagi++;
+        else if (log.shift === "Siang") entry.siang++;
+        else if (log.shift === "Malam") entry.malam++;
+        entry.total_shift++;
+      });
+
+      let rows = Array.from(map.values()).filter((r) => {
+        if (isMidwifeEntry(r)) return false;
+        if (profFilter !== "ALL" && r.profesi !== profFilter) return false;
+        if (searchQ) {
+          const hay = `${r.nama} ${r.id_unik} ${r.profesi}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+
+      rows.forEach((r) => {
+        if (r.total_shift === 0 && r.hasSavedItem) {
+          const saved = savedMap.get(r.id_unik);
+          r.pagi = Number(saved?.pagi || 0);
+          r.siang = Number(saved?.siang || 0);
+          r.malam = Number(saved?.malam || 0);
+          r.total_shift = Number(saved?.total_shift || 0);
+          r.nominal = Number(saved?.nominal || 0);
+        } else {
+          r.nominal = (r.pagi * tarifPagi) + (r.siang * tarifSiang) + (r.malam * tarifMalam);
+        }
+      });
+
+      rows.sort((a, b) => b.total_shift - a.total_shift || a.nama.localeCompare(b.nama));
+      cachedRows = rows;
+
+      const sumP = rows.reduce((s, r) => s + r.pagi, 0);
+      const sumS = rows.reduce((s, r) => s + r.siang, 0);
+      const sumM = rows.reduce((s, r) => s + r.malam, 0);
+      const sumShift = rows.reduce((s, r) => s + r.total_shift, 0);
+      const sumNom = rows.reduce((s, r) => s + r.nominal, 0);
+      const activeCount = rows.filter((r) => r.total_shift > 0).length;
+      const cairCount = rows.filter((r) => r.is_cair && r.total_shift > 0).length;
+
+      document.getElementById("kpiTotalShift").textContent = `${sumShift} Shift`;
+      document.getElementById("kpiShiftBreakdown").textContent = `P ${sumP} • S ${sumS} • M ${sumM}`;
+      document.getElementById("kpiTotalNominal").textContent = formatRupiah(sumNom);
+      document.getElementById("kpiStaffCount").textContent = `${activeCount} perawat ber-shift (${rows.length} tampil)`;
+      document.getElementById("kpiPeriode").textContent = `Bulan ${bulan}`;
+      document.getElementById("kpiStatusCair").textContent = `${cairCount} cair • ${Math.max(0, activeCount - cairCount)} belum cair`;
+      document.getElementById("countBadgeKaro").textContent = `${rows.length} Perawat`;
+      document.getElementById("tableSubtitleKaro").textContent = `Rekap Tanggal 1–${daysInMonth} (${bulan}) • Khusus Perawat`;
+
+      const dayThs = Array.from({ length: daysInMonth }, (_, i) => {
+        const d = i + 1;
+        return `<th class="py-1.5 px-1 text-center w-9 min-w-[36px]">
+          <div class="font-mono font-extrabold text-white text-[11px]">${String(d).padStart(2, "0")}</div>
+          <div class="text-[9px] font-semibold text-slate-400 leading-none mt-0.5">${getDayInitial(bulan, d)}</div>
+        </th>`;
+      }).join("");
+
+      document.getElementById("matrixHeadKaro").innerHTML = `
+        <tr class="bg-slate-800 text-slate-100 font-extrabold uppercase tracking-wider text-[11px]">
+          <th class="py-2 px-2 text-center w-11 min-w-[44px] sticky-col-no bg-slate-800">No</th>
+          <th class="py-2 px-3 min-w-[185px] sticky-col-petugas bg-slate-800">Perawat</th>
+          ${dayThs}
+          <th class="py-2 px-2 text-center text-amber-300 w-12 min-w-[46px] bg-slate-800/95">Pagi</th>
+          <th class="py-2 px-2 text-center text-sky-300 w-12 min-w-[46px] bg-slate-800/95">Siang</th>
+          <th class="py-2 px-2 text-center text-indigo-300 w-12 min-w-[48px] bg-slate-800/95">Malam</th>
+          <th class="py-2 px-2 text-center text-white w-14 min-w-[54px] bg-slate-800">Total</th>
+          <th class="py-2 px-3 text-right min-w-[125px] bg-slate-800/95">Nominal</th>
+          <th class="py-2 px-3 text-center min-w-[110px] bg-slate-800/95">Status</th>
+        </tr>
+      `;
+
+      const tbody = document.getElementById("matrixBodyKaro");
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${2 + daysInMonth + 6}" class="py-6 text-center text-slate-400">Belum ada data rekap perawat untuk bulan ${bulan}.</td></tr>`;
+        updatePrintMeta();
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, idx) => {
+        const dayCells = Array.from({ length: daysInMonth }, (_, i) => {
+          const d = i + 1;
+          const codes = r.byDay[d] || [];
+          if (!codes.length) return `<td class="py-2 px-1 text-center text-slate-600 font-mono text-[10px]">·</td>`;
+          const primary = codes[0];
+          const cls = primary === "P"
+            ? "bg-amber-500/20 text-amber-300 font-extrabold"
+            : primary === "S"
+              ? "bg-sky-500/20 text-sky-300 font-extrabold"
+              : "bg-indigo-500/20 text-indigo-300 font-extrabold";
+          return `<td class="py-2 px-1 text-center font-mono text-[11px] ${cls}">${codes.join("/")}</td>`;
+        }).join("");
+
+        return `
+          <tr class="hover:bg-slate-800/35 align-middle">
+            <td class="py-2 px-2 text-center font-mono font-bold text-slate-400 sticky-col-no bg-slate-900">${idx + 1}</td>
+            <td class="py-2 px-3 sticky-col-petugas bg-slate-900">
+              <p class="font-bold text-white leading-tight">${r.nama}</p>
+              <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5">${r.id_unik} • <span class="font-sans">${r.profesi}</span></p>
+            </td>
+            ${dayCells}
+            <td class="py-2 px-2 text-center font-mono font-bold text-amber-400">${r.pagi}</td>
+            <td class="py-2 px-2 text-center font-mono font-bold text-sky-400">${r.siang}</td>
+            <td class="py-2 px-2 text-center font-mono font-bold text-indigo-400">${r.malam}</td>
+            <td class="py-2 px-2 text-center font-mono font-extrabold text-white bg-slate-800/40">${r.total_shift}</td>
+            <td class="py-2 px-3 text-right font-mono font-extrabold text-emerald-400 whitespace-nowrap">${formatRupiah(r.nominal)}</td>
+            <td class="py-2 px-3 text-center whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                r.is_cair ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/15 text-amber-300"
+              }">${r.is_cair ? "✅ Cair" : "⏳ Belum Cair"}</span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      updatePrintMeta();
+    };
+
+    window.exportKaroCSV = function () {
+      const bulan = document.getElementById("bulanRekapKaro").value || getCurrentYM();
+      if (!cachedRows.length) return;
+      const headers = ["bulan", "id_unik", "nama", "profesi", "pagi", "siang", "malam", "total_shift", "nominal", "status_cair"];
+      const lines = [
+        headers.join(","),
+        ...cachedRows.map((r) => [
+          bulan, r.id_unik, r.nama, r.profesi, r.pagi, r.siang, r.malam, r.total_shift, r.nominal, r.is_cair ? "CAIR" : "BELUM_CAIR"
+        ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
+      ];
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rekap-bu-karo-perawat-${bulan}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    const bulanEl = document.getElementById("bulanRekapKaro");
+    const initYM = getCurrentYM();
+    bulanEl.value = initYM;
+    subscribePayoutDoc(initYM);
+
+    onSnapshot(collection(db, "users"), (snap) => {
+      usersList = snap.docs.map((d) => d.data());
+      renderKaroRekap();
+    });
+
+    onSnapshot(collection(db, "absensi"), (snap) => {
+      attendanceList = snap.docs.map((d) => d.data());
+      renderKaroRekap();
+    });
+  </script>
+</body>
+</html>

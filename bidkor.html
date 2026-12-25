@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0d9488" />
-  <title>Rekap Bu Bidkor — Jadwal & Rekap Bulanan Bidan</title>
+  <title>Rekap Bu Bidkor — Absensi & Rekap Bulanan Bidan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
@@ -134,10 +134,10 @@
 
     <div id="printHeaderBlock" class="print-only-header">
       <div style="font-size: 11pt; font-weight: 800; text-transform: uppercase;">
-        Rekapitulasi Jadwal & Kehadiran Bulanan Bidan (Bu Bidkor) — UPTD Puskesmas Sampanahan
+        Rekap Absensi Bulanan Bidan (Bu Bidkor) — UPTD Puskesmas Sampanahan
       </div>
       <div id="printMetaLine" style="font-size: 8pt; margin-top: 2px;">
-        Periode: - | Total Bidan: 0 | Total Shift: 0
+        Periode: - | Total Bidan: 0 | Total Absen: 0
       </div>
     </div>
 
@@ -148,10 +148,10 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-extrabold text-white truncate">Rekap Bu Bidkor — Jadwal & Shift Bidan</h1>
+            <h1 class="text-base sm:text-lg font-extrabold text-white truncate">Rekap Bu Bidkor — Absensi Bidan</h1>
             <span class="px-2 py-0.5 rounded-lg bg-teal-500/15 text-teal-400 text-xs font-mono font-bold">BU BIDKOR</span>
           </div>
-          <p class="text-xs text-slate-400 truncate">UPTD Puskesmas Sampanahan • Sinkron jadwal_jaga_bidan, absensi & pencairan_jaga</p>
+          <p class="text-xs text-slate-400 truncate">UPTD Puskesmas Sampanahan • Sumber utama: koleksi absensi (bidan)</p>
         </div>
       </div>
 
@@ -167,27 +167,27 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-        <p class="text-xs text-slate-400 font-semibold">Total Shift Bidan</p>
-        <p id="kpiBidkorTotalShift" class="text-lg sm:text-xl font-extrabold text-teal-400 mt-1">0 Shift</p>
+        <p class="text-xs text-slate-400 font-semibold">Total Absen Bidan</p>
+        <p id="kpiBidkorTotalShift" class="text-lg sm:text-xl font-extrabold text-teal-400 mt-1">0 Absen</p>
         <p id="kpiBidkorShiftDetail" class="text-[11px] text-slate-400 mt-0.5">P 0 • S 0 • M 0 • Lainnya 0</p>
       </div>
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
         <p class="text-xs text-slate-400 font-semibold">Bidan Terdata</p>
         <p id="kpiBidkorCount" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-1">0 Bidan</p>
-        <p id="kpiBidkorActive" class="text-[11px] text-slate-400 mt-0.5">0 bidan ber-shift bulan ini</p>
+        <p id="kpiBidkorActive" class="text-[11px] text-slate-400 mt-0.5">0 bidan sudah absen bulan ini</p>
       </div>
       <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
         <p class="text-xs text-slate-400 font-semibold">Periode Rekap</p>
         <p id="kpiBidkorPeriode" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-1">Periode -</p>
-        <p id="kpiBidkorNominal" class="text-[11px] text-slate-400 mt-0.5">Rekap nominal: Rp 0</p>
+        <p id="kpiBidkorStatusAbsen" class="text-[11px] text-slate-400 mt-0.5">Menunggu data absensi bidan</p>
       </div>
     </div>
 
     <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-3 no-print">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-[11px] font-bold text-slate-400 mb-1">Bulan Rekap Bidan</label>
-          <input id="bulanRekapBidkor" type="month" onchange="onBidkorBulanChange()"
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Bulan Rekap Absensi</label>
+          <input id="bulanRekapBidkor" type="month" onchange="renderBidkorRekap()"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white" />
         </div>
         <div>
@@ -201,8 +201,8 @@
     <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
         <div>
-          <h3 class="text-sm font-extrabold text-white">Matriks Jadwal & Rekap Bulanan Bidan (Bu Bidkor)</h3>
-          <p id="tableSubtitleBidkor" class="text-xs text-slate-400">Menampilkan jadwal dan rekap shift bidan</p>
+          <h3 class="text-sm font-extrabold text-white">Matriks Absensi Bulanan Bidan (Bu Bidkor)</h3>
+          <p id="tableSubtitleBidkor" class="text-xs text-slate-400">Hanya menampilkan absensi aktual dari koleksi absensi</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
           <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">P = Pagi</span>
@@ -216,7 +216,7 @@
         <table class="jadwal-table text-left text-xs">
           <thead id="matrixHeadBidkor"></thead>
           <tbody id="matrixBodyBidkor" class="divide-y divide-slate-800 text-slate-200">
-            <tr><td colspan="9" class="py-6 text-center text-slate-400">Memuat data rekap Bu Bidkor...</td></tr>
+            <tr><td colspan="8" class="py-6 text-center text-slate-400">Memuat data absensi bidan...</td></tr>
           </tbody>
         </table>
       </div>
@@ -226,7 +226,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
@@ -242,23 +242,29 @@
 
     let usersList = [];
     let attendanceList = [];
-    let bidanScheduleDoc = null;
-    let payoutDocData = null;
     let cachedRows = [];
-    let unsubBidanSched = null;
-    let unsubPayout = null;
 
     function getCurrentYM() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     }
 
-    function formatRupiah(num) {
-      return "Rp " + Math.round(Number(num || 0)).toLocaleString("id-ID");
-    }
-
     function normalizeName(s) {
       return String(s || "").trim().replace(/\s+/g, " ").toUpperCase();
+    }
+
+    function isMidwifeRecord(rec) {
+      if (!rec || typeof rec !== "object") return false;
+      const roleText = String(
+        rec.profesi ?? rec.jabatan ?? rec.role ?? rec.kategori ?? rec.jenis_nakes ?? rec.unit ?? ""
+      ).toLowerCase().trim();
+      return (
+        roleText.includes("bidan") ||
+        roleText.includes("midwife") ||
+        roleText.includes("kebidanan") ||
+        roleText.includes("poned") ||
+        roleText.includes("kia")
+      );
     }
 
     function getDaysInYM(ymStr) {
@@ -278,17 +284,22 @@
         const dt = rawDate.toDate();
         return { year: dt.getFullYear(), month: dt.getMonth() + 1, day: dt.getDate() };
       }
+      if (rawDate instanceof Date && !Number.isNaN(rawDate.getTime())) {
+        return { year: rawDate.getFullYear(), month: rawDate.getMonth() + 1, day: rawDate.getDate() };
+      }
       const str = String(rawDate).trim();
       const iso = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (iso) return { year: Number(iso[1]), month: Number(iso[2]), day: Number(iso[3]) };
+      const dmy = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (dmy) return { year: Number(dmy[3]), month: Number(dmy[2]), day: Number(dmy[1]) };
       return null;
     }
 
     function updatePrintMeta() {
       const bulan = document.getElementById("bulanRekapBidkor").value || getCurrentYM();
-      const totalShift = cachedRows.reduce((s, r) => s + r.total_shift, 0);
+      const totalAbsen = cachedRows.reduce((s, r) => s + r.total_shift, 0);
       document.getElementById("printMetaLine").textContent =
-        `Periode: ${bulan} | Total Bidan: ${cachedRows.length} | Total Shift: ${totalShift}`;
+        `Periode: ${bulan} | Total Bidan: ${cachedRows.length} | Total Absen: ${totalAbsen}`;
     }
 
     window.prepareAndPrint = function () {
@@ -298,143 +309,92 @@
 
     window.addEventListener("beforeprint", updatePrintMeta);
 
-    function subscribeMonthSources(bulan) {
-      if (unsubBidanSched) unsubBidanSched();
-      if (unsubPayout) unsubPayout();
-
-      unsubBidanSched = onSnapshot(doc(db, "jadwal_jaga_bidan", bulan), (snap) => {
-        bidanScheduleDoc = snap.exists() ? snap.data() : null;
-        renderBidkorRekap();
-      });
-
-      unsubPayout = onSnapshot(doc(db, "pencairan_jaga", bulan), (snap) => {
-        payoutDocData = snap.exists() ? snap.data() : null;
-        renderBidkorRekap();
-      });
-    }
-
-    window.onBidkorBulanChange = function () {
-      const bulan = document.getElementById("bulanRekapBidkor").value || getCurrentYM();
-      subscribeMonthSources(bulan);
-      renderBidkorRekap();
-    };
-
     window.renderBidkorRekap = function () {
       const bulan = document.getElementById("bulanRekapBidkor").value || getCurrentYM();
       const daysInMonth = getDaysInYM(bulan);
       const searchQ = document.getElementById("cariBidan").value.trim().toLowerCase();
 
-      const payoutMapByName = new Map();
-      if (payoutDocData && Array.isArray(payoutDocData.rincian)) {
-        payoutDocData.rincian.forEach((item) => {
-          if (item?.nama) payoutMapByName.set(normalizeName(item.nama), item);
-        });
-      }
-
+      const midwifeIds = new Set();
+      const midwifeNames = new Set();
       const map = new Map();
 
       usersList.forEach((u) => {
-        const prof = String(u.profesi || u.jabatan || u.role || "").toLowerCase();
-        if (!prof.includes("bidan")) return;
+        if (!isMidwifeRecord(u)) return;
         const nama = normalizeName(u.nama || u.namaLengkap || u.id_unik);
         if (!nama) return;
-        const pItem = payoutMapByName.get(nama);
-        map.set(nama, {
-          nama,
-          id_unik: u.id_unik || pItem?.id_unik || "-",
-          pagi: 0,
-          siang: 0,
-          malam: 0,
-          lainnya: 0,
-          total_shift: 0,
-          nominal: Number(pItem?.nominal || 0),
-          byDay: {}
-        });
-      });
+        const idUnik = String(u.id_unik || "").trim();
+        if (idUnik) midwifeIds.add(idUnik.toUpperCase());
+        midwifeNames.add(nama);
 
-      const daysObj = bidanScheduleDoc?.days && typeof bidanScheduleDoc.days === "object" ? bidanScheduleDoc.days : {};
-      for (let d = 1; d <= daysInMonth; d++) {
-        const ymd = `${bulan}-${String(d).padStart(2, "0")}`;
-        const dayBuckets = daysObj[ymd];
-        if (!dayBuckets || typeof dayBuckets !== "object") continue;
-
-        Object.entries(dayBuckets).forEach(([bucketName, list]) => {
-          if (!Array.isArray(list)) return;
-          const bLower = String(bucketName).toLowerCase();
-          const code = bLower.includes("pagi") ? "P"
-            : bLower.includes("siang") ? "S"
-              : bLower.includes("malam") ? "M"
-                : String(bucketName).slice(0, 3).toUpperCase();
-
-          list.forEach((person) => {
-            const nama = normalizeName(person?.nama || person);
-            if (!nama) return;
-            if (!map.has(nama)) {
-              const pItem = payoutMapByName.get(nama);
-              map.set(nama, {
-                nama,
-                id_unik: person?.id_unik || pItem?.id_unik || "-",
-                pagi: 0,
-                siang: 0,
-                malam: 0,
-                lainnya: 0,
-                total_shift: 0,
-                nominal: Number(pItem?.nominal || 0),
-                byDay: {}
-              });
-            }
-            const entry = map.get(nama);
-            if (!entry.byDay[d]) entry.byDay[d] = [];
-            if (!entry.byDay[d].includes(code)) entry.byDay[d].push(code);
-
-            if (code === "P") entry.pagi++;
-            else if (code === "S") entry.siang++;
-            else if (code === "M") entry.malam++;
-            else entry.lainnya++;
-            entry.total_shift++;
-          });
-        });
-      }
-
-      attendanceList.forEach((log) => {
-        const parts = normalizeDateParts(log.tanggal_shift);
-        if (!parts) return;
-        const ym = `${parts.year}-${String(parts.month).padStart(2, "0")}`;
-        if (ym !== bulan) return;
-        const prof = String(log.profesi || "").toLowerCase();
-        const nama = normalizeName(log.nama || log.id_unik);
-        if (!prof.includes("bidan") && !map.has(nama)) return;
-        if (!nama) return;
-
-        if (!map.has(nama)) {
-          const pItem = payoutMapByName.get(nama);
-          map.set(nama, {
+        const key = idUnik ? idUnik.toUpperCase() : `NAME:${nama}`;
+        if (!map.has(key)) {
+          map.set(key, {
             nama,
-            id_unik: log.id_unik || pItem?.id_unik || "-",
+            id_unik: idUnik || "-",
             pagi: 0,
             siang: 0,
             malam: 0,
             lainnya: 0,
             total_shift: 0,
-            nominal: Number(pItem?.nominal || 0),
             byDay: {}
           });
         }
-        const entry = map.get(nama);
+      });
+
+      let monthMidwifeAttCount = 0;
+
+      attendanceList.forEach((log) => {
+        const parts = normalizeDateParts(log.tanggal_shift || log.tanggal || log.createdAt);
+        if (!parts) return;
+        const ym = `${parts.year}-${String(parts.month).padStart(2, "0")}`;
+        if (ym !== bulan) return;
+
+        const idRaw = String(log.id_unik || "").trim();
+        const idKey = idRaw.toUpperCase();
+        const nama = normalizeName(log.nama || log.namaLengkap || idRaw);
+        const isMidwifeLog =
+          isMidwifeRecord(log) ||
+          (idKey && midwifeIds.has(idKey)) ||
+          (nama && midwifeNames.has(nama));
+
+        if (!isMidwifeLog || !nama) return;
+        monthMidwifeAttCount++;
+
+        const key = idKey || `NAME:${nama}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            nama,
+            id_unik: idRaw || "-",
+            pagi: 0,
+            siang: 0,
+            malam: 0,
+            lainnya: 0,
+            total_shift: 0,
+            byDay: {}
+          });
+        }
+
+        const entry = map.get(key);
+        const rawShift = String(log.shift || "").trim();
+        const sLower = rawShift.toLowerCase();
+        const code = (sLower === "p" || sLower.includes("pagi")) ? "P"
+          : (sLower === "s" || sLower.includes("siang")) ? "S"
+            : (sLower === "m" || sLower.includes("malam")) ? "M"
+              : rawShift.toUpperCase();
+
         const dayNum = parts.day;
-        if (dayNum >= 1 && dayNum <= daysInMonth) {
-          if (!entry.byDay[dayNum]) {
-            const code = log.shift === "Pagi" ? "P" : log.shift === "Siang" ? "S" : log.shift === "Malam" ? "M" : (log.shift || "");
-            if (code) {
-              entry.byDay[dayNum] = [code];
-              if (code === "P") entry.pagi++;
-              else if (code === "S") entry.siang++;
-              else if (code === "M") entry.malam++;
-              else entry.lainnya++;
-              entry.total_shift++;
-            }
+        if (dayNum >= 1 && dayNum <= daysInMonth && code) {
+          if (!entry.byDay[dayNum]) entry.byDay[dayNum] = [];
+          if (!entry.byDay[dayNum].includes(code)) {
+            entry.byDay[dayNum].push(code);
           }
         }
+
+        if (code === "P") entry.pagi++;
+        else if (code === "S") entry.siang++;
+        else if (code === "M") entry.malam++;
+        else if (code) entry.lainnya++;
+        if (code) entry.total_shift++;
       });
 
       let rows = Array.from(map.values()).filter((r) => {
@@ -450,17 +410,20 @@
       const sumM = rows.reduce((s, r) => s + r.malam, 0);
       const sumL = rows.reduce((s, r) => s + r.lainnya, 0);
       const sumShift = rows.reduce((s, r) => s + r.total_shift, 0);
-      const sumNom = rows.reduce((s, r) => s + r.nominal, 0);
       const activeCount = rows.filter((r) => r.total_shift > 0).length;
 
-      document.getElementById("kpiBidkorTotalShift").textContent = `${sumShift} Shift`;
+      document.getElementById("kpiBidkorTotalShift").textContent = `${sumShift} Absen`;
       document.getElementById("kpiBidkorShiftDetail").textContent = `P ${sumP} • S ${sumS} • M ${sumM} • Lainnya ${sumL}`;
       document.getElementById("kpiBidkorCount").textContent = `${rows.length} Bidan`;
-      document.getElementById("kpiBidkorActive").textContent = `${activeCount} bidan ber-shift bulan ini`;
+      document.getElementById("kpiBidkorActive").textContent = `${activeCount} bidan sudah absen bulan ini`;
       document.getElementById("kpiBidkorPeriode").textContent = `Bulan ${bulan}`;
-      document.getElementById("kpiBidkorNominal").textContent = `Rekap nominal: ${formatRupiah(sumNom)}`;
+      document.getElementById("kpiBidkorStatusAbsen").textContent =
+        monthMidwifeAttCount > 0
+          ? `${monthMidwifeAttCount} log absensi bidan tercatat`
+          : "Kosong — belum ada absen bidan";
       document.getElementById("countBadgeBidkor").textContent = `${rows.length} Bidan`;
-      document.getElementById("tableSubtitleBidkor").textContent = `Jadwal & Rekap Bidan Tanggal 1–${daysInMonth} (${bulan})`;
+      document.getElementById("tableSubtitleBidkor").textContent =
+        `Absensi Tanggal 1–${daysInMonth} (${bulan}) • Sumber: koleksi absensi`;
 
       const dayThs = Array.from({ length: daysInMonth }, (_, i) => {
         const d = i + 1;
@@ -480,13 +443,12 @@
           <th class="py-2 px-2 text-center text-indigo-300 w-12 min-w-[48px] bg-slate-800/95">Malam</th>
           <th class="py-2 px-2 text-center text-teal-300 w-12 min-w-[48px] bg-slate-800/95">Lain</th>
           <th class="py-2 px-2 text-center text-white w-14 min-w-[54px] bg-slate-800">Total</th>
-          <th class="py-2 px-3 text-right min-w-[125px] bg-slate-800/95">Nominal</th>
         </tr>
       `;
 
       const tbody = document.getElementById("matrixBodyBidkor");
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${2 + daysInMonth + 6}" class="py-6 text-center text-slate-400">Belum ada data jadwal/rekap bidan pada bulan ${bulan}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${2 + daysInMonth + 5}" class="py-6 text-center text-slate-400">Belum ada data absensi atau profil bidan pada bulan ${bulan}.</td></tr>`;
         updatePrintMeta();
         return;
       }
@@ -520,7 +482,6 @@
             <td class="py-2 px-2 text-center font-mono font-bold text-indigo-400">${r.malam}</td>
             <td class="py-2 px-2 text-center font-mono font-bold text-teal-400">${r.lainnya}</td>
             <td class="py-2 px-2 text-center font-mono font-extrabold text-white bg-slate-800/40">${r.total_shift}</td>
-            <td class="py-2 px-3 text-right font-mono font-extrabold text-emerald-400 whitespace-nowrap">${formatRupiah(r.nominal)}</td>
           </tr>
         `;
       }).join("");
@@ -531,26 +492,24 @@
     window.exportBidkorCSV = function () {
       const bulan = document.getElementById("bulanRekapBidkor").value || getCurrentYM();
       if (!cachedRows.length) return;
-      const headers = ["bulan", "id_unik", "nama_bidan", "pagi", "siang", "malam", "lainnya", "total_shift", "nominal"];
+      const headers = ["bulan", "id_unik", "nama_bidan", "pagi", "siang", "malam", "lainnya", "total_absen"];
       const lines = [
         headers.join(","),
         ...cachedRows.map((r) => [
-          bulan, r.id_unik, r.nama, r.pagi, r.siang, r.malam, r.lainnya, r.total_shift, r.nominal
+          bulan, r.id_unik, r.nama, r.pagi, r.siang, r.malam, r.lainnya, r.total_shift
         ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
       ];
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `rekap-bu-bidkor-${bulan}.csv`;
+      a.download = `rekap-absensi-bidkor-${bulan}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     };
 
-    const bulanEl = document.getElementById("bulanRekapBidkor");
-    const initYM = getCurrentYM();
-    bulanEl.value = initYM;
-    subscribeMonthSources(initYM);
+    document.getElementById("bulanRekapBidkor").value = getCurrentYM();
+    renderBidkorRekap();
 
     onSnapshot(collection(db, "users"), (snap) => {
       usersList = snap.docs.map((d) => d.data());

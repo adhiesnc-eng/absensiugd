@@ -37,6 +37,46 @@
             .excel-container { padding: 20px; }
         }
 
+        .bidan-desa-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+        }
+
+        .bidan-desa-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .bidan-desa-table th {
+            position: static !important;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 6px 8px;
+            text-align: left;
+            border: 1px solid #e2e8f0;
+        }
+
+        .bidan-desa-table td {
+            padding: 6px 8px;
+            font-size: 9px;
+            font-weight: 700;
+            color: #1e293b;
+            text-align: left;
+            border: 1px solid #e2e8f0;
+            min-width: 0;
+        }
+
+        @media (min-width: 768px) {
+            .bidan-desa-table th { font-size: 9px; padding: 7px 10px; }
+            .bidan-desa-table td { font-size: 10px; padding: 7px 10px; }
+        }
+
         .table-wrapper {
             overflow: auto;
             max-height: 70vh;
@@ -46,13 +86,13 @@
             -webkit-overflow-scrolling: touch;
         }
 
-        table {
+        table#main-table {
             border-collapse: separate;
             border-spacing: 0;
             width: 100%;
         }
 
-        th {
+        table#main-table th {
             background: #f8fafc;
             position: sticky;
             top: 0;
@@ -67,10 +107,10 @@
             white-space: nowrap;
         }
         @media (min-width: 768px) {
-            th { font-size: 10px; padding: 12px 8px; }
+            table#main-table th { font-size: 10px; padding: 12px 8px; }
         }
 
-        td {
+        table#main-table td {
             padding: 0;
             border-bottom: 1px solid #f1f5f9;
             border-right: 1px solid #f1f5f9;
@@ -79,7 +119,7 @@
             min-width: 45px;
         }
         @media (min-width: 768px) {
-            td { font-size: 11px; min-width: 60px; }
+            table#main-table td { font-size: 11px; min-width: 60px; }
         }
         
         .sticky-col {
@@ -107,7 +147,7 @@
             }
         }
 
-        th.sticky-col {
+        table#main-table th.sticky-col {
             z-index: 40 !important;
             background: #f8fafc !important;
         }
@@ -345,6 +385,47 @@
         <div id="export-header" class="hidden mb-4 text-center">
             <h2 class="text-base font-black uppercase tracking-tighter">Jadwal Jaga Bidan</h2>
             <p id="export-period-label" class="text-[9px] font-bold text-slate-500 uppercase mt-1"></p>
+        </div>
+
+        <!-- TABEL NAMA PETUGAS BIDAN DESA DI ATAS TABEL KALENDER JAGA (TANPA NIP) -->
+        <div id="bidan-desa-section" class="bidan-desa-box">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[9px] font-black uppercase tracking-wider text-teal-700">Daftar Petugas Bidan Desa</span>
+                <span class="text-[8px] font-bold uppercase text-slate-400">4 Desa</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table id="bidan-desa-table" class="bidan-desa-table">
+                    <thead>
+                        <tr>
+                            <th class="w-10 text-center">No</th>
+                            <th>Desa</th>
+                            <th>Nama Petugas Bidan Desa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bidan-desa-tbody">
+                        <tr>
+                            <td class="text-center font-mono text-slate-400">1</td>
+                            <td class="text-teal-700">Desa Sampanahan Hilir</td>
+                            <td class="uppercase">Siti Maimunah, A.Md. Keb</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center font-mono text-slate-400">2</td>
+                            <td class="text-teal-700">Desa Sampanahan</td>
+                            <td class="uppercase">Nurisniyanti, Am.Keb</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center font-mono text-slate-400">3</td>
+                            <td class="text-teal-700">Desa Sukamaju</td>
+                            <td class="uppercase">Suyanti, A.Md.Keb</td>
+                        </tr>
+                        <tr>
+                            <td class="text-center font-mono text-slate-400">4</td>
+                            <td class="text-teal-700">Desa Banjarsari</td>
+                            <td class="uppercase">Ari Kurnia Sari, Amd.Keb</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <div class="table-wrapper">
@@ -1064,12 +1145,26 @@
     window.exportToExcel = function() {
         const month = monthNames[document.getElementById('select-month').value];
         const year = document.getElementById('select-year').value;
+        const wb = XLSX.utils.book_new();
+
+        const desaRows = [];
+        document.querySelectorAll('#bidan-desa-table tr').forEach(tr => {
+            const cols = Array.from(tr.querySelectorAll('th, td')).map(cell => cell.innerText.trim());
+            if (cols.length) desaRows.push(cols);
+        });
+        if (desaRows.length) {
+            const wsDesa = XLSX.utils.aoa_to_sheet(desaRows);
+            XLSX.utils.book_append_sheet(wb, wsDesa, "Bidan Desa");
+        }
+
         const table = document.getElementById("main-table").cloneNode(true);
         table.querySelectorAll('select').forEach(sel => { const txt = document.createTextNode(sel.value); sel.parentNode.replaceChild(txt, sel); });
-        const wb = XLSX.utils.table_to_book(table, { sheet: "Jadwal Bidan" });
-        const dataArr = XLSX.utils.sheet_to_json(wb.Sheets["Jadwal Bidan"], { header: 1 });
+        const wsJadwal = XLSX.utils.table_to_sheet(table);
+        const dataArr = XLSX.utils.sheet_to_json(wsJadwal, { header: 1 });
         dataArr.push([], [`Dihasilkan: ${new Date().toLocaleString()}`], [`© 2026 Puskesmas Sampanahan`]);
-        wb.Sheets["Jadwal Bidan"] = XLSX.utils.aoa_to_sheet(dataArr);
+        const wsFinalJadwal = XLSX.utils.aoa_to_sheet(dataArr);
+        XLSX.utils.book_append_sheet(wb, wsFinalJadwal, "Jadwal Bidan");
+
         XLSX.writeFile(wb, `Jadwal_Bidan_${month}_${year}.xlsx`);
     };
 
@@ -1082,7 +1177,7 @@
         window.scrollTo(0, 0);
         
         const stickyCols = document.querySelectorAll('.sticky-col');
-        const headers = document.querySelectorAll('th');
+        const headers = document.querySelectorAll('table#main-table th');
         const tableWrapper = document.querySelector('.table-wrapper');
         const table = document.getElementById('main-table');
         const origWrapperStyle = tableWrapper.getAttribute('style') || '';
@@ -1093,7 +1188,7 @@
         document.getElementById('capture-footer').style.display = 'flex';
         
         tableWrapper.style.maxHeight = 'none'; tableWrapper.style.overflow = 'visible';
-        area.style.width = table.scrollWidth + 40 + 'px'; area.style.maxWidth = 'none';
+        area.style.width = Math.max(table.scrollWidth + 40, 720) + 'px'; area.style.maxWidth = 'none';
         
         stickyCols.forEach(el => el.style.position = 'static');
         headers.forEach(el => el.style.position = 'static');

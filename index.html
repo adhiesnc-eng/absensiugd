@@ -95,15 +95,15 @@
 
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button id="btnInstallHeader" onclick="triggerInstallApp()" title="Install Aplikasi" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] sm:text-xs font-extrabold flex items-center gap-1 shadow active:scale-95 transition">
-          <span>📲</span>
+          <span></span>
           <span class="hidden md:inline">Install</span>
         </button>
         <button onclick="openMemoModal()" title="Memo Cara Kerja" class="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-teal-500/10 text-teal-600 dark:text-cyan-300 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 active:scale-95 transition">
-          <span>📖</span>
+          <span></span>
           <span class="hidden md:inline">Memo</span>
         </button>
         <button onclick="toggleTheme()" title="Ganti Tema" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200 text-xs active:scale-95 transition">
-          <span id="themeIcon">☀️</span>
+          <span id="themeIcon"></span>
         </button>
         <button id="btnLogoutTop" onclick="logoutUser()" class="hidden px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[11px] sm:text-xs font-bold hover:bg-rose-500/20 active:scale-95 transition">
           Keluar
@@ -114,7 +114,7 @@
     <!-- TOAST NOTIFICATION -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] hidden">
       <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 border">
-        <span id="toastIcon">ℹ️</span>
+        <span id="toastIcon"></span>
         <span id="toastMsg">Pesan</span>
       </div>
     </div>
@@ -128,7 +128,7 @@
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Status Lisensi Absensi Jaga</h3>
           </div>
           <button type="button" onclick="closeLicenseModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold flex items-center justify-center">
-            ✕
+            
           </button>
         </div>
 
@@ -176,7 +176,7 @@
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Lupa ID / Ganti HP</h3>
           </div>
           <button type="button" onclick="closeRecoveryModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold flex items-center justify-center">
-            ✕
+            
           </button>
         </div>
 
@@ -209,7 +209,7 @@
           <div id="recFeedback2" class="hidden rounded-xl p-2.5 text-xs font-semibold"></div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="backRecoveryStep1()" class="py-2.5 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs">
-              ← Ganti No. WA
+               Ganti No. WA
             </button>
             <button id="btnRecVerify" type="button" onclick="verifyRecoveryOtp()"
               class="py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs flex items-center justify-center gap-2">
@@ -245,7 +245,7 @@
         <div class="flex items-start justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-xl font-extrabold shadow-lg shadow-amber-500/25 shrink-0">
-              ⚡
+              
             </div>
             <div>
               <span class="inline-block px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-extrabold uppercase tracking-wider">
@@ -257,7 +257,7 @@
             </div>
           </div>
           <button onclick="closeSameDatePopup(false)" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold flex items-center justify-center shrink-0">
-            ✕
+            
           </button>
         </div>
 
@@ -296,7 +296,7 @@
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Install Aplikasi di Semua HP</h3>
           </div>
           <button onclick="closeInstallModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center active:scale-95 transition">
-            ✕
+            
           </button>
         </div>
 
@@ -305,13 +305,13 @@
             <p class="font-extrabold text-teal-700 dark:text-cyan-300">Instalasi Otomatis (HP Android Modern)</p>
             <p>Perangkat Anda mendukung instalasi langsung ke layar utama.</p>
             <button id="btnConfirmNativeInstall" onclick="confirmNativeInstall()" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs">
-              ⬇️ Install Sekarang ke Layar Utama
+               Install Sekarang ke Layar Utama
             </button>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
             <p class="font-extrabold text-slate-900 dark:text-white">HP Android Lama / Browser Lain</p>
-            <p>Buka menu titik tiga (<b>⋮</b>) di pojok kanan atas browser, lalu pilih <b>"Tambahkan ke Layar Utama"</b> atau <b>"Add to Home Screen"</b>.</p>
+            <p>Buka menu titik tiga (<b></b>) di pojok kanan atas browser, lalu pilih <b>"Tambahkan ke Layar Utama"</b> atau <b>"Add to Home Screen"</b>.</p>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
@@ -335,7 +335,7 @@
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Memo Cara Kerja Aplikasi</h3>
           </div>
           <button onclick="closeMemoModal()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center active:scale-95 transition">
-            ✕
+            
           </button>
         </div>
 
@@ -360,8 +360,8 @@
           </div>
 
           <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
-            <p class="font-extrabold text-slate-900 dark:text-white">4. Jadwal vs Realisasi, Pengingat & Filter Sesama Profesi</p>
-            <p>Tabel membandingkan jadwal kalender dengan realisasi scan, menampilkan pengingat 30 menit menjelang shift, dan menyediakan filter catatan sesama profesi (Perawat / Bidan).</p>
+            <p class="font-extrabold text-slate-900 dark:text-white">4. Jadwal vs Realisasi, Pengingat & Isolasi Profesi</p>
+            <p>Jadwal kalender, daftar sedang jaga, tabel realisasi, dan cache lokal terpisah sesuai profesi akun yang login (Perawat UGD vs Bidan Jaga).</p>
           </div>
         </div>
 
@@ -391,10 +391,10 @@
         <div class="rounded-3xl bg-gradient-to-br from-teal-700 via-cyan-800 to-slate-950 border border-teal-400/20 p-5 text-white shadow-xl">
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="inline-block px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-[11px] font-bold">
-              ● UGD • Perawat & Bidan Jaga
+               UGD • Perawat & Bidan Jaga
             </span>
             <button type="button" onclick="openMemoModal()" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">
-              📖 Cara Kerja
+               Cara Kerja
             </button>
           </div>
           <h2 class="text-xl font-extrabold leading-snug">Absensi Jaga UGD</h2>
@@ -486,13 +486,13 @@
                 <label class="cursor-pointer">
                   <input type="radio" name="regProfesi" value="Perawat UGD" checked class="peer sr-only" />
                   <div class="py-3 px-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 text-center text-xs font-bold transition">
-                    🩺 Perawat UGD
+                     Perawat UGD
                   </div>
                 </label>
                 <label class="cursor-pointer">
                   <input type="radio" name="regProfesi" value="Bidan Jaga" class="peer sr-only" />
                   <div class="py-3 px-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 text-center text-xs font-bold transition">
-                    🤱 Bidan Jaga
+                     Bidan Jaga
                   </div>
                 </label>
               </div>
@@ -531,7 +531,7 @@
 
             <div class="flex items-center justify-between text-xs">
               <button type="button" onclick="goToRegisterStep(1)" class="font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
-                ← Ubah Data / No. WA
+                 Ubah Data / No. WA
               </button>
               <button id="btnResendRegOtp" type="button" onclick="resendRegistrationOtp()"
                 class="font-extrabold text-teal-600 dark:text-cyan-400 disabled:text-slate-400">
@@ -578,7 +578,7 @@
               </button>
               <button type="button" onclick="proceedFromStep3ToLogin()"
                 class="py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-lg shadow-teal-600/25">
-                Lanjut Login Sekarang →
+                Lanjut Login Sekarang 
               </button>
             </div>
           </div>
@@ -595,7 +595,7 @@
           <div id="shiftReminderBanner" class="hidden popup-anim rounded-3xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-teal-500/15 border border-amber-500/35 p-3.5 sm:p-4 flex items-center justify-between gap-3 shadow-sm">
             <div class="flex items-start gap-3 min-w-0">
               <div id="shiftReminderIcon" class="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center text-lg font-extrabold shrink-0 shadow">
-                ⏰
+                
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -614,7 +614,7 @@
             </div>
             <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
               <button id="btnReminderScan" type="button" onclick="openTab('scan')" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold shadow active:scale-95 transition">
-                📷 Scan QR
+                 Scan QR
               </button>
               <button type="button" onclick="dismissShiftReminder()" title="Tutup pengingat sementara" class="px-2 py-1 rounded-lg text-[10px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200">
                 Tutup
@@ -624,8 +624,8 @@
 
           <div class="rounded-3xl bg-gradient-to-br from-teal-700 via-cyan-800 to-slate-950 border border-teal-400/20 p-4 sm:p-5 text-white shadow-xl space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-[11px] font-extrabold tracking-wide uppercase">
-                ● UGD • Absensi Jaga
+              <span id="professionHeaderPill" class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-[11px] font-extrabold tracking-wide uppercase">
+                 UGD • Absensi Jaga
               </span>
               <span id="detectedShiftBadge" class="px-3 py-1 rounded-full bg-slate-950/45 text-cyan-200 text-[11px] font-bold">
                 Shift: Memuat...
@@ -640,7 +640,7 @@
                 </p>
               </div>
               <button onclick="openMemoModal()" class="shrink-0 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">
-                📖 Memo Cara Kerja
+                 Memo Cara Kerja
               </button>
             </div>
 
@@ -741,11 +741,11 @@
             <div class="flex items-center gap-1.5 pt-0.5">
               <button id="btnFilterAllNotes" type="button" onclick="setColleagueNoteFilter('all')"
                 class="px-2.5 py-1 rounded-xl bg-teal-600 text-white text-[11px] font-extrabold transition">
-                Semua Petugas
+                Semua Seprofesi
               </button>
               <button id="btnFilterSameProfNotes" type="button" onclick="setColleagueNoteFilter('same_profession')"
                 class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold hover:bg-teal-500/15 transition">
-                🩺 Catatan Sesama Profesi
+                 Catatan Sesama Profesi
               </button>
             </div>
 
@@ -764,7 +764,7 @@
                     Sinkronisasi...
                   </span>
                 </div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Perbandingan kalender jaga Pagi, Siang, Malam dengan scan kehadiran aktual</p>
+                <p id="shiftRealizationSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Perbandingan kalender jaga Pagi, Siang, Malam dengan scan kehadiran aktual</p>
               </div>
               <span id="shiftTableDateBadge" class="shrink-0 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-bold text-slate-600 dark:text-slate-300">
                 -
@@ -773,16 +773,16 @@
 
             <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold">
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                ✓ Hadir Scan
+                 Hadir Scan
               </span>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                ⏳ Belum Scan
+                 Belum Scan
               </span>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300">
                 + Pengganti / Tambahan
               </span>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-700 dark:text-rose-300">
-                ✕ Terlewat
+                 Terlewat
               </span>
             </div>
 
@@ -835,7 +835,7 @@
             </div>
 
             <div id="manualOverrideNotice" class="hidden rounded-xl bg-amber-400/15 border border-amber-300/35 px-3 py-2 flex items-center justify-between gap-2 text-[11px] text-amber-100">
-              <span>⚠️ Shift / tanggal diubah manual dari waktu otomatis saat ini.</span>
+              <span> Shift / tanggal diubah manual dari waktu otomatis saat ini.</span>
               <button type="button" onclick="resetScanToCurrentShift()" class="shrink-0 px-2 py-0.5 rounded-lg bg-amber-300 text-slate-950 font-extrabold text-[10px]">
                 Reset Otomatis
               </button>
@@ -864,7 +864,7 @@
 
               <div id="scannerIdleOverlay" class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center bg-gradient-to-b from-slate-900/95 to-slate-950">
                 <div class="w-16 h-16 rounded-2xl bg-teal-500/15 border border-teal-400/30 text-teal-300 flex items-center justify-center text-3xl mb-2.5">
-                  📷
+                  
                 </div>
                 <p class="text-xs font-extrabold text-white">Kamera QR Siap Diaktifkan</p>
                 <p class="text-[11px] text-slate-400 mt-1 max-w-xs leading-relaxed">
@@ -895,19 +895,19 @@
             <div id="cameraPermissionHelpBox" class="hidden rounded-2xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs space-y-1">
               <p class="font-extrabold text-rose-600 dark:text-rose-300">Izin Kamera Diblokir / Tidak Tersedia</p>
               <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                Ketuk ikon <b>Gembok / Pengaturan Situs</b> di bilah alamat browser → pilih <b>Izin (Permissions)</b> → ubah <b>Kamera</b> menjadi <b>Izinkan</b>, atau gunakan <b>Input Token / Kode Ruangan Manual</b> di bawah.
+                Ketuk ikon <b>Gembok / Pengaturan Situs</b> di bilah alamat browser  pilih <b>Izin (Permissions)</b>  ubah <b>Kamera</b> menjadi <b>Izinkan</b>, atau gunakan <b>Input Token / Kode Ruangan Manual</b> di bawah.
               </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
               <button id="btnStartScanner" type="button" onclick="startQrScanner()" class="flex-1 min-w-[160px] py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-lg shadow-teal-600/20 active:scale-95 transition">
-                📷 Aktifkan Kamera QR
+                 Aktifkan Kamera QR
               </button>
               <button id="btnToggleTorch" type="button" onclick="toggleCameraTorch()" class="hidden px-3.5 py-3 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/30 font-extrabold text-xs active:scale-95 transition">
-                🔦 Senter
+                 Senter
               </button>
               <button id="btnSwitchCamera" type="button" onclick="switchCameraFacing()" class="hidden px-3.5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs active:scale-95 transition">
-                🔄 Balik
+                 Balik
               </button>
               <button id="btnStopScanner" type="button" onclick="stopQrScanner()" class="hidden px-3.5 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-300 font-bold text-xs active:scale-95 transition">
                 Tutup
@@ -918,7 +918,7 @@
             <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <label for="manualRoomCodeInput" class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">
-                  ⌨️ Token / Kode Ruangan Manual (Cadangan Kamera)
+                   Token / Kode Ruangan Manual (Cadangan Kamera)
                 </label>
                 <span class="text-[10px] font-mono text-teal-600 dark:text-cyan-400">UGD-SHIFT</span>
               </div>
@@ -1011,7 +1011,7 @@
           <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
             <div class="flex items-center gap-3.5">
               <div class="w-14 h-14 rounded-2xl bg-teal-500/15 text-teal-600 dark:text-cyan-400 flex items-center justify-center text-2xl font-extrabold">
-                👤
+                
               </div>
               <div>
                 <h3 id="profNama" class="text-base font-extrabold">-</h3>
@@ -1026,23 +1026,23 @@
               </div>
             </div>
             <div class="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs space-y-1.5 text-slate-500 dark:text-slate-400">
-              <p>📱 No. WA: <span id="profWa" class="font-semibold text-slate-800 dark:text-slate-200">-</span></p>
-              <p>🪪 Lisensi: <span id="profLicenseSummary" class="font-semibold text-teal-600 dark:text-cyan-400">Memeriksa...</span></p>
-              <p>🔓 Mode Perangkat: <span class="font-semibold text-teal-600 dark:text-cyan-400">Lepas Kunci Saat Keluar (Bisa Pindah HP)</span></p>
-              <p>💾 Offline Cache: <span id="profCacheInfo" class="font-mono font-semibold text-teal-600 dark:text-cyan-400">Aktif</span></p>
-              <p>🔄 Versi Aplikasi: <span id="profAppVersion" class="font-mono font-bold text-teal-600 dark:text-cyan-400">v1.1.0</span></p>
+              <p> No. WA: <span id="profWa" class="font-semibold text-slate-800 dark:text-slate-200">-</span></p>
+              <p> Lisensi: <span id="profLicenseSummary" class="font-semibold text-teal-600 dark:text-cyan-400">Memeriksa...</span></p>
+              <p> Mode Perangkat: <span class="font-semibold text-teal-600 dark:text-cyan-400">Lepas Kunci Saat Keluar (Bisa Pindah HP)</span></p>
+              <p> Offline Cache: <span id="profCacheInfo" class="font-mono font-semibold text-teal-600 dark:text-cyan-400">Aktif</span></p>
+              <p> Versi Aplikasi: <span id="profAppVersion" class="font-mono font-bold text-teal-600 dark:text-cyan-400">v1.1.0</span></p>
             </div>
             <button onclick="openLicenseModal()" class="w-full py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-extrabold text-xs transition">
-              🎟️ Status Lisensi & Klaim Voucher 1 Tahun
+               Status Lisensi & Klaim Voucher 1 Tahun
             </button>
             <button onclick="inspectOfflineCacheStatus()" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs transition">
-              💾 Cek Status PWA Offline Cache
+               Cek Status PWA Offline Cache
             </button>
             <button onclick="triggerInstallApp()" class="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs transition">
-              📲 Install / Panduan Layar Utama HP
+               Install / Panduan Layar Utama HP
             </button>
             <button onclick="openMemoModal()" class="w-full py-3 rounded-2xl bg-teal-500/10 text-teal-700 dark:text-cyan-300 font-bold text-xs hover:bg-teal-500/20 transition">
-              📖 Buka Memo Cara Kerja Aplikasi
+               Buka Memo Cara Kerja Aplikasi
             </button>
             <button onclick="logoutUser()" class="w-full py-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-xs hover:bg-rose-500/20 transition">
               Keluar dari Perangkat Ini
@@ -1057,26 +1057,26 @@
     <nav id="bottomNav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full sm:max-w-2xl lg:max-w-5xl z-30 bg-white/95 dark:bg-slate-900/95 glass-card border-t border-slate-200 dark:border-slate-800 px-2 py-2">
       <div class="grid grid-cols-4 gap-1">
         <button data-nav="home" onclick="openTab('home')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-teal-600 dark:text-cyan-400">
-          <span class="text-lg">🏥</span>
+          <span class="text-lg"></span>
           <span class="text-[10px] font-bold">Absen Jaga</span>
         </button>
         <button data-nav="scan" onclick="openTab('scan')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
-          <span class="text-lg">📷</span>
+          <span class="text-lg"></span>
           <span class="text-[10px] font-bold">Scan QR</span>
         </button>
         <button data-nav="history" onclick="openTab('history')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
-          <span class="text-lg">📋</span>
+          <span class="text-lg"></span>
           <span class="text-[10px] font-bold">Riwayat</span>
         </button>
         <button data-nav="profile" onclick="openTab('profile')" class="nav-item py-2 rounded-2xl flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
-          <span class="text-lg">🪪</span>
+          <span class="text-lg"></span>
           <span class="text-[10px] font-bold">Profil</span>
         </button>
       </div>
     </nav>
   </div>
 
-  <!-- PWA MANIFEST + ICON + SERVICE WORKER OFFLINE CACHE LEBIH KUAT -->
+  <!-- PWA MANIFEST + ICON + SERVICE WORKER OFFLINE CACHE -->
   <script>
     (function setupUniversalPwa() {
       var svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
@@ -1281,6 +1281,94 @@
     let pendingRecUser = null;
     let pendingRecOtp = null;
     let pendingRecOtpExpires = 0;
+
+    // ==================== HELPER DETEKSI & ISOLASI PROFESI ====================
+    function normalizeProfession(rawProfesi, idUnik = "", extraRole = "") {
+      const combined = `${String(rawProfesi || "")} ${String(extraRole || "")}`.toLowerCase().trim();
+      if (combined.includes("bidan")) return "Bidan Jaga";
+      if (combined.includes("perawat") || combined.includes("nurse") || combined.includes("ners")) {
+        return "Perawat UGD";
+      }
+
+      const uid = String(idUnik || "").toUpperCase().trim();
+      if (uid.startsWith("UGD-BDN") || uid.includes("BDN")) return "Bidan Jaga";
+      if (uid.startsWith("UGD-PRW") || uid.includes("PRW")) return "Perawat UGD";
+
+      return rawProfesi ? String(rawProfesi).trim() : "";
+    }
+
+    function getStaffProfession(staffObj) {
+      if (!staffObj || typeof staffObj !== "object") return "";
+      const direct = normalizeProfession(
+        staffObj.profesi,
+        staffObj.id_unik,
+        staffObj.role || staffObj.jabatan || staffObj.kategori || ""
+      );
+      if (direct) return direct;
+
+      if (staffObj.id_unik) {
+        const byId = usersByIdMap[String(staffObj.id_unik).toUpperCase().trim()];
+        if (byId) {
+          const resolvedById = normalizeProfession(
+            byId.profesi,
+            byId.id_unik,
+            byId.role || byId.jabatan || byId.kategori || ""
+          );
+          if (resolvedById) return resolvedById;
+        }
+      }
+
+      if (staffObj.nama) {
+        const byName = usersByNameMap[normalizeNameKey(staffObj.nama)];
+        if (byName) {
+          const resolvedByName = normalizeProfession(
+            byName.profesi,
+            byName.id_unik,
+            byName.role || byName.jabatan || byName.kategori || ""
+          );
+          if (resolvedByName) return resolvedByName;
+        }
+      }
+
+      return "";
+    }
+
+    function isSameProfessionAsCurrentUser(staffObj) {
+      if (!currentUser) return true;
+      const myProf = normalizeProfession(
+        currentUser.profesi,
+        currentUser.id_unik,
+        currentUser.role || currentUser.jabatan || ""
+      );
+      if (!myProf) return true;
+      const targetProf = getStaffProfession(staffObj);
+      return targetProf === myProf;
+    }
+
+    function getProfessionSlug(userObj = currentUser) {
+      const prof = userObj
+        ? normalizeProfession(userObj.profesi, userObj.id_unik, userObj.role || userObj.jabatan || "")
+        : "";
+      if (!prof) return "umum";
+      return prof.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    }
+
+    function updateProfessionHeaderUI() {
+      const pill = document.getElementById("professionHeaderPill");
+      const sub = document.getElementById("shiftRealizationSubtitle");
+      const prof = currentUser
+        ? normalizeProfession(currentUser.profesi, currentUser.id_unik, currentUser.role || currentUser.jabatan || "")
+        : "";
+
+      if (pill) {
+        pill.textContent = prof ? ` UGD • ${prof}` : " UGD • Absensi Jaga";
+      }
+      if (sub) {
+        sub.textContent = prof
+          ? `Kalender & kehadiran khusus ${prof} (Pagi, Siang, Malam)`
+          : "Perbandingan kalender jaga Pagi, Siang, Malam dengan scan kehadiran aktual";
+      }
+    }
 
     // ==================== SISTEM LISENSI 1 TAHUN & VOUCHER ====================
     function parseFirestoreDate(rawVal) {
@@ -1572,13 +1660,13 @@
             onclick="contactStaffWa('${cleanWa}', '${escName}', '${escShift}', '${escDate}', '${escMode}')"
             title="Hubungi via WhatsApp"
             class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[10px] font-extrabold active:scale-95 transition">
-            💬 WA
+             WA
           </button>
           <button type="button"
             onclick="contactStaffTel('${cleanWa}', '${escName}')"
             title="Telepon langsung"
             class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 border border-sky-500/25 text-[10px] font-extrabold active:scale-95 transition">
-            📞
+            
           </button>
         </div>
       `;
@@ -1591,7 +1679,7 @@
         const nameMap = {};
         snap.forEach((docSnap) => {
           const d = docSnap.data() || {};
-          const uid = String(d.id_unik || docSnap.id || "").toUpperCase();
+          const uid = String(d.id_unik || docSnap.id || "").toUpperCase().trim();
           const nKey = normalizeNameKey(d.nama);
           if (uid) idMap[uid] = d;
           if (nKey) nameMap[nKey] = d;
@@ -1857,9 +1945,13 @@
       return { shift: "Pagi", tanggalShift: nextDay, jamRange: "08:00–14:00" };
     }
 
+    function getScheduleBackupKey(ym) {
+      return `${SCHED_BACKUP_PREFIX}${getProfessionSlug()}_${ym}`;
+    }
+
     function loadScheduleBackup(ym) {
       try {
-        const raw = localStorage.getItem(SCHED_BACKUP_PREFIX + ym);
+        const raw = localStorage.getItem(getScheduleBackupKey(ym));
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         return (parsed && typeof parsed.days === "object") ? parsed.days : null;
@@ -1870,8 +1962,9 @@
 
     function saveScheduleBackup(ym, daysObj) {
       try {
-        localStorage.setItem(SCHED_BACKUP_PREFIX + ym, JSON.stringify({
+        localStorage.setItem(getScheduleBackupKey(ym), JSON.stringify({
           bulan: ym,
+          profesi: getProfessionSlug(),
           days: daysObj,
           saved_at: new Date().toISOString()
         }));
@@ -1894,7 +1987,7 @@
 
     function subscribeScheduleMonths(ymCurr) {
       const ymNext = getNextYearMonth(ymCurr);
-      const pairKey = `${ymCurr}__${ymNext}`;
+      const pairKey = `${getProfessionSlug()}__${ymCurr}__${ymNext}`;
       if (pairKey === subscribedSchedPairKey) return;
       subscribedSchedPairKey = pairKey;
 
@@ -1926,16 +2019,21 @@
       attachMonth(ymNext, (fn) => { unsubSchedNext = fn; });
     }
 
-    function getScheduledStaff(dateStr, bucketName) {
+    function getScheduledStaff(dateStr, bucketName, onlyCurrentProfession = true) {
       const dayObj = scheduleByDateMap[dateStr];
       if (!dayObj || !Array.isArray(dayObj[bucketName])) return [];
-      return dayObj[bucketName].filter((x) => x && x.nama);
+
+      return dayObj[bucketName].filter((x) => {
+        if (!x || !x.nama) return false;
+        if (!onlyCurrentProfession || !currentUser) return true;
+        return isSameProfessionAsCurrentUser(x);
+      });
     }
 
     function renderLeaveBadges(containerEl, dateStr) {
       if (!containerEl) return;
-      const izinList = getScheduledStaff(dateStr, "Izin");
-      const cutiList = getScheduledStaff(dateStr, "Cuti");
+      const izinList = getScheduledStaff(dateStr, "Izin", true);
+      const cutiList = getScheduledStaff(dateStr, "Cuti", true);
 
       const badges = [
         ...izinList.map((u) => `
@@ -1953,7 +2051,7 @@
       ];
 
       if (badges.length === 0) {
-        containerEl.innerHTML = `<span class="text-[11px] text-slate-400">Tidak ada izin/cuti tercatat di kalender.</span>`;
+        containerEl.innerHTML = `<span class="text-[11px] text-slate-400">Tidak ada izin/cuti tercatat untuk profesi Anda.</span>`;
       } else {
         containerEl.innerHTML = badges.join("");
       }
@@ -1973,7 +2071,7 @@
 
       const nextCtx = getNextShiftContext(ctx);
       const nextWin = getShiftWindow(nextCtx.tanggalShift, nextCtx.shift);
-      const nextScheduledList = getScheduledStaff(nextCtx.tanggalShift, nextCtx.shift);
+      const nextScheduledList = getScheduledStaff(nextCtx.tanggalShift, nextCtx.shift, true);
       const isUserScheduledNext = nextScheduledList.some((st) => isSameStaff(st, currentUser));
       const alreadyScannedNext = myHistoryCache.some(
         (h) => h.tanggal_shift === nextCtx.tanggalShift && h.shift === nextCtx.shift
@@ -1983,7 +2081,7 @@
         ? Math.ceil((nextWin.start.getTime() - now.getTime()) / 60000)
         : 999;
 
-      const currScheduledList = getScheduledStaff(ctx.tanggalShift, ctx.shift);
+      const currScheduledList = getScheduledStaff(ctx.tanggalShift, ctx.shift, true);
       const isUserScheduledCurr = currScheduledList.some((st) => isSameStaff(st, currentUser));
       const alreadyScannedCurr = attendedRows.some(
         (r) => r.shift === ctx.shift && isSameStaff(r, currentUser)
@@ -1994,7 +2092,7 @@
       if (isUserScheduledNext && !alreadyScannedNext && minutesUntilNext > 0 && minutesUntilNext <= 30) {
         reminder = {
           key: `pre_${nextCtx.tanggalShift}_${nextCtx.shift}`,
-          icon: "⏰",
+          icon: "",
           tag: "Pengingat Menjelang Shift",
           countdown: `Mulai ${minutesUntilNext} mnt lagi`,
           title: `Anda terjadwal Shift ${nextCtx.shift} (${nextCtx.jamRange})`,
@@ -2003,7 +2101,7 @@
       } else if (isUserScheduledCurr && !alreadyScannedCurr) {
         reminder = {
           key: `active_${ctx.tanggalShift}_${ctx.shift}`,
-          icon: "🔔",
+          icon: "",
           tag: "Waktunya Absen Jaga",
           countdown: `Shift ${ctx.shift} Aktif`,
           title: `Jadwal Jaga Shift ${ctx.shift} Anda Belum Di-scan`,
@@ -2030,20 +2128,23 @@
       const nextMetaEl = document.getElementById("nextShiftScheduleMeta");
       const nextBadgeEl = document.getElementById("nextShiftDateBadge");
       const nextListEl = document.getElementById("nextShiftRosterList");
+      const myProfLabel = currentUser
+        ? normalizeProfession(currentUser.profesi, currentUser.id_unik, currentUser.role || currentUser.jabatan || "")
+        : "";
 
       if (nextMetaEl) {
-        nextMetaEl.textContent = `Shift ${nextCtx.shift} (${nextCtx.jamRange}) • Standby / Jadwal Berikutnya`;
+        nextMetaEl.textContent = `Shift ${nextCtx.shift} (${nextCtx.jamRange})${myProfLabel ? ` • Khusus ${myProfLabel}` : " • Standby / Jadwal Berikutnya"}`;
       }
       if (nextBadgeEl) {
         nextBadgeEl.textContent = `${nextCtx.tanggalShift} • ${nextCtx.shift}`;
       }
 
       if (nextListEl) {
-        const nextStaff = getScheduledStaff(nextCtx.tanggalShift, nextCtx.shift);
+        const nextStaff = getScheduledStaff(nextCtx.tanggalShift, nextCtx.shift, true);
         if (nextStaff.length === 0) {
           nextListEl.innerHTML = `
             <p class="text-xs text-slate-400 py-2 text-center">
-              Belum ada nama terjadwal di kalender jaga untuk Shift ${nextCtx.shift} (${nextCtx.tanggalShift}).
+              Belum ada ${myProfLabel || "petugas"} terjadwal di kalender jaga untuk Shift ${nextCtx.shift} (${nextCtx.tanggalShift}).
             </p>
           `;
         } else {
@@ -2057,6 +2158,7 @@
               "Standby / Jaga Berikutnya"
             );
             const isMe = currentUser && isSameStaff(st, currentUser);
+            const profText = getStaffProfession(st) || myProfLabel || "Petugas UGD";
             return `
               <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl ${isMe ? "bg-teal-500/10 border-teal-500/35" : "bg-slate-50 dark:bg-slate-800/70 border-slate-200/70 dark:border-slate-700/70"} border">
                 <div class="min-w-0">
@@ -2064,7 +2166,7 @@
                     <p class="text-xs font-extrabold text-slate-900 dark:text-white truncate">${st.nama}</p>
                     ${isMe ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-teal-600 text-white text-[9px] font-extrabold">Anda</span>` : ""}
                   </div>
-                  <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${st.profesi || "Petugas UGD"} • Standby / Berikutnya</p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${profText} • Standby / Berikutnya</p>
                 </div>
                 ${contactBtns}
               </div>
@@ -2102,28 +2204,33 @@
       const listEl = document.getElementById("liveDutyList");
       if (!listEl) return;
 
-      if (!activeShiftRows || activeShiftRows.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Belum ada petugas sedang jaga di shift ini.</p>`;
+      const sameProfRows = (activeShiftRows || []).filter((r) => isSameProfessionAsCurrentUser(r));
+      const myProfLabel = currentUser
+        ? normalizeProfession(currentUser.profesi, currentUser.id_unik, currentUser.role || currentUser.jabatan || "")
+        : "Petugas";
+
+      if (sameProfRows.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Belum ada ${myProfLabel} sedang jaga di shift ini.</p>`;
         return;
       }
 
-      const filteredRows = colleagueNoteFilter === "same_profession" && currentUser
-        ? activeShiftRows.filter((r) => r.profesi === currentUser.profesi)
-        : activeShiftRows;
+      const filteredRows = colleagueNoteFilter === "same_profession"
+        ? sameProfRows.filter((r) => Boolean(r.catatan && String(r.catatan).trim()))
+        : sameProfRows;
 
       if (filteredRows.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Belum ada petugas ${currentUser?.profesi || "seprofesi"} sedang jaga di shift ini.</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Belum ada catatan operan dari sesama ${myProfLabel} di shift ini.</p>`;
         return;
       }
 
       const ctx = getShiftContext(new Date());
-      const scheduledActive = getScheduledStaff(ctx.tanggalShift, ctx.shift);
+      const scheduledActive = getScheduledStaff(ctx.tanggalShift, ctx.shift, true);
       const sorted = [...filteredRows].sort((a, b) => (a.jam_scan || "").localeCompare(b.jam_scan || ""));
 
       listEl.innerHTML = sorted.map((r) => {
-        const isSameProfession = Boolean(currentUser && r.profesi === currentUser.profesi);
-        const noteHtml = isSameProfession && r.catatan
-          ? `<p class="text-[11px] text-teal-600 dark:text-cyan-400 font-medium mt-0.5 truncate">📝 Catatan ${r.profesi}: ${r.catatan}</p>`
+        const resolvedProf = getStaffProfession(r) || r.profesi || myProfLabel;
+        const noteHtml = r.catatan
+          ? `<p class="text-[11px] text-teal-600 dark:text-cyan-400 font-medium mt-0.5 truncate"> Catatan ${resolvedProf}: ${r.catatan}</p>`
           : "";
         const inSchedule = scheduledActive.length === 0 || scheduledActive.some((s) => isSameStaff(s, r));
         const scheduleRoleBadge = !inSchedule
@@ -2145,7 +2252,7 @@
                 <p class="text-xs font-bold text-slate-900 dark:text-white truncate">${r.nama}</p>
                 ${scheduleRoleBadge}
               </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${r.profesi} • Sedang jaga (${r.jam_scan || "-"})</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${resolvedProf} • Sedang jaga (${r.jam_scan || "-"})</p>
               ${noteHtml}
             </div>
             ${contactBtns}
@@ -2246,8 +2353,10 @@
       }
 
       if (currentUser) {
+        updateProfessionHeaderUI();
         subscribeScheduleMonths(ctx.tanggalShift.slice(0, 7));
-        if (ctx.tanggalShift !== subscribedLiveDate) {
+        const liveKey = `${getProfessionSlug()}__${ctx.tanggalShift}`;
+        if (liveKey !== subscribedLiveDate) {
           subscribeLiveShiftBoard(ctx);
         }
         if (myHistoryCache.length > 0) {
@@ -2278,8 +2387,10 @@
       let totalRealizedAll = 0;
 
       tbody.innerHTML = definitions.map((def) => {
-        const scheduled = getScheduledStaff(ctx.tanggalShift, def.name);
-        const attendedInShift = attendedRows.filter((r) => r.shift === def.name);
+        const scheduled = getScheduledStaff(ctx.tanggalShift, def.name, true);
+        const attendedInShift = (attendedRows || []).filter(
+          (r) => r.shift === def.name && isSameProfessionAsCurrentUser(r)
+        );
         const win = getShiftWindow(ctx.tanggalShift, def.name);
         const isActiveShift = ctx.shift === def.name;
         const isPastShift = Boolean(win && now >= win.end && !isActiveShift);
@@ -2294,7 +2405,7 @@
           if (matchedAttendance) {
             chips.push(`
               <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[11px] font-bold">
-                <span>✓</span>
+                <span></span>
                 <span>${schedPerson.nama}</span>
                 <span class="font-mono text-[10px] opacity-80">(${matchedAttendance.jam_scan || "Hadir"})</span>
               </span>
@@ -2302,7 +2413,7 @@
           } else if (isActiveShift) {
             chips.push(`
               <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[11px] font-bold">
-                <span>⏳</span>
+                <span></span>
                 <span>${schedPerson.nama}</span>
                 <span class="text-[10px] opacity-85">• Belum Scan</span>
               </span>
@@ -2310,7 +2421,7 @@
           } else if (isPastShift) {
             chips.push(`
               <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-[11px] font-bold">
-                <span>✕</span>
+                <span></span>
                 <span>${schedPerson.nama}</span>
                 <span class="text-[10px] opacity-85">• Terlewat</span>
               </span>
@@ -2318,7 +2429,7 @@
           } else {
             chips.push(`
               <span class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">
-                <span>🗓️</span>
+                <span></span>
                 <span>${schedPerson.nama}</span>
               </span>
             `);
@@ -2407,10 +2518,10 @@
         warning: "bg-amber-950/95 text-amber-200 border-amber-500/40",
         info: "bg-slate-900/95 text-slate-100 border-slate-700"
       };
-      const icons = { success: "✅", error: "⛔", warning: "⚠️", info: "ℹ️" };
+      const icons = { success: "", error: "", warning: "", info: "" };
 
       box.className = `px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 border ${styles[type] || styles.info}`;
-      icon.textContent = icons[type] || "ℹ️";
+      icon.textContent = icons[type] || "";
       text.textContent = msg;
 
       toast.classList.remove("hidden");
@@ -2421,7 +2532,7 @@
     window.toggleTheme = function () {
       const html = document.documentElement;
       const isDark = html.classList.toggle("dark");
-      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("themeIcon").textContent = isDark ? "" : "";
     };
 
     window.switchAuthTab = function (tab) {
@@ -2905,6 +3016,14 @@
         }
 
         const userData = snap.data();
+        const normalizedProf = normalizeProfession(
+          userData.profesi,
+          userData.id_unik || idInput,
+          userData.role || userData.jabatan || ""
+        );
+        if (normalizedProf) {
+          userData.profesi = normalizedProf;
+        }
         const myDevId = getDeviceId();
 
         if (userData.device_id && userData.device_id !== myDevId) {
@@ -2971,6 +3090,7 @@
       myHistoryCache = [];
       dateShiftRowsCache = [];
       latestActiveShiftRows = [];
+      updateProfessionHeaderUI();
       resetRobotCheck();
       document.getElementById("appSection").classList.add("hidden");
       document.getElementById("bottomNav").classList.add("hidden");
@@ -2981,17 +3101,30 @@
     };
 
     function enterApp(userData) {
-      currentUser = userData;
+      const normalizedProf = normalizeProfession(
+        userData.profesi,
+        userData.id_unik,
+        userData.role || userData.jabatan || ""
+      );
+      currentUser = {
+        ...userData,
+        profesi: normalizedProf || userData.profesi || "Petugas UGD"
+      };
+      scheduleByDateMap = {};
+      subscribedSchedPairKey = "";
+      subscribedLiveDate = "";
+
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("appSection").classList.remove("hidden");
       document.getElementById("bottomNav").classList.remove("hidden");
       document.getElementById("btnLogoutTop").classList.remove("hidden");
 
-      document.getElementById("welcomeUserTitle").textContent = `Halo, ${userData.nama}`;
-      document.getElementById("profNama").textContent = userData.nama;
-      document.getElementById("profProfesi").textContent = userData.profesi;
-      document.getElementById("profIdUnik").textContent = userData.id_unik;
-      document.getElementById("profWa").textContent = userData.no_wa;
+      document.getElementById("welcomeUserTitle").textContent = `Halo, ${currentUser.nama}`;
+      document.getElementById("profNama").textContent = currentUser.nama;
+      document.getElementById("profProfesi").textContent = currentUser.profesi;
+      document.getElementById("profIdUnik").textContent = currentUser.id_unik;
+      document.getElementById("profWa").textContent = currentUser.no_wa;
+      updateProfessionHeaderUI();
 
       const savedNote = localStorage.getItem(NOTE_KEY) || "";
       if (savedNote) {
@@ -3158,7 +3291,7 @@
       if (banner) {
         banner.classList.remove("hidden");
         bannerTitle.textContent = `Auto-Deteksi Tanggal ${tanggalShift} (${sameDateRecords.length}x absen)`;
-        bannerSub.textContent = `Tercatat: ${summaryText} → Target: ${shift}`;
+        bannerSub.textContent = `Tercatat: ${summaryText}  Target: ${shift}`;
       }
 
       const notifyKey = `${currentUser.id_unik}_${tanggalShift}_${shift}_${sameDateRecords.length}`;
@@ -3174,11 +3307,14 @@
     };
 
     function subscribeLiveShiftBoard(ctx = getShiftContext(new Date())) {
-      subscribedLiveDate = ctx.tanggalShift;
+      subscribedLiveDate = `${getProfessionSlug()}__${ctx.tanggalShift}`;
       if (unsubscribeLive) unsubscribeLive();
 
+      const myProfLabel = currentUser
+        ? normalizeProfession(currentUser.profesi, currentUser.id_unik, currentUser.role || currentUser.jabatan || "")
+        : "";
       document.getElementById("liveBoardSubtitle").textContent =
-        `Shift ${ctx.shift} • Tanggal Shift ${ctx.tanggalShift}`;
+        `Shift ${ctx.shift} • ${ctx.tanggalShift}${myProfLabel ? ` • ${myProfLabel}` : ""}`;
 
       const qLive = query(
         collection(db, "absensi"),
@@ -3197,11 +3333,16 @@
 
         snap.forEach((docSnap) => {
           const d = docSnap.data();
-          dateRows.push(d);
-          if (d.shift === currentCtx.shift) {
-            activeShiftRows.push(d);
-            if (currentUser && d.id_unik === currentUser.id_unik) {
-              myEntry = d;
+          const isMine = Boolean(currentUser && String(d.id_unik || "").toUpperCase() === String(currentUser.id_unik || "").toUpperCase());
+
+          if (d.shift === currentCtx.shift && isMine) {
+            myEntry = d;
+          }
+
+          if (isSameProfessionAsCurrentUser(d)) {
+            dateRows.push(d);
+            if (d.shift === currentCtx.shift) {
+              activeShiftRows.push(d);
             }
           }
         });
@@ -3245,10 +3386,12 @@
 
         snap.forEach((docSnap) => {
           const d = docSnap.data();
-          items.push(d);
-          if (d.shift === "Pagi") pagi++;
-          else if (d.shift === "Siang") siang++;
-          else if (d.shift === "Malam") malam++;
+          if (isSameProfessionAsCurrentUser(d)) {
+            items.push(d);
+            if (d.shift === "Pagi") pagi++;
+            else if (d.shift === "Siang") siang++;
+            else if (d.shift === "Malam") malam++;
+          }
         });
 
         myHistoryCache = items;
@@ -3301,7 +3444,7 @@
         torchEnabled = false;
         const torchBtn = document.getElementById("btnToggleTorch");
         torchBtn.classList.add("hidden");
-        torchBtn.textContent = "🔦 Senter";
+        torchBtn.textContent = " Senter";
       }
     }
 
@@ -3332,7 +3475,7 @@
         torchEnabled = !torchEnabled;
         await track.applyConstraints({ advanced: [{ torch: torchEnabled }] });
         const torchBtn = document.getElementById("btnToggleTorch");
-        torchBtn.textContent = torchEnabled ? "🔦 Senter ON" : "🔦 Senter";
+        torchBtn.textContent = torchEnabled ? " Senter ON" : " Senter";
       } catch (_) {
         showToast("Senter tidak didukung pada kamera ini.", "warning");
       }

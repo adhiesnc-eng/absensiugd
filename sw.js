@@ -8,6 +8,7 @@ var PRECACHE_URLS = [
   "./perawat.html",
   "./bidkor.html",
   "./rekapan.html",
+  "./admin-lisensi.html",
   "https://cdn.tailwindcss.com",
   "https://unpkg.com/html5-qrcode",
   "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"

@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#db2777">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Editor Jadwal Bidan - Puskesmas Sampanahan</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #831843;
+            --accent: #db2777;
+            --sunday: #e11d48;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(180deg, #fdf6f9 0%, #f8f3f6 100%);
+            color: #271b22;
+            overscroll-behavior-y: contain;
+        }
+        .excel-container {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(190, 24, 93, 0.06);
+            overflow: hidden;
+            border: 1px solid #f5d0e3;
+            padding: 12px;
+        }
+        @media (min-width: 768px) { .excel-container { padding: 20px; } }
+
+        .info-panel-box {
+            background: #fff7fa;
+            border: 1px solid #fbcfe8;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+        }
+        .info-panel-table { width: 100%; border-collapse: collapse; background: #fff; }
+        .info-panel-table th {
+            background: #fce7f3; color: #831843; font-size: 8px; font-weight: 800;
+            text-transform: uppercase; padding: 6px 8px; text-align: left; border: 1px solid #fbcfe8;
+        }
+        .info-panel-table td {
+            padding: 6px 8px; font-size: 9px; font-weight: 700; color: #271b22;
+            text-align: left; border: 1px solid #fce7f3;
+        }
+        .officer-picker-select {
+            width: 100%; background: #fdf2f8; border: 1px solid #f9a8d4; border-radius: 8px;
+            padding: 4px 6px; font-size: 9px; font-weight: 800; color: #831843;
+            text-transform: uppercase; outline: none; cursor: pointer;
+        }
+        @media (min-width: 768px) {
+            .info-panel-table th { font-size: 9px; padding: 7px 10px; }
+            .info-panel-table td { font-size: 10px; padding: 7px 10px; }
+            .officer-picker-select { font-size: 10px; padding: 5px 8px; }
+        }
+
+        .table-wrapper {
+            overflow: auto; max-height: 70vh; border: 1px solid #fbcfe8;
+            border-radius: 12px; scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+        }
+        table#main-table { border-collapse: separate; border-spacing: 0; width: 100%; }
+        table#main-table th {
+            background: #fdf2f8; position: sticky; top: 0; z-index: 20; font-size: 8px;
+            font-weight: 800; text-transform: uppercase; color: #9d174d; padding: 8px 4px;
+            border-bottom: 2px solid #f9a8d4; border-right: 1px solid #fce7f3; white-space: nowrap;
+        }
+        @media (min-width: 768px) { table#main-table th { font-size: 10px; padding: 12px 8px; } }
+        table#main-table td {
+            padding: 0; border-bottom: 1px solid #fce7f3; border-right: 1px solid #fce7f3;
+            font-size: 10px; text-align: center; min-width: 45px;
+        }
+        @media (min-width: 768px) { table#main-table td { font-size: 11px; min-width: 60px; } }
+
+        .sticky-col {
+            position: sticky; left: 0; background: #fff !important; z-index: 25;
+            text-align: left; padding-left: 12px !important; padding-right: 4px !important;
+            font-weight: 700; color: #271b22; min-width: 115px; max-width: 150px;
+            border-right: 2px solid #f9a8d4 !important; height: 44px; font-size: 9px;
+        }
+        @media (min-width: 768px) {
+            .sticky-col { min-width: 175px; padding-left: 16px !important; height: 52px; font-size: 11px; }
+        }
+        table#main-table th.sticky-col { z-index: 40 !important; background: #fdf2f8 !important; color: #831843; }
+
+        select.shift-input {
+            width: 100%; height: 44px; border: none; background: transparent;
+            text-align: center; font-weight: 800; cursor: pointer; appearance: none;
+            outline: none; font-size: 10px;
+        }
+        select.shift-input:disabled { cursor: default; opacity: 1; color: inherit; }
+        @media (min-width: 768px) { select.shift-input { height: 52px; font-size: 11px; } }
+
+        .cell-P { background-color: #ecfdf5 !important; color: #047857 !important; }
+        .cell-S { background-color: #fff7ed !important; color: #c2410c !important; }
+        .cell-M { background-color: #f5f3ff !important; color: #6d28d9 !important; }
+        .cell-POLI { background-color: #fdf2f8 !important; color: #be185d !important; }
+        .cell-PONED { background-color: #ffe4e6 !important; color: #be123c !important; }
+        .cell-custom { background-color: #faf5ff !important; color: #7e22ce !important; }
+
+        .cell-sunday { color: var(--sunday) !important; }
+        th.cell-sunday { background-color: #ffe4e6 !important; color: #be123c !important; }
+        td.cell-sunday:not([class*="cell-"]) { background-color: #fff5f7; }
+
+        .cell-today { outline: 2px solid var(--accent); outline-offset: -2px; position: relative; }
+        th.cell-today::after {
+            content: 'HARI INI'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            background: var(--accent); color: #fff; font-size: 5px; padding: 1px 4px; border-radius: 3px;
+        }
+
+        #toast-container { position: fixed; top: 10px; right: 10px; z-index: 9999; left: 10px; pointer-events: none; }
+        @media (min-width: 768px) { #toast-container { left: auto; top: 20px; right: 20px; } }
+        .toast {
+            background: #fff; border-radius: 12px; padding: 12px 16px;
+            box-shadow: 0 10px 15px -3px rgba(190, 24, 93, 0.14); border-left: 4px solid #db2777;
+            display: flex; align-items: center; gap: 10px; transform: translateY(-100px); transition: 0.4s;
+            pointer-events: auto; margin-bottom: 8px;
+        }
+        .toast.show { transform: translateY(0); }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(67, 20, 46, 0.55);
+            backdrop-filter: blur(8px); z-index: 1000; display: none;
+            align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-card {
+            background: #fff; width: 100%; max-width: 450px; border-radius: 24px;
+            padding: 20px; border: 1px solid #fbcfe8;
+            box-shadow: 0 25px 50px -12px rgba(131, 24, 67, 0.25);
+            max-height: 90vh; display: flex; flex-direction: column;
+        }
+        .scroll-list { overflow-y: auto; max-height: 35vh; margin: 12px 0; padding-right: 4px; }
+        .list-item {
+            display: flex; align-items: center; justify-content: space-between;
+            background: #fdf2f8; padding: 10px 14px; border-radius: 12px;
+            margin-bottom: 6px; border: 1px solid #fbcfe8;
+        }
+        .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        @media (min-width: 1024px) { .action-grid { display: flex; } }
+
+        .btn-toggle {
+            padding: 8px 16px; border-radius: 10px; font-size: 9px;
+            font-weight: 800; text-transform: uppercase; transition: all 0.2s ease;
+        }
+        .btn-toggle.active { background: var(--primary); color: #fff; }
+        .btn-toggle.inactive { background: transparent; color: #9d174d; }
+
+        .export-footer {
+            display: none; margin-top: 15px; padding-top: 10px;
+            border-top: 1px solid #fbcfe8; justify-content: space-between; align-items: center;
+        }
+    </style>
+</head>
+<body class="p-2 md:p-8">
+
+<div id="toast-container"></div>
+
+<!-- MODAL MANAJEMEN BIDAN -->
+<div id="modal-add-midwife" class="modal-overlay" onclick="if(event.target === this) closeAddMidwifeModal()">
+    <div class="modal-card">
+        <div class="flex justify-between items-center mb-3">
+            <div>
+                <h3 class="font-black text-rose-950 text-base uppercase">Manajemen Bidan</h3>
+                <p class="text-[9px] font-bold text-rose-400 uppercase tracking-widest">Daftar Bidan Terhubung Absensi</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="syncMidwivesFromAttendanceDb()" class="px-2.5 py-1.5 bg-pink-50 hover:bg-pink-100 text-pink-700 rounded-lg text-[8px] font-black uppercase border border-pink-200">
+                    🔄 Ambil Absensi
+                </button>
+                <button onclick="closeAddMidwifeModal()" class="w-8 h-8 flex items-center justify-center bg-rose-50 rounded-full text-rose-400">✕</button>
+            </div>
+        </div>
+        <div id="midwife-manager-list" class="scroll-list"></div>
+        <div class="border-t border-rose-100 pt-4 mt-2">
+            <label class="text-[9px] font-black uppercase text-rose-400 block mb-2">Tambah Bidan Baru</label>
+            <div class="flex flex-col gap-2">
+                <input type="text" id="new-midwife-input" class="w-full bg-rose-50/60 border-2 border-rose-100 p-3 rounded-xl outline-none focus:border-pink-500 font-bold text-xs uppercase text-rose-950" placeholder="Nama Lengkap Bidan...">
+                <button onclick="submitNewMidwife()" class="w-full py-3 rounded-xl font-black text-[10px] uppercase bg-pink-600 hover:bg-pink-700 text-white">Tambah</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SHIFT -->
+<div id="modal-shift-settings" class="modal-overlay" onclick="if(event.target === this) closeShiftModal()">
+    <div class="modal-card">
+        <div class="flex justify-between items-center mb-3">
+            <div>
+                <h3 class="font-black text-rose-950 text-base uppercase">Daftar Nama Shift</h3>
+                <p class="text-[9px] font-bold text-rose-400 uppercase tracking-widest">Kategori Pilihan Jadwal Bidan</p>
+            </div>
+            <button onclick="closeShiftModal()" class="w-8 h-8 flex items-center justify-center bg-rose-50 rounded-full text-rose-400">✕</button>
+        </div>
+        <div id="shift-manager-list" class="scroll-list"></div>
+        <div class="border-t border-rose-100 pt-4 mt-2">
+            <label class="text-[9px] font-black uppercase text-rose-400 block mb-2">Tambah Jenis Shift Baru</label>
+            <div class="flex flex-col gap-2">
+                <input type="text" id="new-shift-input" maxlength="10" class="w-full bg-rose-50/60 border-2 border-rose-100 p-3 rounded-xl outline-none focus:border-pink-500 font-bold text-xs uppercase text-rose-950" placeholder="Contoh: PONED, POLI, CUTI, L">
+                <button onclick="submitNewShift()" class="w-full py-3 rounded-xl font-black text-[10px] uppercase bg-rose-900 text-white">Tambah Shift</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL KLAIM VOUCHER / LANGGANAN 1 TAHUN -->
+<div id="modal-license" class="modal-overlay" onclick="if(event.target === this) closeLicenseModal()">
+    <div class="modal-card">
+        <div class="flex justify-between items-center mb-3">
+            <div>
+                <h3 class="font-black text-rose-950 text-base uppercase">Lisensi & Perpanjangan</h3>
+                <p class="text-[9px] font-bold text-rose-400 uppercase tracking-widest">Masa Aktif 1 Tahun Aplikasi</p>
+            </div>
+            <button onclick="closeLicenseModal()" class="w-8 h-8 flex items-center justify-center bg-rose-50 rounded-full text-rose-400">✕</button>
+        </div>
+
+        <div id="license-modal-status" class="p-3 rounded-xl border text-[11px] font-bold mb-3 bg-rose-50 border-pink-200 text-rose-950">
+            Memeriksa status langganan...
+        </div>
+
+        <div class="space-y-2.5">
+            <label class="text-[9px] font-black uppercase text-rose-500 block">Masukkan Kode Voucher (+1 Tahun)</label>
+            <input type="text" id="voucher-code-input" class="w-full bg-rose-50/60 border-2 border-pink-200 p-3 rounded-xl outline-none focus:border-pink-600 font-mono font-black text-xs uppercase text-rose-950 tracking-wider" placeholder="CTH: BDN-2027-XXXX-XXXX">
+            <button id="btn-redeem-voucher" onclick="handleRedeemVoucher()" class="w-full py-3 rounded-xl font-black text-[10px] uppercase bg-pink-600 hover:bg-pink-700 text-white shadow-lg shadow-pink-100">
+                🔓 Aktifkan / Perpanjang +1 Tahun
+            </button>
+            <p class="text-[9px] text-slate-500 text-center pt-1">
+                Satu kode hanya dapat digunakan 1 kali. Belum punya kode? Hubungi admin untuk perpanjangan.
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-full mx-auto">
+    <!-- HEADER -->
+    <div class="flex flex-col lg:flex-row justify-between items-center mb-4 gap-4">
+        <div class="flex items-center gap-3 w-full lg:w-auto">
+            <div class="w-12 h-12 bg-gradient-to-br from-pink-600 to-rose-700 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg shadow-pink-200">
+                🩺
+            </div>
+            <div class="flex-1">
+                <h1 class="text-xl font-black tracking-tighter uppercase leading-none text-rose-950">Editor <span class="text-pink-600">Jadwal Bidan</span></h1>
+                <div class="flex flex-wrap items-center gap-2 mt-1">
+                    <p class="text-[9px] font-bold text-rose-400 uppercase tracking-widest">Puskesmas Sampanahan</p>
+                    <button id="license-badge-btn" onclick="openLicenseModal()" class="px-2 py-0.5 rounded-full text-[8px] font-black uppercase bg-pink-100 text-pink-800 border border-pink-200">
+                        ⏳ Cek Lisensi...
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-grid w-full lg:w-auto">
+            <a href="bidkor.html" class="py-3 px-2 md:px-4 bg-white border border-pink-200 text-pink-800 rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-1.5 shadow-sm">
+                📊 Rekap
+            </a>
+            <button onclick="openAddMidwifeModal()" class="py-3 px-2 md:px-4 bg-rose-900 hover:bg-rose-950 text-white rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-1.5">
+                👩‍⚕️ Bidan
+            </button>
+            <button onclick="openShiftModal()" class="py-3 px-2 md:px-4 bg-pink-700 hover:bg-pink-800 text-white rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-1.5">
+                ⚡ Shift
+            </button>
+            <button onclick="exportToImage(event)" class="py-3 px-2 md:px-4 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-1.5">
+                📸 Foto
+            </button>
+            <button onclick="saveToCloud()" id="btn-save" class="py-3 px-2 md:px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[9px] font-black uppercase flex items-center justify-center gap-1.5">
+                💾 Simpan
+            </button>
+        </div>
+    </div>
+
+    <!-- FILTER & MODE -->
+    <div class="bg-white p-4 md:p-5 rounded-2xl md:rounded-[28px] border border-pink-200/80 shadow-sm flex flex-col gap-3 mb-4">
+        <div class="flex flex-col md:flex-row gap-3 items-center w-full">
+            <div class="flex bg-pink-50 p-1 rounded-xl border border-pink-200 w-full md:w-48">
+                <button id="view-monthly" onclick="setViewMode('monthly')" class="btn-toggle active flex-1 text-center">Bulan</button>
+                <button id="view-weekly" onclick="setViewMode('weekly')" class="btn-toggle inactive flex-1 text-center">Minggu</button>
+            </div>
+            <div class="flex gap-2 w-full md:flex-1">
+                <select id="select-month" onchange="handleMonthYearChange()" class="bg-rose-50/50 border border-pink-200 rounded-xl px-3 py-2.5 text-[10px] font-bold text-rose-950 outline-none flex-1"></select>
+                <select id="select-year" onchange="handleMonthYearChange()" class="bg-rose-50/50 border border-pink-200 rounded-xl px-3 py-2.5 text-[10px] font-bold text-rose-950 outline-none flex-1"></select>
+            </div>
+            <div class="flex bg-pink-50 p-1 rounded-xl border border-pink-200 w-full md:w-48">
+                <button id="app-mode-view" onclick="setAppMode('view')" class="btn-toggle active flex-1 text-center">View</button>
+                <button id="app-mode-edit" onclick="setAppMode('edit')" class="btn-toggle inactive flex-1 text-center">Edit</button>
+            </div>
+        </div>
+
+        <div id="week-selector-container" class="hidden w-full bg-pink-50/80 p-3 rounded-xl border border-pink-200">
+            <label class="text-[9px] font-black uppercase text-pink-700 block mb-1.5 ml-1">Pilih Minggu Kerja (Sen-Min):</label>
+            <select id="select-week" onchange="renderTable()" class="bg-white border border-pink-200 rounded-xl px-3 py-2.5 text-[10px] font-bold outline-none w-full text-pink-900"></select>
+        </div>
+
+        <div class="flex flex-col md:flex-row gap-3">
+            <input type="text" id="search-midwife" oninput="renderTable()" placeholder="Cari nama lengkap bidan..." class="flex-1 bg-rose-50/40 border border-pink-200 rounded-xl px-4 py-2.5 text-[10px] font-bold text-rose-950 outline-none focus:border-pink-500">
+            <div id="toolbar-legend" class="flex flex-wrap gap-2 text-[8px] font-black uppercase text-rose-900 justify-center items-center"></div>
+        </div>
+    </div>
+
+    <!-- AREA CAPTURE -->
+    <div id="capture-area" class="excel-container">
+        <div id="export-header" class="hidden mb-4 text-center">
+            <h2 class="text-base font-black uppercase tracking-tighter text-rose-950">Jadwal Jaga Bidan</h2>
+            <p id="export-period-label" class="text-[9px] font-bold text-pink-700 uppercase mt-1"></p>
+        </div>
+
+        <!-- TABEL NAMA BIDKOR -->
+        <div id="bidkor-section" class="info-panel-box">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[9px] font-black uppercase tracking-wider text-pink-800">Daftar Nama Bidkor</span>
+                <span class="text-[8px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">Koordinator Kebidanan</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table id="bidkor-table" class="info-panel-table">
+                    <thead>
+                        <tr>
+                            <th class="w-10 text-center">No</th>
+                            <th>Jabatan</th>
+                            <th>Nama Bidkor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bidkor-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TABEL 4 PETUGAS BIDAN DESA (TANPA NIP) -->
+        <div id="bidan-desa-section" class="info-panel-box">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[9px] font-black uppercase tracking-wider text-pink-800">Daftar Petugas Bidan Desa</span>
+                <span class="text-[8px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-pink-100 text-pink-700">4 Desa</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table id="bidan-desa-table" class="info-panel-table">
+                    <thead>
+                        <tr>
+                            <th class="w-10 text-center">No</th>
+                            <th>Desa</th>
+                            <th>Nama Petugas Bidan Desa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bidan-desa-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- KALENDER JADWAL JAGA -->
+        <div class="table-wrapper">
+            <table id="main-table">
+                <thead id="table-head"></thead>
+                <tbody id="table-body">
+                    <tr><td colspan="40" class="py-20 text-pink-300 font-bold uppercase text-[9px]">Memuat Data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="export-legend" class="hidden mt-4 flex justify-center flex-wrap gap-4 pb-4 border-b border-pink-100"></div>
+
+        <div id="capture-footer" class="export-footer">
+            <div class="text-[8px] font-black text-pink-700 uppercase">UPTD Puskesmas Sampanahan</div>
+            <div class="text-[8px] font-black text-rose-950 uppercase italic">© 2026. All Rights Reserved.</div>
+        </div>
+    </div>
+
+    <div class="mt-4 flex flex-col md:flex-row justify-between items-center gap-2">
+        <p class="text-[8px] font-bold text-rose-400 uppercase italic text-center">* Geser tabel ke samping untuk melihat seluruh tanggal.</p>
+        <button onclick="exportToExcel()" class="text-[9px] font-black uppercase text-pink-700 hover:underline">📥 Unduh Excel (.xlsx)</button>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+        getFirestore, doc, getDoc, setDoc, collection, getDocs, onSnapshot,
+        runTransaction, Timestamp, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
+        authDomain: "absensiugd-46b97.firebaseapp.com",
+        projectId: "absensiugd-46b97",
+        storageBucket: "absensiugd-46b97.firebasestorage.app",
+        messagingSenderId: "1019622789771",
+        appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
+    };
+
+    const TENANT_ID = "puskesmas_sampanahan";
+    const CANDIDATE_COLLECTIONS = ["users", "bidan", "absensi", "pegawai", "petugas", "karyawan", "staff"];
+    const LOCAL_STORAGE_KEY = "schedule_bidan_db_cache";
+    const SCHED_BACKUP_PREFIX = "ugd_jadwal_jaga_bidan_backup_";
+
+    const app = initializeApp(firebaseConfig);
+    const firestoreDb = getFirestore(app);
+    const SCHEDULE_DOC_REF = doc(firestoreDb, "jadwal_config_bidan", "main");
+    const SUB_DOC_REF = doc(firestoreDb, "app_subscriptions", TENANT_ID);
+
+    const DEFAULT_BIDKOR = [
+        { id: "bidkor-1", jabatan: "Bidan Koordinator (Bidkor)", nama: "BIDKOR PUSKESMAS SAMPANAHAN" }
+    ];
+    const DEFAULT_BIDAN_DESA = [
+        { id: "desa-1", desa: "Desa Sampanahan Hilir", nama: "Siti Maimunah, A.Md. Keb" },
+        { id: "desa-2", desa: "Desa Sampanahan", nama: "Nurisniyanti, Am.Keb" },
+        { id: "desa-3", desa: "Desa Sukamaju", nama: "Suyanti, A.Md.Keb" },
+        { id: "desa-4", desa: "Desa Banjarsari", nama: "Ari Kurnia Sari, Amd.Keb" }
+    ];
+
+    let db = {
+        officers: [],
+        schedule: {},
+        bidkor: DEFAULT_BIDKOR.map(x => ({ ...x })),
+        villageMidwives: DEFAULT_BIDAN_DESA.map(x => ({ ...x })),
+        config: { shifts: ["P", "S", "M", "POLI", "PONED"] }
+    };
+    let midwifeMetaByName = {};
+    let viewMode = 'monthly';
+    let appMode = 'view';
+    let licenseState = { valid: true, inGrace: false, message: "Memeriksa..." };
+
+    const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    const now = new Date();
+
+    function showToast(msg) {
+        const container = document.getElementById('toast-container');
+        const t = document.createElement('div');
+        t.className = 'toast show';
+        t.innerHTML = `<span>🌸</span> <span class="font-bold text-[9px] uppercase tracking-wider text-rose-950">${msg}</span>`;
+        container.appendChild(t);
+        setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3000);
+    }
+
+    function normalizeFullName(raw) {
+        return String(raw || "").trim().replace(/\s+/g, " ").toUpperCase();
+    }
+    function normalizeNameKey(raw) {
+        return String(raw || "").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+    function normalizeOfficersList(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        return Array.from(new Set(rawList.map(n => normalizeFullName(n)).filter(Boolean)));
+    }
+    function normalizeBidkorList(rawList) {
+        if (!Array.isArray(rawList) || rawList.length === 0) return DEFAULT_BIDKOR.map(x => ({ ...x }));
+        return rawList.map((item, idx) => ({
+            id: item.id || `bidkor-${idx + 1}`,
+            jabatan: String(item.jabatan || "Bidan Koordinator (Bidkor)").trim(),
+            nama: normalizeFullName(item.nama || "") || DEFAULT_BIDKOR[0].nama
+        }));
+    }
+    function normalizeVillageMidwivesList(rawList) {
+        if (!Array.isArray(rawList) || rawList.length === 0) return DEFAULT_BIDAN_DESA.map(x => ({ ...x }));
+        return DEFAULT_BIDAN_DESA.map((def, idx) => {
+            const match = rawList.find(r => r && (r.id === def.id || String(r.desa || "").toLowerCase() === def.desa.toLowerCase())) || rawList[idx] || {};
+            return { id: def.id, desa: String(match.desa || def.desa).trim(), nama: normalizeFullName(match.nama || def.nama) };
+        });
+    }
+
+    function registerMidwifeMeta(cleanName, d = {}) {
+        const key = normalizeNameKey(cleanName);
+        if (!key) return;
+        const prev = midwifeMetaByName[key] || {};
+        midwifeMetaByName[key] = {
+            nama: d.nama || prev.nama || cleanName,
+            profesi: d.profesi || prev.profesi || "Bidan",
+            id_unik: String(d.id_unik || prev.id_unik || "").toUpperCase(),
+            no_wa: String(d.no_wa || prev.no_wa || "")
+        };
+    }
+
+    function ensureAssignmentsInOfficers() {
+        const extras = [];
+        (db.bidkor || []).forEach(b => { if (b?.nama) extras.push(b.nama); });
+        (db.villageMidwives || []).forEach(v => { if (v?.nama) extras.push(v.nama); });
+        db.officers = normalizeOfficersList([...db.officers, ...extras]);
+        db.officers.forEach(n => registerMidwifeMeta(n));
+    }
+
+    function getSelectableMidwifeOptions(currentName) {
+        ensureAssignmentsInOfficers();
+        const normCur = normalizeFullName(currentName);
+        const list = [...db.officers];
+        if (normCur && !list.includes(normCur)) list.unshift(normCur);
+        return list;
+    }
+
+    /* ---------- LISENSI 1 TAHUN & VOUCHER ---------- */
+    function updateLicenseUI() {
+        const badge = document.getElementById('license-badge-btn');
+        const box = document.getElementById('license-modal-status');
+        if (licenseState.valid && !licenseState.inGrace) {
+            badge.className = "px-2 py-0.5 rounded-full text-[8px] font-black uppercase bg-emerald-100 text-emerald-700 border border-emerald-200";
+            badge.innerText = `✓ Aktif (${licenseState.daysLeft} hari)`;
+            box.className = "p-3 rounded-xl border text-[11px] font-bold mb-3 bg-emerald-50 border-emerald-200 text-emerald-900";
+        } else if (licenseState.valid && licenseState.inGrace) {
+            badge.className = "px-2 py-0.5 rounded-full text-[8px] font-black uppercase bg-amber-100 text-amber-700 border border-amber-200";
+            badge.innerText = `⚠ Masa Tenggang (${licenseState.graceLeft} hari)`;
+            box.className = "p-3 rounded-xl border text-[11px] font-bold mb-3 bg-amber-50 border-amber-200 text-amber-900";
+        } else {
+            badge.className = "px-2 py-0.5 rounded-full text-[8px] font-black uppercase bg-rose-100 text-rose-700 border border-rose-200";
+            badge.innerText = "✕ Lisensi Expired";
+            box.className = "p-3 rounded-xl border text-[11px] font-bold mb-3 bg-rose-50 border-rose-200 text-rose-800";
+        }
+        box.innerText = licenseState.message || licenseState.reason || "Status tidak diketahui.";
+    }
+
+    async function checkSubscriptionStatus() {
+        try {
+            const snap = await getDoc(SUB_DOC_REF);
+            if (!snap.exists()) {
+                licenseState = { valid: false, inGrace: false, reason: "Lisensi belum terdaftar. Masukkan kode voucher 1 tahun untuk aktivasi." };
+                updateLicenseUI();
+                return licenseState;
+            }
+            const sub = snap.data() || {};
+            if (sub.status === "suspended") {
+                licenseState = { valid: false, inGrace: false, reason: "Langganan dinonaktifkan oleh admin." };
+                updateLicenseUI();
+                return licenseState;
+            }
+            const expDate = sub.expiresAt?.toDate ? sub.expiresAt.toDate() : new Date(sub.expiresAt);
+            const nowMs = Date.now();
+            const expMs = expDate.getTime();
+            const graceDays = Number(sub.graceDays ?? 3);
+            const graceEndMs = expMs + graceDays * 86400000;
+
+            if (nowMs <= expMs) {
+                const daysLeft = Math.ceil((expMs - nowMs) / 86400000);
+                licenseState = { valid: true, inGrace: false, daysLeft, expiresAt: expDate, message: `Aktif s.d. ${expDate.toLocaleDateString("id-ID")} (sisa ${daysLeft} hari).` };
+            } else if (nowMs <= graceEndMs) {
+                const graceLeft = Math.ceil((graceEndMs - nowMs) / 86400000);
+                licenseState = { valid: true, inGrace: true, graceLeft, expiresAt: expDate, message: `Masa tenggang ${graceLeft} hari (habis ${expDate.toLocaleDateString("id-ID")}). Segera perpanjang.` };
+            } else {
+                licenseState = { valid: false, inGrace: false, expiresAt: expDate, reason: `Langganan 1 tahun berakhir pada ${expDate.toLocaleDateString("id-ID")}. Mode Edit & Simpan dikunci.` };
+            }
+        } catch (err) {
+            console.warn("Tidak dapat memeriksa lisensi:", err);
+            licenseState = { valid: false, inGrace: false, reason: "Gagal memverifikasi lisensi ke server (cek koneksi internet)." };
+        }
+        updateLicenseUI();
+        return licenseState;
+    }
+
+    window.openLicenseModal = function () {
+        updateLicenseUI();
+        document.getElementById('modal-license').style.display = 'flex';
+    };
+    window.closeLicenseModal = function () {
+        document.getElementById('modal-license').style.display = 'none';
+    };
+
+    window.handleRedeemVoucher = async function () {
+        const input = document.getElementById('voucher-code-input');
+        const btn = document.getElementById('btn-redeem-voucher');
+        const code = String(input.value || "").trim().toUpperCase();
+        if (!code) return showToast("Masukkan kode voucher!");
+
+        btn.disabled = true;
+        btn.innerText = "⏳ Memproses...";
+        try {
+            const codeRef = doc(firestoreDb, "license_codes", code);
+            const newExpiry = await runTransaction(firestoreDb, async (tx) => {
+                const codeSnap = await tx.get(codeRef);
+                if (!codeSnap.exists()) throw new Error("Kode voucher tidak ditemukan.");
+                const codeData = codeSnap.data() || {};
+                if (codeData.status !== "unused") throw new Error("Kode voucher sudah pernah digunakan.");
+
+                const subSnap = await tx.get(SUB_DOC_REF);
+                const subData = subSnap.exists() ? subSnap.data() : {};
+                const curExp = subData.expiresAt?.toDate ? subData.expiresAt.toDate() : null;
+
+                const nowDt = new Date();
+                const base = (curExp && curExp > nowDt) ? new Date(curExp.getTime()) : nowDt;
+                base.setFullYear(base.getFullYear() + 1);
+
+                tx.update(codeRef, { status: "used", usedBy: TENANT_ID, usedAt: serverTimestamp() });
+                tx.set(SUB_DOC_REF, {
+                    tenantName: subData.tenantName || "Puskesmas Sampanahan",
+                    status: "active",
+                    graceDays: subData.graceDays ?? 3,
+                    expiresAt: Timestamp.fromDate(base),
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                return base;
+            });
+
+            input.value = "";
+            await checkSubscriptionStatus();
+            showToast(`Aktif +1 tahun s.d. ${newExpiry.toLocaleDateString("id-ID")}`);
+            closeLicenseModal();
+        } catch (err) {
+            alert(err.message || "Gagal menukar kode voucher.");
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "🔓 Aktifkan / Perpanjang +1 Tahun";
+        }
+    };
+
+    /* ---------- TABEL BIDKOR & BIDAN DESA ---------- */
+    function renderBidkorTable() {
+        const tbody = document.getElementById('bidkor-tbody');
+        if (!tbody) return;
+        db.bidkor = normalizeBidkorList(db.bidkor);
+        tbody.innerHTML = db.bidkor.map((item, idx) => {
+            const opts = getSelectableMidwifeOptions(item.nama).map(o =>
+                `<option value="${o.replace(/"/g, '&quot;')}" ${normalizeFullName(item.nama) === o ? 'selected' : ''}>${o}</option>`
+            ).join('');
+            const cell = appMode === 'edit'
+                ? `<select class="officer-picker-select" onchange="updateBidkorName(${idx}, this.value)">${opts}</select>`
+                : `<span class="uppercase text-rose-950">${item.nama}</span>`;
+            return `<tr><td class="text-center font-mono text-pink-500">${idx + 1}</td><td class="text-pink-800">${item.jabatan}</td><td>${cell}</td></tr>`;
+        }).join('');
+    }
+
+    function renderVillageMidwivesTable() {
+        const tbody = document.getElementById('bidan-desa-tbody');
+        if (!tbody) return;
+        db.villageMidwives = normalizeVillageMidwivesList(db.villageMidwives);
+        tbody.innerHTML = db.villageMidwives.map((item, idx) => {
+            const opts = getSelectableMidwifeOptions(item.nama).map(o =>
+                `<option value="${o.replace(/"/g, '&quot;')}" ${normalizeFullName(item.nama) === o ? 'selected' : ''}>${o}</option>`
+            ).join('');
+            const cell = appMode === 'edit'
+                ? `<select class="officer-picker-select" onchange="updateVillageMidwifeName(${idx}, this.value)">${opts}</select>`
+                : `<span class="uppercase text-rose-950">${item.nama}</span>`;
+            return `<tr><td class="text-center font-mono text-pink-500">${idx + 1}</td><td class="text-pink-800">${item.desa}</td><td>${cell}</td></tr>`;
+        }).join('');
+    }
+
+    window.updateBidkorName = function (idx, val) {
+        if (appMode !== 'edit') return;
+        db.bidkor[idx].nama = normalizeFullName(val);
+        ensureAssignmentsInOfficers(); saveToLocalCache();
+        renderBidkorTable(); renderVillageMidwivesTable(); renderTable(false);
+    };
+    window.updateVillageMidwifeName = function (idx, val) {
+        if (appMode !== 'edit') return;
+        db.villageMidwives[idx].nama = normalizeFullName(val);
+        ensureAssignmentsInOfficers(); saveToLocalCache();
+        renderBidkorTable(); renderVillageMidwivesTable(); renderTable(false);
+    };
+
+    /* ---------- SINKRONISASI & JADWAL ---------- */
+    function extractMidwifeNameFromDoc(d) {
+        if (!d || typeof d !== "object") return "";
+        return normalizeFullName(d.namaLengkap ?? d.nama_lengkap ?? d.namaBidan ?? d.nama ?? d.namaPetugas ?? d.fullName ?? d.name ?? "");
+    }
+    function isMidwifeRoleDoc(d) {
+        if (!d || typeof d !== "object") return false;
+        const r = String(d.role ?? d.jabatan ?? d.profesi ?? d.kategori ?? d.unit ?? "").toLowerCase();
+        return r.includes("bidan") || r.includes("midwife") || r.includes("kebidanan") || r.includes("poned") || r.includes("kia");
+    }
+
+    window.syncMidwivesFromAttendanceDb = async function (silent = false) {
+        try {
+            const names = [];
+            for (const colName of CANDIDATE_COLLECTIONS) {
+                const snap = await getDocs(collection(firestoreDb, colName));
+                if (!snap.empty) {
+                    snap.forEach(ds => {
+                        const d = ds.data() || {};
+                        if (d.aktif === false || String(d.status || "").toUpperCase() === "NONAKTIF") return;
+                        const nm = extractMidwifeNameFromDoc(d);
+                        if (nm && (colName === "bidan" || isMidwifeRoleDoc(d))) {
+                            registerMidwifeMeta(nm, d);
+                            names.push(nm);
+                        }
+                    });
+                    if (names.length > 0) break;
+                }
+            }
+            if (names.length === 0) {
+                if (!silent) showToast("Data bidan di absensi belum ditemukan.");
+                return;
+            }
+            db.officers = normalizeOfficersList([...db.officers, ...names]);
+            ensureAssignmentsInOfficers(); saveToLocalCache();
+            renderBidkorTable(); renderVillageMidwivesTable(); renderTable(false);
+            if (document.getElementById("modal-add-midwife").style.display === "flex") renderMidwifeManagerList();
+            if (!silent) showToast(`${names.length} nama bidan disinkron`);
+        } catch (e) {
+            if (!silent) showToast("Gagal membaca database absensi");
+        }
+    };
+
+    function getShiftForDate(sched, name, year, monthIdx, day) {
+        const key = normalizeFullName(name);
+        if (!key || !sched) return "";
+        const mKey = Object.keys(sched).find(k => normalizeFullName(k) === key);
+        if (!mKey || !sched[mKey]) return "";
+        const o = sched[mKey];
+        if (o[year]?.[monthIdx]?.[day] !== undefined) return String(o[year][monthIdx][day] || "").trim().toUpperCase();
+        return "";
+    }
+
+    function mapShiftCodeToBucket(code) {
+        const c = String(code || "").trim().toUpperCase();
+        if (c === "P" || c === "PAGI") return "Pagi";
+        if (c === "S" || c === "SIANG") return "Siang";
+        if (c === "M" || c === "MALAM") return "Malam";
+        return c || null;
+    }
+
+    async function syncJadwalJagaCollection(year, monthIdx) {
+        const ym = `${year}-${String(monthIdx + 1).padStart(2, "0")}`;
+        const dim = new Date(year, monthIdx + 1, 0).getDate();
+        const daysMap = {};
+        for (let d = 1; d <= dim; d++) {
+            const ymd = `${ym}-${String(d).padStart(2, "0")}`;
+            const buckets = { Pagi: [], Siang: [], Malam: [] };
+            db.officers.forEach(name => {
+                const bucket = mapShiftCodeToBucket(getShiftForDate(db.schedule, name, year, monthIdx, d));
+                if (!bucket) return;
+                if (!buckets[bucket]) buckets[bucket] = [];
+                const meta = midwifeMetaByName[normalizeNameKey(name)] || {};
+                buckets[bucket].push({ nama: meta.nama || name, profesi: "Bidan", id_unik: meta.id_unik || "", no_wa: meta.no_wa || "" });
+            });
+            daysMap[ymd] = buckets;
+        }
+        try { localStorage.setItem(SCHED_BACKUP_PREFIX + ym, JSON.stringify({ bulan: ym, days: daysMap })); } catch (_) {}
+        await setDoc(doc(firestoreDb, "jadwal_jaga_bidan", ym), { bulan: ym, days: daysMap, updated_at: new Date().toISOString() }, { merge: true });
+    }
+
+    function loadFromLocalCache() {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return;
+        try {
+            const p = JSON.parse(raw);
+            db = {
+                officers: normalizeOfficersList(p.officers),
+                schedule: p.schedule && typeof p.schedule === "object" ? p.schedule : {},
+                bidkor: normalizeBidkorList(p.bidkor),
+                villageMidwives: normalizeVillageMidwivesList(p.villageMidwives),
+                config: { shifts: p.config?.shifts?.length ? p.config.shifts : ["P", "S", "M", "POLI", "PONED"] }
+            };
+            ensureAssignmentsInOfficers();
+        } catch (_) {}
+    }
+    function saveToLocalCache() {
+        ensureAssignmentsInOfficers();
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(db));
+    }
+
+    window.setAppMode = async function (mode) {
+        if (mode === 'edit') {
+            const st = await checkSubscriptionStatus();
+            if (!st.valid) {
+                openLicenseModal();
+                return;
+            }
+        }
+        appMode = mode;
+        document.getElementById('app-mode-view').className = mode === 'view' ? 'btn-toggle active flex-1 text-center' : 'btn-toggle inactive flex-1 text-center';
+        document.getElementById('app-mode-edit').className = mode === 'edit' ? 'btn-toggle active flex-1 text-center' : 'btn-toggle inactive flex-1 text-center';
+        renderBidkorTable(); renderVillageMidwivesTable(); renderTable();
+        showToast("Mode " + mode.toUpperCase());
+    };
+
+    window.openShiftModal = function () { if (appMode !== 'edit') return showToast("Aktifkan mode Edit dulu"); renderShiftManagerList(); document.getElementById('modal-shift-settings').style.display = 'flex'; };
+    window.closeShiftModal = function () { document.getElementById('modal-shift-settings').style.display = 'none'; };
+    function renderShiftManagerList() {
+        document.getElementById('shift-manager-list').innerHTML = db.config.shifts.map((c, i) => `
+            <div class="list-item"><span class="text-[10px] font-black uppercase text-rose-950">${c}</span>
+            <button onclick="deleteShift(${i})" class="w-7 h-7 bg-rose-100 text-rose-600 rounded-lg text-[10px]">🗑️</button></div>`).join('');
+    }
+    window.submitNewShift = function () {
+        const inp = document.getElementById('new-shift-input');
+        const c = inp.value.trim().toUpperCase();
+        if (!c || db.config.shifts.includes(c)) return;
+        db.config.shifts.push(c); inp.value = "";
+        renderShiftManagerList(); renderTable(); saveToLocalCache();
+    };
+    window.deleteShift = function (i) {
+        if (["P", "S", "M"].includes(db.config.shifts[i])) return alert("Shift dasar tidak bisa dihapus.");
+        db.config.shifts.splice(i, 1); renderShiftManagerList(); renderTable(); saveToLocalCache();
+    };
+
+    window.openAddMidwifeModal = function () { if (appMode !== 'edit') return showToast("Aktifkan mode Edit dulu"); renderMidwifeManagerList(); document.getElementById('modal-add-midwife').style.display = 'flex'; };
+    window.closeAddMidwifeModal = function () { document.getElementById('modal-add-midwife').style.display = 'none'; };
+    function renderMidwifeManagerList() {
+        document.getElementById('midwife-manager-list').innerHTML = db.officers.map((n, i) => `
+            <div class="list-item"><span class="text-[10px] font-black uppercase text-rose-950 truncate mr-2">${n}</span>
+            <div class="flex gap-1.5"><button onclick="editMidwifeName(${i})" class="w-7 h-7 bg-pink-100 text-pink-700 rounded-lg text-[10px]">✏️</button>
+            <button onclick="deleteMidwife(${i})" class="w-7 h-7 bg-rose-100 text-rose-600 rounded-lg text-[10px]">🗑️</button></div></div>`).join('');
+    }
+    window.submitNewMidwife = function () {
+        const inp = document.getElementById('new-midwife-input');
+        const nm = normalizeFullName(inp.value);
+        if (!nm || db.officers.includes(nm)) return;
+        db.officers.push(nm); registerMidwifeMeta(nm); inp.value = "";
+        renderMidwifeManagerList(); renderBidkorTable(); renderVillageMidwivesTable(); renderTable(); saveToLocalCache();
+    };
+    window.deleteMidwife = function (i) {
+        const nm = db.officers[i];
+        if (!confirm(`Hapus ${nm}?`)) return;
+        db.officers.splice(i, 1); delete db.schedule[nm];
+        renderMidwifeManagerList(); renderBidkorTable(); renderVillageMidwivesTable(); renderTable(); saveToLocalCache();
+    };
+    window.editMidwifeName = function (i) {
+        const oldN = db.officers[i];
+        const newN = normalizeFullName(prompt("Ubah Nama Lengkap Bidan:", oldN));
+        if (!newN || newN === oldN || db.officers.includes(newN)) return;
+        db.officers[i] = newN;
+        if (db.schedule[oldN]) { db.schedule[newN] = db.schedule[oldN]; delete db.schedule[oldN]; }
+        db.bidkor.forEach(b => { if (normalizeFullName(b.nama) === oldN) b.nama = newN; });
+        db.villageMidwives.forEach(v => { if (normalizeFullName(v.nama) === oldN) v.nama = newN; });
+        renderMidwifeManagerList(); renderBidkorTable(); renderVillageMidwivesTable(); renderTable(); saveToLocalCache();
+    };
+
+    function initFilters() {
+        const ms = document.getElementById('select-month');
+        monthNames.forEach((m, i) => { const o = new Option(m, i); if (i === now.getMonth()) o.selected = true; ms.add(o); });
+        const ys = document.getElementById('select-year');
+        for (let y = now.getFullYear() - 1; y <= now.getFullYear() + 1; y++) { const o = new Option(y, y); if (y === now.getFullYear()) o.selected = true; ys.add(o); }
+        updateWeekOptions();
+    }
+    window.handleMonthYearChange = function () { updateWeekOptions(); renderTable(); };
+    function updateWeekOptions() {
+        const m = parseInt(document.getElementById('select-month').value);
+        const y = parseInt(document.getElementById('select-year').value);
+        const ws = document.getElementById('select-week'); ws.innerHTML = "";
+        let cur = new Date(y, m, 1);
+        cur.setDate(cur.getDate() - (cur.getDay() === 0 ? 6 : cur.getDay() - 1));
+        for (let i = 0; i < 6; i++) {
+            const s = new Date(cur), e = new Date(cur); e.setDate(e.getDate() + 6);
+            if (s.getMonth() === m || e.getMonth() === m) {
+                ws.add(new Option(`Minggu ${i + 1} (${s.getDate()} ${monthNames[s.getMonth()].slice(0,3)} - ${e.getDate()} ${monthNames[e.getMonth()].slice(0,3)})`, `${s.getFullYear()}-${s.getMonth()}-${s.getDate()}`));
+            }
+            cur.setDate(cur.getDate() + 7);
+        }
+    }
+    window.setViewMode = function (mode) {
+        viewMode = mode;
+        document.getElementById('view-monthly').className = mode === 'monthly' ? 'btn-toggle active flex-1 text-center' : 'btn-toggle inactive flex-1 text-center';
+        document.getElementById('view-weekly').className = mode === 'weekly' ? 'btn-toggle active flex-1 text-center' : 'btn-toggle inactive flex-1 text-center';
+        document.getElementById('week-selector-container').classList.toggle('hidden', mode !== 'weekly');
+        renderTable(true);
+    };
+
+    function getShiftClass(v) { return ["P", "S", "M", "POLI", "PONED"].includes(v) ? `cell-${v}` : (v ? "cell-custom" : ""); }
+
+    window.renderTable = function () {
+        const m = parseInt(document.getElementById('select-month').value);
+        const y = parseInt(document.getElementById('select-year').value);
+        const q = document.getElementById('search-midwife').value.toLowerCase();
+        const days = [];
+        if (viewMode === 'weekly') {
+            const val = document.getElementById('select-week').value;
+            if (val) {
+                const [yy, mm, dd] = val.split('-').map(Number);
+                for (let i = 0; i < 7; i++) {
+                    const dt = new Date(yy, mm, dd + i);
+                    days.push({ day: dt.getDate(), month: dt.getMonth(), year: dt.getFullYear(), isSunday: dt.getDay() === 0, dayName: dayNames[dt.getDay()] });
+                }
+            }
+        } else {
+            const dim = new Date(y, m + 1, 0).getDate();
+            for (let d = 1; d <= dim; d++) {
+                const dt = new Date(y, m, d);
+                days.push({ day: d, month: m, year: y, isSunday: dt.getDay() === 0, dayName: dayNames[dt.getDay()] });
+            }
+        }
+        document.getElementById('export-period-label').innerText = `Puskesmas Sampanahan • ${monthNames[m]} ${y}`;
+        const tl = db.config.shifts.map(s => `<div class="flex items-center gap-1"><div class="w-2.5 h-2.5 rounded-sm border border-pink-200 ${getShiftClass(s)}"></div>${s}</div>`).join('');
+        document.getElementById('toolbar-legend').innerHTML = tl;
+        document.getElementById('export-legend').innerHTML = db.config.shifts.map(s => `<div class="flex items-center gap-1"><div class="w-3.5 h-3.5 rounded border border-pink-200 ${getShiftClass(s)}"></div><span class="text-[8px] font-black uppercase">${s}</span></div>`).join('');
+
+        const td = new Date();
+        document.getElementById('table-head').innerHTML = `<tr><th class="sticky-col">Bidan</th>` + days.map(d => {
+            const isT = d.day === td.getDate() && d.month === td.getMonth() && d.year === td.getFullYear();
+            return `<th class="${d.isSunday ? 'cell-sunday' : ''} ${isT ? 'cell-today' : ''}"><div>${d.dayName}</div><div class="text-[10px]">${d.day}</div></th>`;
+        }).join('') + `</tr>`;
+
+        const list = db.officers.filter(n => n.toLowerCase().includes(q));
+        document.getElementById('table-body').innerHTML = list.length === 0
+            ? `<tr><td colspan="${days.length + 1}" class="py-10 text-rose-300 font-bold text-[9px] uppercase">Data Kosong</td></tr>`
+            : list.map(name => `<tr><td class="sticky-col uppercase truncate">${name}</td>` + days.map(d => {
+                const v = getShiftForDate(db.schedule, name, d.year, d.month, d.day);
+                const isT = d.day === td.getDate() && d.month === td.getMonth() && d.year === td.getFullYear();
+                const cls = `${d.isSunday ? 'cell-sunday' : ''} ${isT ? 'cell-today' : ''} ${getShiftClass(v)}`;
+                const opts = `<option value=""></option>` + db.config.shifts.map(s => `<option value="${s}" ${v === s ? 'selected' : ''}>${s}</option>`).join('');
+                return `<td class="${cls}"><select ${appMode === 'view' ? 'disabled' : ''} onchange="updateShift('${name.replace(/'/g, "\\'")}', ${d.year}, ${d.month}, ${d.day}, this, ${d.isSunday}, ${isT})" class="shift-input ${cls}">${opts}</select></td>`;
+            }).join('') + `</tr>`).join('');
+    };
+
+    window.updateShift = function (name, y, m, d, el, isSun, isTod) {
+        if (appMode !== 'edit') return;
+        const cn = normalizeFullName(name);
+        db.schedule[cn] = db.schedule[cn] || {};
+        db.schedule[cn][y] = db.schedule[cn][y] || {};
+        db.schedule[cn][y][m] = db.schedule[cn][y][m] || {};
+        db.schedule[cn][y][m][d] = el.value;
+        const cls = `${isSun ? 'cell-sunday' : ''} ${isTod ? 'cell-today' : ''} ${getShiftClass(el.value)}`;
+        el.parentElement.className = cls; el.className = `shift-input ${cls}`;
+        saveToLocalCache();
+    };
+
+    window.saveToCloud = async function () {
+        const st = await checkSubscriptionStatus();
+        if (!st.valid) return openLicenseModal();
+        if (appMode !== 'edit') return showToast("Aktifkan mode Edit dulu");
+
+        const btn = document.getElementById('btn-save');
+        btn.disabled = true; btn.innerText = "⏳...";
+        try {
+            ensureAssignmentsInOfficers();
+            const y = parseInt(document.getElementById('select-year').value);
+            const m = parseInt(document.getElementById('select-month').value);
+            await setDoc(SCHEDULE_DOC_REF, {
+                config: db.config,
+                officers: db.officers,
+                bidkor: db.bidkor,
+                villageMidwives: db.villageMidwives,
+                schedule: db.schedule,
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+            await syncJadwalJagaCollection(y, m);
+            saveToLocalCache();
+            showToast("Jadwal bidan tersimpan!");
+        } catch (e) {
+            alert("Gagal menyimpan ke Firebase!");
+        } finally {
+            btn.disabled = false; btn.innerText = "💾 Simpan";
+        }
+    };
+
+    function extractRows(tbl) {
+        return Array.from(tbl.querySelectorAll('tr')).map(tr =>
+            Array.from(tr.querySelectorAll('th,td')).map(c => {
+                const s = c.querySelector('select');
+                return s ? (s.options[s.selectedIndex]?.text || s.value || '').trim() : c.innerText.trim();
+            })
+        );
+    }
+
+    window.exportToExcel = function () {
+        const m = monthNames[document.getElementById('select-month').value];
+        const y = document.getElementById('select-year').value;
+        const wb = XLSX.utils.book_new();
+        const info = [["DAFTAR NAMA BIDKOR"], ...extractRows(document.getElementById('bidkor-table')), [], ["DAFTAR PETUGAS BIDAN DESA"], ...extractRows(document.getElementById('bidan-desa-table'))];
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(info), "Bidkor & Bidan Desa");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(extractRows(document.getElementById('main-table'))), "Jadwal Bidan");
+        XLSX.writeFile(wb, `Jadwal_Bidan_${m}_${y}.xlsx`);
+    };
+
+    window.exportToImage = async function (e) {
+        const area = document.getElementById('capture-area');
+        const btn = e.currentTarget; const txt = btn.innerText;
+        btn.innerText = "⏳..."; btn.disabled = true;
+        const tw = document.querySelector('.table-wrapper');
+        const oldW = tw.getAttribute('style') || '', oldA = area.getAttribute('style') || '';
+        document.getElementById('export-header').classList.remove('hidden');
+        document.getElementById('export-legend').classList.remove('hidden');
+        document.getElementById('capture-footer').style.display = 'flex';
+        tw.style.maxHeight = 'none'; tw.style.overflow = 'visible';
+        area.style.width = Math.max(document.getElementById('main-table').scrollWidth + 40, 720) + 'px';
+        area.querySelectorAll('.sticky-col, table#main-table th').forEach(el => el.style.position = 'static');
+        try {
+            const canvas = await html2canvas(area, { scale: 2, backgroundColor: "#fff" });
+            const a = document.createElement('a');
+            a.download = `Jadwal_Bidan_${monthNames[document.getElementById('select-month').value]}_${document.getElementById('select-year').value}.png`;
+            a.href = canvas.toDataURL('image/png'); a.click();
+            showToast("Foto disimpan!");
+        } catch (_) { alert("Gagal export foto!"); }
+        finally {
+            document.getElementById('export-header').classList.add('hidden');
+            document.getElementById('export-legend').classList.add('hidden');
+            document.getElementById('capture-footer').style.display = 'none';
+            tw.setAttribute('style', oldW); area.setAttribute('style', oldA);
+            area.querySelectorAll('.sticky-col, table#main-table th').forEach(el => el.style.position = 'sticky');
+            btn.innerText = txt; btn.disabled = false;
+        }
+    };
+
+    async function fetchData() {
+        await checkSubscriptionStatus();
+        try {
+            const snap = await getDoc(SCHEDULE_DOC_REF);
+            if (snap.exists()) {
+                const d = snap.data() || {};
+                db.officers = normalizeOfficersList([...db.officers, ...(d.officers || [])]);
+                if (d.bidkor) db.bidkor = normalizeBidkorList(d.bidkor);
+                if (d.villageMidwives) db.villageMidwives = normalizeVillageMidwivesList(d.villageMidwives);
+                if (d.schedule) db.schedule = { ...d.schedule, ...db.schedule };
+                if (d.config?.shifts?.length) db.config.shifts = d.config.shifts;
+                saveToLocalCache();
+            }
+            await syncMidwivesFromAttendanceDb(true);
+            ensureAssignmentsInOfficers();
+            renderBidkorTable(); renderVillageMidwivesTable(); renderTable();
+            onSnapshot(SCHEDULE_DOC_REF, ds => {
+                if (!ds.exists() || appMode === 'edit') return;
+                const d = ds.data() || {};
+                if (d.officers) db.officers = normalizeOfficersList(d.officers);
+                if (d.bidkor) db.bidkor = normalizeBidkorList(d.bidkor);
+                if (d.villageMidwives) db.villageMidwives = normalizeVillageMidwivesList(d.villageMidwives);
+                if (d.schedule) db.schedule = d.schedule;
+                if (d.config?.shifts?.length) db.config.shifts = d.config.shifts;
+                ensureAssignmentsInOfficers();
+                renderBidkorTable(); renderVillageMidwivesTable(); renderTable();
+            });
+        } catch (e) {
+            console.warn("Mode offline cache:", e);
+        }
+    }
+
+    window.onload = () => {
+        initFilters();
+        loadFromLocalCache();
+        renderBidkorTable();
+        renderVillageMidwivesTable();
+        renderTable();
+        fetchData();
+    };
+</script>
+</body>
+</html>

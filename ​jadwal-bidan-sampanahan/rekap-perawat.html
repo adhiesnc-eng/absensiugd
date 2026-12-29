@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" />
+  <title>Rekap Perawat — Jadwal & Absensi Bulanan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .jadwal-table { border-collapse: collapse; width: 100%; }
+    .jadwal-table th, .jadwal-table td { border: 1px solid rgba(51, 65, 85, 0.9); }
+    .sticky-col-no { position: sticky; left: 0; z-index: 10; }
+    .sticky-col-petugas { position: sticky; left: 40px; z-index: 10; }
+    .print-only-header { display: none; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      .no-print { display: none !important; }
+      html, body, #rekapPerawatDashboard, .overflow-x-auto {
+        width: 100% !important; max-width: 100% !important; overflow: visible !important;
+        margin: 0 !important; padding: 0 !important; background: #fff !important; color: #000 !important;
+      }
+      .print-only-header { display: block !important; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1.5px solid #000; }
+      .jadwal-table { table-layout: fixed !important; font-size: 6.5pt !important; }
+      .jadwal-table th, .jadwal-table td {
+        border: 0.75px solid #000 !important; color: #000 !important; background: #fff !important; padding: 2px 1px !important;
+      }
+      .sticky-col-no, .sticky-col-petugas { position: static !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-3 sm:p-6">
+
+<section id="rekapPerawatDashboard" class="max-w-7xl mx-auto space-y-4">
+  <div class="print-only-header">
+    <div style="font-size: 11pt; font-weight: 800; text-transform: uppercase;">Rekap Bulanan Perawat (UGD & Rawat Inap) — UPTD Puskesmas Sampanahan</div>
+    <div id="printMetaLine" style="font-size: 8pt;">Periode: -</div>
+  </div>
+
+  <div id="rekap-notif-banner" class="hidden rounded-2xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-print">
+    <div class="flex items-start gap-2.5">
+      <span id="rekap-notif-icon" class="text-base mt-0.5">🔔</span>
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="rekap-notif-title" class="text-xs font-black uppercase"></span>
+          <span id="rekap-notif-badge" class="px-2 py-0.5 rounded-full text-[9px] font-black uppercase"></span>
+        </div>
+        <p id="rekap-notif-message" class="text-xs mt-0.5 opacity-90"></p>
+      </div>
+    </div>
+    <button type="button" onclick="dismissRekapNotif()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 border border-slate-700 self-end sm:self-center">Tutup</button>
+  </div>
+
+  <header class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-900 border border-slate-800 p-4 no-print">
+    <div>
+      <h1 class="text-base sm:text-lg font-extrabold text-white">Rekap Perawat — UPTD Puskesmas Sampanahan</h1>
+      <p class="text-xs text-slate-400">Matriks bulanan berdasarkan Jadwal Jaga atau Absensi Aktual</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="index.html" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold border border-slate-700">← Editor Jadwal</a>
+      <button onclick="exportCSV()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700">⬇️ Export CSV</button>
+      <button onclick="window.print()" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-xs font-bold text-white">🖨️ Cetak Full</button>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
+    <div>
+      <label class="block text-[11px] font-bold text-slate-400 mb-1">Sumber Data</label>
+      <select id="sumberData" onchange="renderRekap()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+        <option value="jadwal">Jadwal Jaga (jadwal_jaga_perawat)</option>
+        <option value="absensi">Absensi Aktual (absensi)</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-[11px] font-bold text-slate-400 mb-1">Bulan Rekap</label>
+      <input id="bulanRekap" type="month" onchange="onBulanChange()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white" />
+    </div>
+    <div>
+      <label class="block text-[11px] font-bold text-slate-400 mb-1">Cari Nama Perawat</label>
+      <input id="cariPerawat" type="text" oninput="renderRekap()" placeholder="Ketik nama perawat..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+    </div>
+  </div>
+
+  <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2">
+    <div class="flex justify-between items-center">
+      <h2 id="matrixTitle" class="text-xs font-extrabold uppercase text-white">Matriks Bulanan Perawat</h2>
+      <span id="summaryBadge" class="text-[11px] font-bold text-teal-400">0 Perawat</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="jadwal-table text-left text-xs">
+        <thead id="matrixHead"></thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyBzxTYsg87Bqn9sVBqzQrO9PckStZ8geME",
+    authDomain: "absensiugd-46b97.firebaseapp.com",
+    projectId: "absensiugd-46b97",
+    storageBucket: "absensiugd-46b97.firebasestorage.app",
+    messagingSenderId: "1019622789771",
+    appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
+  });
+  const db = getFirestore(app);
+
+  let usersList = [], attList = [], schedDoc = null, cachedRows = [], unsubSched = null;
+  const norm = s => String(s || "").trim().replace(/\s+/g, " ").toUpperCase();
+  const curYM = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+  const isNurse = r => /perawat|nurse|ners|ugd|rawat inap|ranap/i.test(String(r?.profesi || r?.jabatan || r?.role || r?.unit || ""));
+  const codeOf = s => { const l = String(s || "").toLowerCase(); return l === "p" || l.includes("pagi") ? "P" : l === "s" || l.includes("siang") ? "S" : l === "m" || l.includes("malam") ? "M" : String(s || "").toUpperCase().slice(0, 3); };
+
+  const REKAP_NOTIF_KEY = "pkm_perawat_app_notifications_cache";
+  let currentRekapNotifId = null;
+
+  function parseNotifTs(v) {
+    if (!v) return null;
+    if (v?.toDate) return v.toDate();
+    const d = new Date(v);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  function renderRekapNotifications(items) {
+    try { localStorage.setItem(REKAP_NOTIF_KEY, JSON.stringify({ items, updatedAt: new Date().toISOString() })); } catch (_) {}
+    const nowMs = Date.now();
+    const due = (items || []).filter(n => {
+      if (!n || n.active === false || String(n.status || "").toLowerCase() === "nonaktif") return false;
+      const mod = String(n.module || n.modul || "all").toLowerCase().trim();
+      if (mod !== "all" && mod !== "absensi" && mod !== "jadwal_perawat") return false;
+      const s = parseNotifTs(n.startAt ?? n.scheduledAt ?? n.dueAt);
+      const e = parseNotifTs(n.endAt ?? n.expiresAt);
+      if (s && nowMs < s.getTime()) return false;
+      if (e && nowMs > e.getTime()) return false;
+      return true;
+    });
+
+    const banner = document.getElementById("rekap-notif-banner");
+    if (!banner || !due.length) {
+      if (banner) banner.classList.add("hidden");
+      return;
+    }
+    const top = due[0];
+    if (String(top.id) === String(currentRekapNotifId)) return;
+    const isWarn = String(top.level || top.tingkat || "info").toLowerCase().includes("warn") || String(top.level || top.tingkat || "").toLowerCase().includes("peringatan");
+    banner.className = isWarn
+      ? "rounded-2xl border border-amber-500/40 bg-amber-950/50 text-amber-100 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-print"
+      : "rounded-2xl border border-teal-500/40 bg-teal-950/50 text-teal-100 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-print";
+    document.getElementById("rekap-notif-icon").innerText = isWarn ? "⚠️" : "🔔";
+    document.getElementById("rekap-notif-title").innerText = top.title || top.judul || "Pengingat Admin";
+    document.getElementById("rekap-notif-badge").className = isWarn
+      ? "px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-amber-500/20 text-amber-300"
+      : "px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-teal-500/20 text-teal-300";
+    document.getElementById("rekap-notif-badge").innerText = `${isWarn ? "Peringatan" : "Info"} • ${String(top.module || top.modul || "all")}`;
+    document.getElementById("rekap-notif-message").innerText = top.message || top.pesan || "";
+    banner.dataset.notifId = String(top.id);
+    banner.classList.remove("hidden");
+  }
+
+  window.dismissRekapNotif = function () {
+    const banner = document.getElementById("rekap-notif-banner");
+    currentRekapNotifId = banner?.dataset?.notifId || null;
+    if (banner) banner.classList.add("hidden");
+  };
+
+  try {
+    const cached = JSON.parse(localStorage.getItem(REKAP_NOTIF_KEY) || "null");
+    if (Array.isArray(cached?.items)) renderRekapNotifications(cached.items);
+  } catch (_) {}
+
+  onSnapshot(collection(db, "app_notifications"), snap => {
+    const list = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+    list.sort((a, b) => (parseNotifTs(b.startAt ?? b.scheduledAt ?? b.createdAt)?.getTime() || 0) - (parseNotifTs(a.startAt ?? a.scheduledAt ?? a.createdAt)?.getTime() || 0));
+    renderRekapNotifications(list);
+  }, () => {});
+
+  function subscribeSched(ym) {
+    if (unsubSched) unsubSched();
+    unsubSched = onSnapshot(doc(db, "jadwal_jaga_perawat", ym), s => { schedDoc = s.exists() ? s.data() : null; renderRekap(); });
+  }
+  window.onBulanChange = () => { subscribeSched(document.getElementById("bulanRekap").value || curYM()); renderRekap(); };
+
+  window.renderRekap = function () {
+    const sumber = document.getElementById("sumberData").value;
+    const bulan = document.getElementById("bulanRekap").value || curYM();
+    const q = document.getElementById("cariPerawat").value.trim().toLowerCase();
+    const [yr, mo] = bulan.split("-").map(Number);
+    const dim = new Date(yr, mo, 0).getDate();
+
+    const map = new Map();
+    const ensure = (nama) => {
+      const n = norm(nama);
+      if (!n) return null;
+      if (!map.has(n)) map.set(n, { nama: n, P: 0, S: 0, M: 0, L: 0, total: 0, byDay: {} });
+      return map.get(n);
+    };
+
+    usersList.forEach(u => { if (isNurse(u)) ensure(u.nama || u.namaLengkap); });
+
+    if (sumber === "jadwal") {
+      const daysObj = schedDoc?.days || {};
+      for (let d = 1; d <= dim; d++) {
+        const bkt = daysObj[`${bulan}-${String(d).padStart(2, "0")}`] || daysObj[String(d)];
+        if (!bkt) continue;
+        Object.entries(bkt).forEach(([k, arr]) => {
+          if (!Array.isArray(arr)) return;
+          const c = codeOf(k);
+          arr.forEach(p => {
+            const e = ensure(p?.nama || p);
+            if (!e || !c) return;
+            e.byDay[d] = e.byDay[d] || [];
+            if (!e.byDay[d].includes(c)) e.byDay[d].push(c);
+            e[c === "P" || c === "S" || c === "M" ? c : "L"]++; e.total++;
+          });
+        });
+      }
+    } else {
+      attList.forEach(a => {
+        const dt = String(a.tanggal_shift || a.tanggal || "");
+        const m = dt.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m || `${m[1]}-${m[2]}` !== bulan) return;
+        const nm = norm(a.nama || a.namaLengkap);
+        if (!isNurse(a) && !map.has(nm)) return;
+        const e = ensure(nm);
+        const c = codeOf(a.shift);
+        const d = Number(m[3]);
+        if (!e || !c) return;
+        e.byDay[d] = e.byDay[d] || [];
+        if (!e.byDay[d].includes(c)) e.byDay[d].push(c);
+        e[c === "P" || c === "S" || c === "M" ? c : "L"]++; e.total++;
+      });
+    }
+
+    const rows = Array.from(map.values()).filter(r => !q || r.nama.toLowerCase().includes(q)).sort((a, b) => b.total - a.total || a.nama.localeCompare(b.nama));
+    cachedRows = rows;
+    document.getElementById("matrixTitle").innerText = `Matriks Bulanan (${sumber === "jadwal" ? "Jadwal Jaga" : "Absensi Aktual"}) — ${bulan}`;
+    document.getElementById("summaryBadge").innerText = `${rows.length} Perawat`;
+    document.getElementById("printMetaLine").innerText = `Periode: ${bulan} | Sumber: ${sumber.toUpperCase()} | Total Perawat: ${rows.length}`;
+
+    document.getElementById("matrixHead").innerHTML = `<tr class="bg-slate-800 text-[10px] uppercase">
+      <th class="p-1.5 text-center w-10 sticky-col-no bg-slate-800">No</th>
+      <th class="p-1.5 min-w-[160px] sticky-col-petugas bg-slate-800">Nama Perawat</th>
+      ${Array.from({ length: dim }, (_, i) => `<th class="p-1 text-center font-mono">${String(i + 1).padStart(2, "0")}</th>`).join("")}
+      <th class="p-1 text-center text-amber-300">P</th><th class="p-1 text-center text-sky-300">S</th><th class="p-1 text-center text-indigo-300">M</th><th class="p-1 text-center text-teal-300">L</th><th class="p-1 text-center">Tot</th>
+    </tr>`;
+
+    document.getElementById("matrixBody").innerHTML = rows.map((r, i) => `<tr>
+      <td class="p-1 text-center font-mono sticky-col-no bg-slate-900">${i + 1}</td>
+      <td class="p-1.5 font-bold sticky-col-petugas bg-slate-900">${r.nama}</td>
+      ${Array.from({ length: dim }, (_, dIdx) => {
+        const cs = r.byDay[dIdx + 1] || [];
+        return `<td class="p-1 text-center font-mono text-[10px] ${cs.length ? "bg-teal-500/20 text-teal-300 font-bold" : "text-slate-600"}">${cs.length ? cs.join("/") : "·"}</td>`;
+      }).join("")}
+      <td class="p-1 text-center font-mono">${r.P}</td><td class="p-1 text-center font-mono">${r.S}</td><td class="p-1 text-center font-mono">${r.M}</td><td class="p-1 text-center font-mono">${r.L}</td><td class="p-1 text-center font-mono font-bold">${r.total}</td>
+    </tr>`).join("");
+  };
+
+  window.exportCSV = () => {
+    const bulan = document.getElementById("bulanRekap").value || curYM();
+    const lines = ["bulan,nama_perawat,P,S,M,L_Lain,Total", ...cachedRows.map(r => `"${bulan}","${r.nama}",${r.P},${r.S},${r.M},${r.L},${r.total}`)];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+    a.download = `rekap-perawat-${bulan}.csv`; a.click();
+  };
+
+  document.getElementById("bulanRekap").value = curYM();
+  subscribeSched(curYM());
+  onSnapshot(collection(db, "users"), s => { usersList = s.docs.map(d => d.data()); renderRekap(); });
+  onSnapshot(collection(db, "absensi"), s => { attList = s.docs.map(d => d.data()); renderRekap(); });
+</script>
+</body>
+</html>

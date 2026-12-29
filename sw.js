@@ -1,4 +1,4 @@
-var CACHE_NAME = "ugd-absensi-jaga-v8";
+var CACHE_NAME = "ugd-absensi-jaga-v9";
 var PRECACHE_URLS = [
   "./",
   "./index.html",

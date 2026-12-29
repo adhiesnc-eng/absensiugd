@@ -37,12 +37,28 @@
     .sticky-col-no {
       position: sticky;
       left: 0;
-      z-index: 10;
+      z-index: 20;
+      width: 36px;
+      min-width: 36px;
     }
     .sticky-col-petugas {
       position: sticky;
-      left: 44px;
-      z-index: 10;
+      left: 36px;
+      z-index: 20;
+      min-width: 132px;
+      max-width: 148px;
+      box-shadow: 2px 0 6px -2px rgba(2, 6, 23, 0.75);
+    }
+    @media (min-width: 640px) {
+      .sticky-col-no {
+        width: 44px;
+        min-width: 44px;
+      }
+      .sticky-col-petugas {
+        left: 44px;
+        min-width: 185px;
+        max-width: 240px;
+      }
     }
     .print-only-header {
       display: none;
@@ -51,7 +67,7 @@
     @media print {
       @page {
         size: A4 landscape;
-        margin: 8mm;
+        margin: 6mm;
       }
 
       .no-print {
@@ -79,8 +95,8 @@
 
       .print-only-header {
         display: block !important;
-        margin-bottom: 8px !important;
-        padding-bottom: 6px !important;
+        margin-bottom: 6px !important;
+        padding-bottom: 4px !important;
         border-bottom: 1.5px solid #000 !important;
       }
 
@@ -88,31 +104,72 @@
         width: 100% !important;
         min-width: 0 !important;
         table-layout: fixed !important;
-        font-size: 6.5pt !important;
+        font-size: 6pt !important;
+        line-height: 1.15 !important;
       }
 
       .jadwal-table th,
       .jadwal-table td {
-        border: 0.75px solid #000 !important;
+        border: 0.6px solid #000 !important;
         color: #000 !important;
         background: #fff !important;
-        padding: 2px 1px !important;
+        padding: 1.5px 1px !important;
         min-width: 0 !important;
         width: auto !important;
         white-space: normal !important;
-        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
       }
 
+      /* Kolom 1: No */
       .jadwal-table th:first-child,
       .jadwal-table td:first-child {
         width: 18px !important;
+        text-align: center !important;
       }
 
+      /* Kolom 2: Petugas */
       .jadwal-table th:nth-child(2),
       .jadwal-table td:nth-child(2) {
-        width: 92px !important;
+        width: 88px !important;
         text-align: left !important;
         padding-left: 3px !important;
+      }
+
+      /* Kolom rekap di bagian kanan (Pagi, Siang, Malam, HB, Total, Nominal Cair, Status Cair) */
+      .jadwal-table th:nth-last-child(8),
+      .jadwal-table td:nth-last-child(8),
+      .jadwal-table th:nth-last-child(7),
+      .jadwal-table td:nth-last-child(7),
+      .jadwal-table th:nth-last-child(6),
+      .jadwal-table td:nth-last-child(6),
+      .jadwal-table th:nth-last-child(5),
+      .jadwal-table td:nth-last-child(5) {
+        width: 19px !important;
+        text-align: center !important;
+      }
+
+      .jadwal-table th:nth-last-child(4),
+      .jadwal-table td:nth-last-child(4) {
+        width: 23px !important;
+        text-align: center !important;
+        font-weight: 700 !important;
+      }
+
+      .jadwal-table th:nth-last-child(3),
+      .jadwal-table td:nth-last-child(3) {
+        width: 55px !important;
+        text-align: right !important;
+        padding-right: 2px !important;
+        white-space: nowrap !important;
+        overflow-wrap: normal !important;
+      }
+
+      .jadwal-table th:nth-last-child(2),
+      .jadwal-table td:nth-last-child(2) {
+        width: 45px !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+        overflow-wrap: normal !important;
       }
 
       .jadwal-table tr {
@@ -124,6 +181,7 @@
       .sticky-col-petugas {
         position: static !important;
         left: auto !important;
+        box-shadow: none !important;
       }
     }
   </style>
@@ -131,7 +189,7 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen transition-colors">
 
   <!-- TOAST -->
-  <div id="toast" class="fixed top-4 right-4 z-50 max-w-sm hidden no-print">
+  <div id="toast" class="fixed top-3 right-3 left-3 sm:left-auto sm:top-4 sm:right-4 z-50 sm:max-w-sm hidden no-print">
     <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 border">
       <span id="toastIcon">ℹ️</span>
       <span id="toastMsg">Pesan</span>
@@ -140,9 +198,9 @@
 
   <!-- BENDAHARA LOGIN GATE -->
   <section id="bendaharaAuthGate" class="min-h-screen flex items-center justify-center p-4 no-print">
-    <form id="bendaharaLoginForm" onsubmit="handleBendaharaLogin(event)" class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
+    <form id="bendaharaLoginForm" onsubmit="handleBendaharaLogin(event)" class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white shadow-lg shadow-emerald-500/20">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white shadow-lg shadow-emerald-500/20 shrink-0">
           BND
         </div>
         <div>
@@ -165,7 +223,7 @@
   </section>
 
   <!-- MAIN BENDAHARA DASHBOARD -->
-  <section id="bendaharaDashboard" class="hidden w-full max-w-6xl mx-auto p-3 sm:p-6 space-y-5">
+  <section id="bendaharaDashboard" class="hidden w-full max-w-6xl mx-auto p-2.5 sm:p-6 space-y-4 sm:space-y-5">
 
     <!-- HEADER KHUSUS CETAK -->
     <div id="printHeaderBlock" class="print-only-header">
@@ -173,85 +231,85 @@
         Rekap Pencairan Uang Jaga Bulanan UGD — UPTD Puskesmas Sampanahan
       </div>
       <div id="printMetaLine" style="font-size: 8pt; margin-top: 2px;">
-        Periode: - | Tarif Pagi: Rp 0 | Siang: Rp 0 | Malam: Rp 0
+        Periode: - | Tarif Pagi: Rp 0 | Siang: Rp 0 | Malam: Rp 0 | Hari Besar: Rp 0
       </div>
     </div>
 
     <!-- TOP BAR -->
-    <header class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-slate-900 border border-slate-800 p-4 no-print">
+    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-2xl sm:rounded-3xl bg-slate-900 border border-slate-800 p-3.5 sm:p-4 no-print">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-white text-xs sm:text-sm">
           BND
         </div>
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-extrabold text-white truncate">Pencairan Uang Jaga Bulanan UGD</h1>
-            <span id="bendaharaVersionTag" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-mono font-bold">v1.4.0</span>
+            <h1 class="text-sm sm:text-lg font-extrabold text-white leading-snug">Pencairan Uang Jaga Bulanan UGD</h1>
+            <span id="bendaharaVersionTag" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-mono font-bold">v1.4.0</span>
           </div>
-          <p id="bendaharaSyncInfo" class="text-xs text-slate-400 truncate">Sinkron real-time Firebase (users, absensi & pencairan_jaga)</p>
+          <p id="bendaharaSyncInfo" class="text-[11px] sm:text-xs text-slate-400 truncate mt-0.5">Sinkron real-time Firebase (users, absensi & pencairan_jaga)</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button onclick="saveTarifAndPayoutNow()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
+        <button onclick="saveTarifAndPayoutNow()" class="px-3 py-2.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition text-center">
           💾 Simpan Tarif & Rekap
         </button>
-        <button onclick="exportPayoutCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
+        <button onclick="exportPayoutCSV()" class="px-3 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition text-center">
           ⬇️ Export CSV
         </button>
-        <button onclick="prepareAndPrint()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
+        <button onclick="prepareAndPrint()" class="px-3 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition text-center">
           🖨️ Cetak
         </button>
-        <button onclick="bendaharaLogout()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition">
+        <button onclick="bendaharaLogout()" class="px-3 py-2.5 sm:py-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-bold transition text-center">
           Keluar
         </button>
       </div>
     </header>
 
     <!-- KPI RINGKASAN PENCAIRAN -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-        <p class="text-xs text-slate-400 font-semibold">Total Shift Terabsen</p>
-        <p id="kpiTotalShiftBulan" class="text-lg sm:text-xl font-extrabold text-sky-400 mt-1">0 Shift</p>
-        <p id="kpiShiftDetail" class="text-[11px] text-slate-400 mt-0.5">P 0 • S 0 • M 0</p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 sm:p-4">
+        <p class="text-[11px] sm:text-xs text-slate-400 font-semibold">Total Shift Terabsen</p>
+        <p id="kpiTotalShiftBulan" class="text-base sm:text-xl font-extrabold text-sky-400 mt-1">0 Shift</p>
+        <p id="kpiShiftDetail" class="text-[11px] text-slate-400 mt-0.5">P 0 • S 0 • M 0 • HB 0</p>
       </div>
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-        <p class="text-xs text-slate-400 font-semibold">Total Dibagikan</p>
-        <p id="kpiTotalDibagikan" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1">Rp 0</p>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 sm:p-4">
+        <p class="text-[11px] sm:text-xs text-slate-400 font-semibold">Total Dibagikan</p>
+        <p id="kpiTotalDibagikan" class="text-base sm:text-xl font-extrabold text-emerald-400 mt-1">Rp 0</p>
         <p id="kpiPetugasAktif" class="text-[11px] text-slate-400 mt-0.5">0 petugas jaga</p>
       </div>
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-        <p class="text-xs text-slate-400 font-semibold">Status Pencairan</p>
-        <p id="kpiPeriodeLabel" class="text-lg sm:text-xl font-extrabold text-amber-400 mt-1">Periode -</p>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3.5 sm:p-4">
+        <p class="text-[11px] sm:text-xs text-slate-400 font-semibold">Status Pencairan</p>
+        <p id="kpiPeriodeLabel" class="text-base sm:text-xl font-extrabold text-amber-400 mt-1">Periode -</p>
         <p id="kpiStatusCairSummary" class="text-[11px] text-slate-400 mt-0.5">0 cair • 0 belum cair</p>
       </div>
     </div>
 
     <!-- PANEL PENGATURAN PERIODE & FORMULA PEMBAGIAN -->
-    <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4 no-print">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="rounded-2xl sm:rounded-3xl bg-slate-900 border border-slate-800 p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-sm font-extrabold text-white">Pengaturan Bulan & Skema Pembagian Uang Jaga</h2>
+            <h2 class="text-xs sm:text-sm font-extrabold text-white">Pengaturan Bulan & Skema Pembagian Uang Jaga</h2>
             <span id="badgeModePembagian" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">
-              Tarif per Shift
+              Tarif per Shift + Hari Besar
             </span>
           </div>
-          <p id="catatanModePembagian" class="text-xs text-slate-400 mt-0.5">
-            Nominal dihitung dari akumulasi tarif per shift masing-masing petugas.
+          <p id="catatanModePembagian" class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+            Nominal dihitung dari akumulasi tarif per shift masing-masing petugas, dengan tarif khusus pada tanggal hari besar.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="saveTarifAndPayoutNow()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
+          <button onclick="saveTarifAndPayoutNow()" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition text-center">
             💾 Simpan Tarif
           </button>
-          <button onclick="markAllPaid(true)" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold transition">
+          <button onclick="markAllPaid(true)" class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold transition text-center">
             ✅ Tandai Semua Cair
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3">
         <div>
           <label class="block text-[11px] font-bold text-slate-400 mb-1">Bulan Pencairan</label>
           <input id="bulanPencairan" type="month" onchange="onBulanPencairanChange()"
@@ -275,44 +333,72 @@
           <input id="tarifMalamInput" type="number" min="0" step="1000" value="125000" oninput="onTarifOrConfigChanged()"
             class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-indigo-300" />
         </div>
+
+        <div>
+          <label class="block text-[11px] font-bold text-rose-300 mb-1">Tarif Hari Besar / Shift (Rp)</label>
+          <input id="tarifHariBesarInput" type="number" min="0" step="1000" value="150000" oninput="onTarifOrConfigChanged()"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-rose-500/40 text-xs font-mono font-bold text-rose-300" />
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div class="flex flex-wrap items-center gap-2">
+      <!-- PENGATURAN TANGGAL HARI BESAR -->
+      <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3 space-y-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-extrabold text-rose-300">Tanggal Hari Besar pada Bulan Terpilih</p>
+            <p class="text-[11px] text-slate-400">Absensi di tanggal hari besar memakai Tarif Hari Besar dan ditandai <span class="font-mono font-bold text-rose-300">HB</span>.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="inputTanggalHariBesar" type="date"
+              class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono text-white" />
+            <button type="button" onclick="addHolidayDate()"
+              class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shrink-0">
+              + Tambah
+            </button>
+          </div>
+        </div>
+        <div id="holidayChipsContainer" class="flex flex-wrap items-center gap-1.5 min-h-[28px]">
+          <span class="text-[11px] text-slate-500">Belum ada tanggal hari besar diatur untuk bulan ini.</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+        <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           <select id="filterProfesiBendahara" onchange="recalculatePayout()"
-            class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white">
+            class="w-full sm:w-auto px-3 py-2.5 sm:py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white">
             <option value="ALL">Semua Profesi</option>
             <option value="Perawat UGD">Perawat UGD</option>
             <option value="Bidan Jaga">Bidan Jaga</option>
           </select>
           <input id="cariPetugasBendahara" type="text" oninput="recalculatePayout()" placeholder="Cari nama / ID unik..."
-            class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white w-48 sm:w-60" />
+            class="w-full sm:w-60 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white" />
         </div>
 
-        <button onclick="applyEqualTarifAllShifts()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">
+        <button onclick="applyEqualTarifAllShifts()" class="w-full sm:w-auto px-3 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 text-center">
           Samakan Tarif Semua Shift (Rp 100.000)
         </button>
       </div>
     </div>
 
     <!-- TABEL MATRIKS JADWAL & REKAP UANG JAGA PER TANGGAL -->
-    <div class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+    <div class="rounded-2xl sm:rounded-3xl bg-slate-900 border border-slate-800 p-3.5 sm:p-5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800">
         <div>
-          <h3 class="text-sm font-extrabold text-white">Matriks Jadwal & Rekap Uang Jaga Per Tanggal</h3>
-          <p id="payoutTableSubtitle" class="text-xs text-slate-400">Otomatis tersinkron dari data absensi masuk bulanan</p>
+          <h3 class="text-xs sm:text-sm font-extrabold text-white">Matriks Jadwal & Rekap Uang Jaga Per Tanggal</h3>
+          <p id="payoutTableSubtitle" class="text-[11px] sm:text-xs text-slate-400">Otomatis tersinkron dari data absensi masuk bulanan</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 no-print">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 no-print">
           <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">P = Pagi</span>
           <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-mono font-bold">S = Siang</span>
           <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-[10px] font-mono font-bold">M = Malam</span>
+          <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-mono font-bold">HB = Hari Besar</span>
           <span id="payoutCountBadge" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">
             0 Petugas
           </span>
         </div>
       </div>
 
-      <div class="overflow-x-auto rounded-2xl border border-slate-700 bg-slate-950/60">
+      <div class="overflow-x-auto rounded-2xl border border-slate-700 bg-slate-950/60 -mx-1 sm:mx-0">
         <table id="jadwalMatrixTable" class="jadwal-table text-left text-xs">
           <thead id="jadwalMatrixHead">
             <tr class="bg-slate-800 text-slate-100 font-extrabold uppercase tracking-wider text-[11px]">
@@ -321,6 +407,7 @@
               <th class="py-2.5 px-2 text-center">Pagi</th>
               <th class="py-2.5 px-2 text-center">Siang</th>
               <th class="py-2.5 px-2 text-center">Malam</th>
+              <th class="py-2.5 px-2 text-center">HB</th>
               <th class="py-2.5 px-2 text-center">Total Shift</th>
               <th class="py-2.5 px-3 text-right">Nominal Cair</th>
               <th class="py-2.5 px-3 text-center">Status Cair</th>
@@ -328,7 +415,7 @@
             </tr>
           </thead>
           <tbody id="payoutTableBody" class="divide-y divide-slate-800 text-slate-200">
-            <tr><td colspan="9" class="py-6 text-center text-slate-400">Memuat data rekap absensi...</td></tr>
+            <tr><td colspan="10" class="py-6 text-center text-slate-400">Memuat data rekap absensi...</td></tr>
           </tbody>
         </table>
       </div>
@@ -361,7 +448,9 @@
     const DEFAULT_CONFIG = {
       tarif_pagi: 100000,
       tarif_siang: 100000,
-      tarif_malam: 125000
+      tarif_malam: 125000,
+      tarif_hari_besar: 150000,
+      tanggal_hari_besar: []
     };
 
     const app = initializeApp(firebaseConfig);
@@ -371,6 +460,7 @@
     let attendanceList = [];
     let payoutRowsCache = [];
     let paidStatusMap = {};
+    let holidayDatesByMonth = {};
     let loadedFirestoreMonth = "";
     let lastKnownSystemYM = getCurrentYearMonth();
     let userManuallyPickedMonth = false;
@@ -435,6 +525,12 @@
       return null;
     }
 
+    function getNormalizedYMD(rawDate) {
+      const parts = normalizeDateParts(rawDate);
+      if (!parts) return "";
+      return `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
+    }
+
     function getNormalizedYM(rawDate) {
       const parts = normalizeDateParts(rawDate);
       if (!parts) return "";
@@ -457,17 +553,87 @@
       return hariSingkat[d.getDay()] || "";
     }
 
+    function getMonthHolidays(bulan) {
+      const arr = holidayDatesByMonth[bulan];
+      return Array.isArray(arr) ? arr : [];
+    }
+
+    function setMonthHolidays(bulan, list) {
+      const cleaned = Array.from(new Set(
+        (Array.isArray(list) ? list : [])
+          .map((item) => {
+            const s = String(item || "").trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const dayNum = Number(s);
+            if (dayNum >= 1 && dayNum <= getDaysInYearMonth(bulan)) {
+              return `${bulan}-${String(dayNum).padStart(2, "0")}`;
+            }
+            return "";
+          })
+          .filter((ymd) => ymd.startsWith(`${bulan}-`))
+      )).sort();
+      holidayDatesByMonth[bulan] = cleaned;
+      renderHolidayChips(bulan);
+      return cleaned;
+    }
+
+    function renderHolidayChips(bulan) {
+      const container = document.getElementById("holidayChipsContainer");
+      if (!container) return;
+      const list = getMonthHolidays(bulan);
+      if (!list.length) {
+        container.innerHTML = `<span class="text-[11px] text-slate-500">Belum ada tanggal hari besar diatur untuk bulan ${bulan}.</span>`;
+        return;
+      }
+      container.innerHTML = list.map((ymd) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-500/15 text-rose-200 border border-rose-500/30 text-[11px] font-mono font-bold">
+          <span>${ymd}</span>
+          <button type="button" onclick="removeHolidayDate('${ymd}')" class="text-rose-300 hover:text-white font-extrabold leading-none">×</button>
+        </span>
+      `).join("");
+    }
+
+    window.addHolidayDate = function () {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      const input = document.getElementById("inputTanggalHariBesar");
+      let val = (input?.value || "").trim();
+      if (!val) {
+        showToast("Pilih tanggal hari besar terlebih dahulu.", "warning");
+        return;
+      }
+      if (!val.startsWith(`${bulan}-`)) {
+        const dayPart = val.split("-")[2];
+        if (dayPart) {
+          val = `${bulan}-${dayPart}`;
+        }
+      }
+      const nextList = setMonthHolidays(bulan, [...getMonthHolidays(bulan), val]);
+      if (input) input.value = "";
+      saveLocalConfig();
+      recalculatePayout();
+      showToast(`Tanggal hari besar (${val}) ditambahkan (${nextList.length} hari).`, "success");
+    };
+
+    window.removeHolidayDate = function (ymd) {
+      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      setMonthHolidays(bulan, getMonthHolidays(bulan).filter((d) => d !== ymd));
+      saveLocalConfig();
+      recalculatePayout();
+      showToast(`Tanggal hari besar ${ymd} dihapus.`, "info");
+    };
+
     function updatePrintHeaderInfo() {
       const bulan = document.getElementById("bulanPencairan")?.value || getCurrentYearMonth();
       const tarifPagi = Math.max(0, Number(document.getElementById("tarifPagiInput")?.value || 0));
       const tarifSiang = Math.max(0, Number(document.getElementById("tarifSiangInput")?.value || 0));
       const tarifMalam = Math.max(0, Number(document.getElementById("tarifMalamInput")?.value || 0));
+      const tarifHb = Math.max(0, Number(document.getElementById("tarifHariBesarInput")?.value || 0));
       const totalDibagikan = payoutRowsCache.reduce((sum, r) => sum + r.nominal, 0);
 
       const metaEl = document.getElementById("printMetaLine");
       if (metaEl) {
         metaEl.textContent =
-          `Periode: ${bulan} | Tarif Pagi: ${formatRupiah(tarifPagi)} | Siang: ${formatRupiah(tarifSiang)} | Malam: ${formatRupiah(tarifMalam)} | Total: ${formatRupiah(totalDibagikan)}`;
+          `Periode: ${bulan} | Tarif Pagi: ${formatRupiah(tarifPagi)} | Siang: ${formatRupiah(tarifSiang)} | Malam: ${formatRupiah(tarifMalam)} | Hari Besar: ${formatRupiah(tarifHb)} | Total: ${formatRupiah(totalDibagikan)}`;
       }
     }
 
@@ -513,17 +679,20 @@
         return {
           tarif_pagi: Number.isFinite(Number(parsed.tarif_pagi)) ? Number(parsed.tarif_pagi) : DEFAULT_CONFIG.tarif_pagi,
           tarif_siang: Number.isFinite(Number(parsed.tarif_siang)) ? Number(parsed.tarif_siang) : DEFAULT_CONFIG.tarif_siang,
-          tarif_malam: Number.isFinite(Number(parsed.tarif_malam)) ? Number(parsed.tarif_malam) : DEFAULT_CONFIG.tarif_malam
+          tarif_malam: Number.isFinite(Number(parsed.tarif_malam)) ? Number(parsed.tarif_malam) : DEFAULT_CONFIG.tarif_malam,
+          tarif_hari_besar: Number.isFinite(Number(parsed.tarif_hari_besar)) ? Number(parsed.tarif_hari_besar) : DEFAULT_CONFIG.tarif_hari_besar,
+          tanggal_hari_besar: Array.isArray(parsed.tanggal_hari_besar) ? parsed.tanggal_hari_besar : []
         };
       } catch (_) {
         return { ...DEFAULT_CONFIG };
       }
     }
 
-    function applyConfigToInputs(cfg) {
+    function applyConfigToInputs(cfg, bulan = "") {
       const pagiEl = document.getElementById("tarifPagiInput");
       const siangEl = document.getElementById("tarifSiangInput");
       const malamEl = document.getElementById("tarifMalamInput");
+      const hbEl = document.getElementById("tarifHariBesarInput");
 
       if (pagiEl && document.activeElement !== pagiEl && typeof cfg.tarif_pagi === "number") {
         pagiEl.value = cfg.tarif_pagi;
@@ -534,13 +703,25 @@
       if (malamEl && document.activeElement !== malamEl && typeof cfg.tarif_malam === "number") {
         malamEl.value = cfg.tarif_malam;
       }
+      if (hbEl && document.activeElement !== hbEl && typeof cfg.tarif_hari_besar === "number") {
+        hbEl.value = cfg.tarif_hari_besar;
+      }
+      const activeMonth = bulan || document.getElementById("bulanPencairan")?.value || getCurrentYearMonth();
+      if (Array.isArray(cfg.tanggal_hari_besar)) {
+        setMonthHolidays(activeMonth, cfg.tanggal_hari_besar);
+      } else {
+        renderHolidayChips(activeMonth);
+      }
     }
 
     function saveLocalConfig() {
+      const bulan = document.getElementById("bulanPencairan")?.value || getCurrentYearMonth();
       const cfg = {
         tarif_pagi: Math.max(0, Number(document.getElementById("tarifPagiInput").value || 0)),
         tarif_siang: Math.max(0, Number(document.getElementById("tarifSiangInput").value || 0)),
-        tarif_malam: Math.max(0, Number(document.getElementById("tarifMalamInput").value || 0))
+        tarif_malam: Math.max(0, Number(document.getElementById("tarifMalamInput").value || 0)),
+        tarif_hari_besar: Math.max(0, Number(document.getElementById("tarifHariBesarInput").value || 0)),
+        tanggal_hari_besar: getMonthHolidays(bulan)
       };
       localStorage.setItem(BENDAHARA_TARIF_KEY, JSON.stringify(cfg));
       return cfg;
@@ -598,8 +779,6 @@
       if (verTag) verTag.textContent = formatVersionTag(LOCAL_APP_VERSION);
 
       const localCfg = loadSavedLocalConfig();
-      applyConfigToInputs(localCfg);
-
       const currentYM = getCurrentYearMonth();
       lastKnownSystemYM = currentYM;
       const bulanInput = document.getElementById("bulanPencairan");
@@ -607,10 +786,12 @@
         bulanInput.value = currentYM;
         userManuallyPickedMonth = false;
       }
+      const activeMonth = bulanInput.value || currentYM;
+      applyConfigToInputs(localCfg, activeMonth);
 
       startPeriodWatcher();
       subscribeBendaharaStreams();
-      subscribeMonthPayoutDoc(bulanInput.value || currentYM);
+      subscribeMonthPayoutDoc(activeMonth);
       recalculatePayout();
     }
 
@@ -622,6 +803,7 @@
       }
       userManuallyPickedMonth = bulan !== getCurrentYearMonth();
       loadedFirestoreMonth = "";
+      renderHolidayChips(bulan);
       subscribeMonthPayoutDoc(bulan);
       recalculatePayout();
     };
@@ -635,6 +817,7 @@
       if (unsubMonthPayout) unsubMonthPayout();
       unsubMonthPayout = onSnapshot(doc(db, "pencairan_jaga", bulan), (snap) => {
         if (!snap.exists()) {
+          renderHolidayChips(bulan);
           recalculatePayout();
           return;
         }
@@ -645,12 +828,14 @@
         const mergedCfg = {
           tarif_pagi: typeof data.tarif_pagi === "number" ? data.tarif_pagi : loadSavedLocalConfig().tarif_pagi,
           tarif_siang: typeof data.tarif_siang === "number" ? data.tarif_siang : loadSavedLocalConfig().tarif_siang,
-          tarif_malam: typeof data.tarif_malam === "number" ? data.tarif_malam : loadSavedLocalConfig().tarif_malam
+          tarif_malam: typeof data.tarif_malam === "number" ? data.tarif_malam : loadSavedLocalConfig().tarif_malam,
+          tarif_hari_besar: typeof data.tarif_hari_besar === "number" ? data.tarif_hari_besar : loadSavedLocalConfig().tarif_hari_besar,
+          tanggal_hari_besar: Array.isArray(data.tanggal_hari_besar) ? data.tanggal_hari_besar : getMonthHolidays(bulan)
         };
 
         if (isFirstLoadForMonth) {
           localStorage.setItem(BENDAHARA_TARIF_KEY, JSON.stringify(mergedCfg));
-          applyConfigToInputs(mergedCfg);
+          applyConfigToInputs(mergedCfg, bulan);
         }
 
         if (Array.isArray(data.rincian)) {
@@ -695,7 +880,7 @@
       document.getElementById("tarifMalamInput").value = 100000;
       saveLocalConfig();
       recalculatePayout();
-      showToast("Tarif semua shift diatur ke Rp 100.000 & tersimpan.", "info");
+      showToast("Tarif semua shift reguler diatur ke Rp 100.000 & tersimpan.", "info");
     };
 
     window.saveTarifAndPayoutNow = async function () {
@@ -734,6 +919,8 @@
       const tarifPagi = Math.max(0, Number(document.getElementById("tarifPagiInput").value || 0));
       const tarifSiang = Math.max(0, Number(document.getElementById("tarifSiangInput").value || 0));
       const tarifMalam = Math.max(0, Number(document.getElementById("tarifMalamInput").value || 0));
+      const tarifHariBesar = Math.max(0, Number(document.getElementById("tarifHariBesarInput")?.value || 0));
+      const holidaySet = new Set(getMonthHolidays(bulan));
       const profFilter = document.getElementById("filterProfesiBendahara").value;
       const searchQ = document.getElementById("cariPetugasBendahara").value.trim().toLowerCase();
 
@@ -750,6 +937,7 @@
           pagi: 0,
           siang: 0,
           malam: 0,
+          hb: 0,
           total_shift: 0,
           nominal: 0,
           is_cair: false,
@@ -760,6 +948,7 @@
       let bulanPagi = 0;
       let bulanSiang = 0;
       let bulanMalam = 0;
+      let bulanHb = 0;
 
       monthLogs.forEach((log) => {
         const id = log.id_unik || log.nama;
@@ -773,6 +962,7 @@
             pagi: 0,
             siang: 0,
             malam: 0,
+            hb: 0,
             total_shift: 0,
             nominal: 0,
             is_cair: false,
@@ -782,24 +972,36 @@
         const entry = map.get(id);
         const dateParts = normalizeDateParts(log.tanggal_shift);
         const dayNum = dateParts ? dateParts.day : 0;
+        const ymd = getNormalizedYMD(log.tanggal_shift);
+        const isHoliday = Boolean(ymd && holidaySet.has(ymd));
         const shiftKode = log.shift === "Pagi" ? "P" : log.shift === "Siang" ? "S" : log.shift === "Malam" ? "M" : (log.shift || "");
 
         if (dayNum >= 1 && dayNum <= daysInMonth && shiftKode) {
-          if (!entry.byDay[dayNum]) entry.byDay[dayNum] = [];
-          if (!entry.byDay[dayNum].includes(shiftKode)) {
-            entry.byDay[dayNum].push(shiftKode);
+          if (!entry.byDay[dayNum]) entry.byDay[dayNum] = { codes: [], isHoliday };
+          entry.byDay[dayNum].isHoliday = isHoliday;
+          if (!entry.byDay[dayNum].codes.includes(shiftKode)) {
+            entry.byDay[dayNum].codes.push(shiftKode);
           }
         }
 
-        if (log.shift === "Pagi") {
+        if (isHoliday) {
+          entry.hb++;
+          bulanHb++;
+          entry.nominal += tarifHariBesar;
+        } else if (log.shift === "Pagi") {
           entry.pagi++;
           bulanPagi++;
+          entry.nominal += tarifPagi;
         } else if (log.shift === "Siang") {
           entry.siang++;
           bulanSiang++;
+          entry.nominal += tarifSiang;
         } else if (log.shift === "Malam") {
           entry.malam++;
           bulanMalam++;
+          entry.nominal += tarifMalam;
+        } else {
+          entry.nominal += tarifPagi;
         }
         entry.total_shift++;
       });
@@ -814,7 +1016,6 @@
       });
 
       rows.forEach((r) => {
-        r.nominal = (r.pagi * tarifPagi) + (r.siang * tarifSiang) + (r.malam * tarifMalam);
         r.is_cair = Boolean(paidStatusMap[`${bulan}_${r.id_unik}`]);
       });
 
@@ -825,47 +1026,52 @@
       const cairCount = rows.filter((r) => r.is_cair && r.total_shift > 0).length;
       const activeStaffCount = rows.filter((r) => r.total_shift > 0).length;
 
-      document.getElementById("badgeModePembagian").textContent = "Tarif per Shift";
+      document.getElementById("badgeModePembagian").textContent = "Tarif per Shift + Hari Besar";
       document.getElementById("catatanModePembagian").textContent =
-        "Nominal dihitung dari akumulasi tarif per shift (Pagi, Siang, Malam) masing-masing petugas.";
+        "Shift pada tanggal hari besar memakai Tarif Hari Besar; shift di tanggal biasa memakai tarif Pagi/Siang/Malam.";
 
       document.getElementById("kpiPeriodeLabel").textContent = `Bulan ${bulan}`;
-      document.getElementById("kpiTotalShiftBulan").textContent = `${bulanPagi + bulanSiang + bulanMalam} Shift`;
-      document.getElementById("kpiShiftDetail").textContent = `P ${bulanPagi} • S ${bulanSiang} • M ${bulanMalam}`;
+      document.getElementById("kpiTotalShiftBulan").textContent = `${bulanPagi + bulanSiang + bulanMalam + bulanHb} Shift`;
+      document.getElementById("kpiShiftDetail").textContent = `P ${bulanPagi} • S ${bulanSiang} • M ${bulanMalam} • HB ${bulanHb}`;
       document.getElementById("kpiTotalDibagikan").textContent = formatRupiah(totalDibagikan);
       document.getElementById("kpiPetugasAktif").textContent = `${activeStaffCount} petugas ber-shift`;
       document.getElementById("kpiStatusCairSummary").textContent = `${cairCount} cair • ${Math.max(0, activeStaffCount - cairCount)} belum cair`;
 
       document.getElementById("payoutCountBadge").textContent = `${rows.length} Petugas`;
       document.getElementById("payoutTableSubtitle").textContent =
-        `Jadwal Tanggal 1–${daysInMonth} (${bulan}) • Mode: Tarif per Shift`;
+        `Jadwal Tanggal 1–${daysInMonth} (${bulan}) • Hari Besar: ${holidaySet.size} tgl`;
 
       const thead = document.getElementById("jadwalMatrixHead");
       const dayThs = Array.from({ length: daysInMonth }, (_, i) => {
         const d = i + 1;
         const h = getDayInitial(bulan, d);
-        return `<th class="py-1.5 px-1 text-center w-9 min-w-[36px]">
-          <div class="font-mono font-extrabold text-white text-[11px]">${String(d).padStart(2, "0")}</div>
-          <div class="text-[9px] font-semibold text-slate-400 leading-none mt-0.5">${h}</div>
+        const ymd = `${bulan}-${String(d).padStart(2, "0")}`;
+        const isHb = holidaySet.has(ymd);
+        const thBg = isHb ? "bg-rose-950/80 border-rose-500/40" : "";
+        const dayColor = isHb ? "text-rose-300" : "text-white";
+        return `<th class="py-1.5 px-1 text-center w-8 sm:w-9 min-w-[32px] sm:min-w-[36px] ${thBg}">
+          <div class="font-mono font-extrabold ${dayColor} text-[10px] sm:text-[11px]">${String(d).padStart(2, "0")}</div>
+          <div class="text-[9px] font-semibold text-slate-400 leading-none mt-0.5">${isHb ? "HB" : h}</div>
         </th>`;
       }).join("");
 
       thead.innerHTML = `
-        <tr class="bg-slate-800 text-slate-100 font-extrabold uppercase tracking-wider text-[11px]">
-          <th class="py-2 px-2 text-center w-11 min-w-[44px] sticky-col-no bg-slate-800">No</th>
-          <th class="py-2 px-3 min-w-[185px] sticky-col-petugas bg-slate-800">Petugas</th>
+        <tr class="bg-slate-800 text-slate-100 font-extrabold uppercase tracking-wider text-[10px] sm:text-[11px]">
+          <th class="py-2 px-1.5 sm:px-2 text-center sticky-col-no bg-slate-800">No</th>
+          <th class="py-2 px-2 sm:px-3 sticky-col-petugas bg-slate-800">Petugas</th>
           ${dayThs}
-          <th class="py-2 px-2 text-center text-amber-300 w-12 min-w-[46px] bg-slate-800/95">Pagi</th>
-          <th class="py-2 px-2 text-center text-sky-300 w-12 min-w-[46px] bg-slate-800/95">Siang</th>
-          <th class="py-2 px-2 text-center text-indigo-300 w-12 min-w-[48px] bg-slate-800/95">Malam</th>
-          <th class="py-2 px-2 text-center text-white w-14 min-w-[54px] bg-slate-800">Total</th>
-          <th class="py-2 px-3 text-right min-w-[125px] bg-slate-800/95">Nominal Cair</th>
-          <th class="py-2 px-3 text-center min-w-[115px] bg-slate-800/95">Status Cair</th>
-          <th class="py-2 px-3 text-center no-print min-w-[95px] bg-slate-800/95">Aksi</th>
+          <th class="py-2 px-1.5 sm:px-2 text-center text-amber-300 w-11 sm:w-12 min-w-[42px] sm:min-w-[46px] bg-slate-800/95">Pagi</th>
+          <th class="py-2 px-1.5 sm:px-2 text-center text-sky-300 w-11 sm:w-12 min-w-[42px] sm:min-w-[46px] bg-slate-800/95">Siang</th>
+          <th class="py-2 px-1.5 sm:px-2 text-center text-indigo-300 w-11 sm:w-12 min-w-[44px] sm:min-w-[48px] bg-slate-800/95">Malam</th>
+          <th class="py-2 px-1.5 sm:px-2 text-center text-rose-300 w-11 sm:w-12 min-w-[40px] sm:min-w-[44px] bg-slate-800/95">HB</th>
+          <th class="py-2 px-1.5 sm:px-2 text-center text-white w-12 sm:w-14 min-w-[48px] sm:min-w-[54px] bg-slate-800">Total</th>
+          <th class="py-2 px-2.5 sm:px-3 text-right min-w-[112px] sm:min-w-[125px] bg-slate-800/95">Nominal Cair</th>
+          <th class="py-2 px-2.5 sm:px-3 text-center min-w-[104px] sm:min-w-[115px] bg-slate-800/95">Status Cair</th>
+          <th class="py-2 px-2.5 sm:px-3 text-center no-print min-w-[88px] sm:min-w-[95px] bg-slate-800/95">Aksi</th>
         </tr>
       `;
 
-      const totalCols = 2 + daysInMonth + 7;
+      const totalCols = 2 + daysInMonth + 8;
       const tbody = document.getElementById("payoutTableBody");
       if (rows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="${totalCols}" class="py-6 text-center text-slate-400">Belum ada data petugas atau absensi pada bulan ${bulan}.</td></tr>`;
@@ -876,35 +1082,38 @@
       tbody.innerHTML = rows.map((r, idx) => {
         const dayCells = Array.from({ length: daysInMonth }, (_, i) => {
           const d = i + 1;
-          const codes = r.byDay[d] || [];
-          if (!codes.length) {
+          const cell = r.byDay[d];
+          if (!cell || !cell.codes.length) {
             return `<td class="py-2 px-1 text-center text-slate-600 font-mono text-[10px]">·</td>`;
           }
-          const label = codes.join("/");
-          const primary = codes[0];
-          const cls = primary === "P"
-            ? "bg-amber-500/20 text-amber-300 font-extrabold"
-            : primary === "S"
-              ? "bg-sky-500/20 text-sky-300 font-extrabold"
-              : "bg-indigo-500/20 text-indigo-300 font-extrabold";
-          return `<td class="py-2 px-1 text-center font-mono text-[11px] ${cls}">${label}</td>`;
+          const label = cell.codes.join("/");
+          const primary = cell.codes[0];
+          const cls = cell.isHoliday
+            ? "bg-rose-500/20 text-rose-300 font-extrabold"
+            : primary === "P"
+              ? "bg-amber-500/20 text-amber-300 font-extrabold"
+              : primary === "S"
+                ? "bg-sky-500/20 text-sky-300 font-extrabold"
+                : "bg-indigo-500/20 text-indigo-300 font-extrabold";
+          return `<td class="py-2 px-1 text-center font-mono text-[10px] sm:text-[11px] ${cls}">${label}</td>`;
         }).join("");
 
         return `
           <tr class="hover:bg-slate-800/35 align-middle">
-            <td class="py-2 px-2 text-center font-mono font-bold text-slate-400 sticky-col-no bg-slate-900">${idx + 1}</td>
-            <td class="py-2 px-3 sticky-col-petugas bg-slate-900">
-              <p class="font-bold text-white leading-tight">${r.nama}</p>
-              <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5">${r.id_unik} • <span class="font-sans">${r.profesi}</span></p>
+            <td class="py-2 px-1.5 sm:px-2 text-center font-mono font-bold text-slate-400 sticky-col-no bg-slate-900">${idx + 1}</td>
+            <td class="py-2 px-2 sm:px-3 sticky-col-petugas bg-slate-900">
+              <p class="font-bold text-white leading-tight truncate">${r.nama}</p>
+              <p class="text-[9px] sm:text-[10px] text-slate-400 font-mono leading-tight mt-0.5 truncate">${r.id_unik} • <span class="font-sans">${r.profesi}</span></p>
             </td>
             ${dayCells}
-            <td class="py-2 px-2 text-center font-mono font-bold text-amber-400">${r.pagi}</td>
-            <td class="py-2 px-2 text-center font-mono font-bold text-sky-400">${r.siang}</td>
-            <td class="py-2 px-2 text-center font-mono font-bold text-indigo-400">${r.malam}</td>
-            <td class="py-2 px-2 text-center font-mono font-extrabold text-white bg-slate-800/40">${r.total_shift}</td>
-            <td class="py-2 px-3 text-right font-mono font-extrabold text-emerald-400 whitespace-nowrap">${formatRupiah(r.nominal)}</td>
-            <td class="py-2 px-3 text-center whitespace-nowrap">
-              <button onclick="togglePaidStatus('${r.id_unik}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${
+            <td class="py-2 px-1.5 sm:px-2 text-center font-mono font-bold text-amber-400">${r.pagi}</td>
+            <td class="py-2 px-1.5 sm:px-2 text-center font-mono font-bold text-sky-400">${r.siang}</td>
+            <td class="py-2 px-1.5 sm:px-2 text-center font-mono font-bold text-indigo-400">${r.malam}</td>
+            <td class="py-2 px-1.5 sm:px-2 text-center font-mono font-bold text-rose-400">${r.hb}</td>
+            <td class="py-2 px-1.5 sm:px-2 text-center font-mono font-extrabold text-white bg-slate-800/40">${r.total_shift}</td>
+            <td class="py-2 px-2.5 sm:px-3 text-right font-mono font-extrabold text-emerald-400 whitespace-nowrap">${formatRupiah(r.nominal)}</td>
+            <td class="py-2 px-2.5 sm:px-3 text-center whitespace-nowrap">
+              <button onclick="togglePaidStatus('${r.id_unik}')" class="px-2.5 py-1.5 sm:py-1 rounded-xl text-[11px] font-bold transition ${
                 r.is_cair
                   ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
                   : "bg-amber-500/15 text-amber-300 border border-amber-500/25"
@@ -912,8 +1121,8 @@
                 ${r.is_cair ? "✅ Cair" : "⏳ Belum Cair"}
               </button>
             </td>
-            <td class="py-2 px-3 text-center no-print whitespace-nowrap">
-              <button onclick="sendPayoutSlipWa('${r.id_unik}')" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-[11px] border border-slate-700 transition">
+            <td class="py-2 px-2.5 sm:px-3 text-center no-print whitespace-nowrap">
+              <button onclick="sendPayoutSlipWa('${r.id_unik}')" class="px-2.5 py-1.5 sm:py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold text-[11px] border border-slate-700 transition">
                 Kirim WA
               </button>
             </td>
@@ -936,7 +1145,7 @@
       const pesan =
         `Rincian Uang Jaga UGD (${bulan})\n` +
         `Nama: ${row.nama} (${row.id_unik})\n` +
-        `Shift: Pagi ${row.pagi} | Siang ${row.siang} | Malam ${row.malam} (Total: ${row.total_shift})\n` +
+        `Shift: Pagi ${row.pagi} | Siang ${row.siang} | Malam ${row.malam} | Hari Besar ${row.hb} (Total: ${row.total_shift})\n` +
         `Nominal: *${formatRupiah(row.nominal)}*\n` +
         `Status: *${row.is_cair ? "SUDAH CAIR" : "PROSES PENCAIRAN"}*`;
 
@@ -952,6 +1161,7 @@
             no_wa: row.no_wa,
             bulan,
             total_shift: row.total_shift,
+            hb_shift: row.hb,
             nominal: row.nominal,
             message: pesan
           })
@@ -971,10 +1181,12 @@
       try {
         await setDoc(doc(db, "pencairan_jaga", bulan), {
           bulan,
-          mode_pembagian: "tarif_shift",
+          mode_pembagian: "tarif_shift_hari_besar",
           tarif_pagi: cfg.tarif_pagi,
           tarif_siang: cfg.tarif_siang,
           tarif_malam: cfg.tarif_malam,
+          tarif_hari_besar: cfg.tarif_hari_besar,
+          tanggal_hari_besar: cfg.tanggal_hari_besar,
           total_dibagikan: totalDibagikan,
           rincian: payoutRowsCache.map((r) => ({
             id_unik: r.id_unik,
@@ -983,6 +1195,7 @@
             pagi: r.pagi,
             siang: r.siang,
             malam: r.malam,
+            hb: r.hb,
             total_shift: r.total_shift,
             nominal: r.nominal,
             is_cair: r.is_cair
@@ -1004,7 +1217,7 @@
         showToast("Tidak ada data pencairan untuk di-export.", "warning");
         return;
       }
-      const headers = ["bulan", "id_unik", "nama", "profesi", "pagi", "siang", "malam", "total_shift", "nominal", "status_cair"];
+      const headers = ["bulan", "id_unik", "nama", "profesi", "pagi", "siang", "malam", "hari_besar", "total_shift", "nominal", "status_cair"];
       const lines = [
         headers.join(","),
         ...payoutRowsCache.map((r) => [
@@ -1015,6 +1228,7 @@
           r.pagi,
           r.siang,
           r.malam,
+          r.hb,
           r.total_shift,
           r.nominal,
           r.is_cair ? "CAIR" : "BELUM_CAIR"

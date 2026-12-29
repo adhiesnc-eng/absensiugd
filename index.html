@@ -81,12 +81,12 @@
           UGD
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5 min-w-0">
+          <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
             <h1 class="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900 dark:text-white truncate">Absensi Jaga UGD</h1>
             <span id="appVersionBadge" class="shrink-0 px-1.5 py-0.5 rounded-md bg-teal-500/15 text-teal-600 dark:text-cyan-300 text-[10px] font-mono font-bold">v1.1.0</span>
             <button id="licenseStatusBadge" type="button" onclick="openLicenseModal()"
               class="shrink-0 px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold transition">
-              Lisensi: Cek...
+              Lisensi: Lokal/Offline
             </button>
           </div>
           <p id="liveClockHeader" class="text-[10px] sm:text-[11px] font-medium text-teal-600 dark:text-cyan-400 truncate">Memuat waktu...</p>
@@ -111,6 +111,23 @@
       </div>
     </header>
 
+    <!-- STATUS KONEKTIVITAS & ANTREAN OFFLINE BAR -->
+    <div id="offlineSyncBar" class="w-full px-3 sm:px-5 pt-2">
+      <div id="connectivityCard" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center justify-between gap-2 text-[11px] shadow-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="netStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="netStatusLabel" class="font-extrabold text-slate-800 dark:text-slate-200 shrink-0">Online</span>
+          <span class="text-slate-400">•</span>
+          <span id="pendingQueueLabel" class="font-mono font-bold text-amber-600 dark:text-amber-300 truncate">Antrean: 0</span>
+        </div>
+        <button id="btnSyncNow" type="button" onclick="syncPendingQueueNow()"
+          class="shrink-0 px-2.5 py-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-extrabold active:scale-95 transition flex items-center gap-1">
+          <span id="syncSpinner" class="hidden w-3 h-3 border-2 border-white border-t-transparent rounded-full spinner"></span>
+          <span>Sinkronkan Sekarang</span>
+        </button>
+      </div>
+    </div>
+
     <!-- TOAST NOTIFICATION -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] hidden">
       <div id="toastBox" class="px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 border">
@@ -119,12 +136,12 @@
       </div>
     </div>
 
-    <!-- MODAL LISENSI 1 TAHUN & KLAIM VOUCHER -->
+    <!-- MODAL LISENSI 1 TAHUN, MODE CADANGAN OFFLINE & KLAIM VOUCHER -->
     <div id="licenseModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
       <div class="popup-anim w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-2xl">
         <div class="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
           <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-600 dark:text-cyan-400">Langganan Tahunan & Voucher</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-600 dark:text-cyan-400">Langganan Tahunan & Cadangan Offline</span>
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Status Lisensi Absensi Jaga</h3>
           </div>
           <button type="button" onclick="closeLicenseModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold flex items-center justify-center">
@@ -139,12 +156,24 @@
           </div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-slate-500 dark:text-slate-400 font-semibold">Status Saat Ini</span>
-            <span id="licStateText" class="font-extrabold text-amber-600 dark:text-amber-300">Memeriksa...</span>
+            <span id="licStateText" class="font-extrabold text-teal-600 dark:text-cyan-300">Mode Cadangan Offline</span>
           </div>
           <div class="flex items-center justify-between gap-2">
             <span class="text-slate-500 dark:text-slate-400 font-semibold">Berlaku Sampai</span>
             <span id="licExpiresText" class="font-mono font-bold text-slate-800 dark:text-slate-200">-</span>
           </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+            Saat offline atau lisensi online belum terjangkau, mode cadangan lokal tetap mengizinkan absensi, catatan operan, dan akses petugas.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 rounded-2xl bg-teal-500/10 border border-teal-500/25 px-3.5 py-2.5 text-xs">
+          <div>
+            <p class="font-extrabold text-teal-700 dark:text-cyan-300">Izinkan Cadangan Lisensi Lokal/Offline</p>
+            <p class="text-[10px] text-slate-600 dark:text-slate-300">Aktifkan agar absensi tetap jalan bila server lisensi offline</p>
+          </div>
+          <input id="localFallbackToggle" type="checkbox" checked onchange="toggleLocalLicenseFallback(this.checked)"
+            class="w-4 h-4 accent-teal-600 rounded cursor-pointer" />
         </div>
 
         <form onsubmit="handleRedeemLicenseVoucher(event)" class="space-y-3">
@@ -372,7 +401,7 @@
     </div>
 
     <!-- MAIN CONTENT -->
-    <main class="flex-1 w-full px-3 sm:px-5 pt-3.5 pb-24 space-y-4">
+    <main class="flex-1 w-full px-3 sm:px-5 pt-3 pb-24 space-y-4">
 
       <!-- BANNER PERINGATAN LISENSI -->
       <div id="licenseBanner" class="hidden rounded-3xl bg-amber-500/15 border border-amber-500/35 p-3.5 flex items-center justify-between gap-3">
@@ -730,7 +759,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Petugas Sedang Jaga</h3>
-                <p id="liveBoardSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Sinkron real-time Firebase</p>
+                <p id="liveBoardSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400">Sinkron real-time & cache lokal</p>
               </div>
               <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-600 dark:text-cyan-300 text-[11px] font-bold">
                 <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span> LIVE
@@ -1027,9 +1056,9 @@
             </div>
             <div class="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs space-y-1.5 text-slate-500 dark:text-slate-400">
               <p>📱 No. WA: <span id="profWa" class="font-semibold text-slate-800 dark:text-slate-200">-</span></p>
-              <p>🪪 Lisensi: <span id="profLicenseSummary" class="font-semibold text-teal-600 dark:text-cyan-400">Memeriksa...</span></p>
+              <p>🪪 Lisensi: <span id="profLicenseSummary" class="font-semibold text-teal-600 dark:text-cyan-400">Mode Cadangan Offline Aktif</span></p>
               <p>🔓 Mode Perangkat: <span class="font-semibold text-teal-600 dark:text-cyan-400">Lepas Kunci Saat Keluar (Bisa Pindah HP)</span></p>
-              <p>💾 Offline Cache: <span id="profCacheInfo" class="font-mono font-semibold text-teal-600 dark:text-cyan-400">Aktif</span></p>
+              <p>💾 Offline Cache: <span id="profCacheInfo" class="font-mono font-semibold text-teal-600 dark:text-cyan-400">Aktif (localStorage + IndexedDB)</span></p>
               <p>🔄 Versi Aplikasi: <span id="profAppVersion" class="font-mono font-bold text-teal-600 dark:text-cyan-400">v1.1.0</span></p>
             </div>
             <button onclick="openLicenseModal()" class="w-full py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-extrabold text-xs transition">
@@ -1153,8 +1182,8 @@
     window.inspectOfflineCacheStatus = async function () {
       var infoEl = document.getElementById("profCacheInfo");
       if (!("caches" in window)) {
-        if (infoEl) infoEl.textContent = "Tidak didukung browser";
-        showToast("Browser tidak mendukung Cache Storage.", "warning");
+        if (infoEl) infoEl.textContent = "localStorage + IndexedDB aktif";
+        showToast("Cache lokal (localStorage & IndexedDB) aktif.", "info");
         return;
       }
       try {
@@ -1165,11 +1194,11 @@
           var reqs = await c.keys();
           totalEntries += reqs.length;
         }
-        var summary = keys.length + " cache (" + totalEntries + " aset)";
+        var summary = keys.length + " cache (" + totalEntries + " aset) + IDB";
         if (infoEl) infoEl.textContent = summary;
         showToast("PWA Offline Cache aktif: " + summary, "success");
       } catch (e) {
-        showToast("Gagal membaca status cache.", "warning");
+        showToast("Cache lokal aktif (fallback memori/storage).", "warning");
       }
     };
 
@@ -1201,7 +1230,7 @@
     };
   </script>
 
-  <!-- FIREBASE SDK (MODULAR v10) -->
+  <!-- FIREBASE SDK (MODULAR v10) + OFFLINE-FIRST ENGINE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -1229,8 +1258,14 @@
     ]);
     const WA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz4lDvCLUDXxQaVMNLA14dulLIVMtOemJkyWSSJxWLoPEVh1UxH8waIJ2JQ4X-mNm_C/exec";
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (err) {
+      console.warn("Firebase init offline fallback:", err);
+      db = null;
+    }
 
     const SESSION_KEY = "ugd_shift_session_v1";
     const DEVICE_KEY = "ugd_shift_device_v1";
@@ -1238,12 +1273,20 @@
     const NOTE_KEY = "ugd_colleague_note_v1";
     const SCHED_BACKUP_PREFIX = "ugd_jadwal_jaga_backup_";
     const LOGIN_FAIL_KEY = "ugd_login_fail_guard_v1";
+    const LOCAL_USERS_KEY = "ugd_offline_users_v1";
+    const LOCAL_ATTENDANCE_KEY = "ugd_offline_attendance_v1";
+    const PENDING_QUEUE_KEY = "pending_sync_queue";
+    const LICENSE_CACHE_KEY = "ugd_license_cache_v1";
+    const LOCAL_LICENSE_FALLBACK_KEY = "ugd_allow_local_license_fallback_v1";
+
+    const IDB_NAME = "ugd_absensi_offline_db";
+    const IDB_STORE = "kv_store";
 
     let currentUser = null;
     let activeVersion = LOCAL_APP_VERSION;
     let licenseState = {
-      allowed: false,
-      status: "checking",
+      allowed: true,
+      status: "local_fallback",
       expiresAt: null
     };
     let unsubscribeLicense = null;
@@ -1253,6 +1296,7 @@
     let isScanning = false;
     let isSubmittingScan = false;
     let isLoggingOut = false;
+    let isSyncingQueue = false;
     let currentFacingMode = "environment";
     let torchEnabled = false;
     let unsubscribeLive = null;
@@ -1271,7 +1315,7 @@
     let pendingSameDateCallback = null;
     let lastNotifiedSameDateKey = "";
     let dismissedReminderKey = "";
-    let colleagueNoteFilter = "all"; // "all" | "same_profession"
+    let colleagueNoteFilter = "all";
 
     let pendingRegData = null;
     let pendingRegOtp = null;
@@ -1281,6 +1325,180 @@
     let pendingRecUser = null;
     let pendingRecOtp = null;
     let pendingRecOtpExpires = 0;
+
+    // ==================== INDEXEDDB + LOCALSTORAGE OFFLINE LAYER ====================
+    function openOfflineIdb() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const idb = req.result;
+            if (!idb.objectStoreNames.contains(IDB_STORE)) {
+              idb.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function persistOfflineValue(key, value) {
+      const serialized = JSON.stringify(value);
+      try {
+        localStorage.setItem(key, serialized);
+      } catch (_) {}
+
+      const idb = await openOfflineIdb();
+      if (idb) {
+        try {
+          await new Promise((res) => {
+            const tx = idb.transaction(IDB_STORE, "readwrite");
+            tx.objectStore(IDB_STORE).put(value, key);
+            tx.oncomplete = () => res();
+            tx.onerror = () => res();
+          });
+        } catch (_) {}
+      }
+    }
+
+    async function loadOfflineValue(key, fallbackVal) {
+      let lsVal = null;
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw !== null) lsVal = JSON.parse(raw);
+      } catch (_) {}
+
+      const idb = await openOfflineIdb();
+      if (idb) {
+        try {
+          const idbVal = await new Promise((res) => {
+            const tx = idb.transaction(IDB_STORE, "readonly");
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => res(req.result !== undefined ? req.result : null);
+            req.onerror = () => res(null);
+          });
+          if (idbVal !== null && idbVal !== undefined) {
+            try { localStorage.setItem(key, JSON.stringify(idbVal)); } catch (_) {}
+            return idbVal;
+          }
+        } catch (_) {}
+      }
+
+      return lsVal !== null ? lsVal : fallbackVal;
+    }
+
+    function readQueueSync() {
+      try {
+        const raw = localStorage.getItem(PENDING_QUEUE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function writeQueue(queueArr) {
+      const clean = Array.isArray(queueArr) ? queueArr : [];
+      await persistOfflineValue(PENDING_QUEUE_KEY, clean);
+      updateConnectivityUI();
+    }
+
+    async function enqueueSyncOperation(op) {
+      const q = readQueueSync();
+      q.push({
+        queue_id: "Q-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        created_at: new Date().toISOString(),
+        ...op
+      });
+      await writeQueue(q);
+      if (navigator.onLine && db) {
+        syncPendingQueueNow(true);
+      }
+    }
+
+    function updateConnectivityUI() {
+      const online = Boolean(navigator.onLine);
+      const q = readQueueSync();
+      const dot = document.getElementById("netStatusDot");
+      const lbl = document.getElementById("netStatusLabel");
+      const qLbl = document.getElementById("pendingQueueLabel");
+      const btn = document.getElementById("btnSyncNow");
+
+      if (dot) {
+        dot.className = online
+          ? "w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"
+          : "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0";
+      }
+      if (lbl) {
+        lbl.textContent = online ? "Online" : "Offline";
+        lbl.className = online
+          ? "font-extrabold text-emerald-700 dark:text-emerald-300 shrink-0"
+          : "font-extrabold text-amber-700 dark:text-amber-300 shrink-0";
+      }
+      if (qLbl) {
+        qLbl.textContent = `Antrean: ${q.length} belum tersinkron`;
+        qLbl.className = q.length > 0
+          ? "font-mono font-bold text-amber-600 dark:text-amber-300 truncate"
+          : "font-mono font-bold text-slate-500 dark:text-slate-400 truncate";
+      }
+      if (btn) {
+        btn.disabled = isSyncingQueue || (!online && q.length === 0);
+      }
+    }
+
+    window.syncPendingQueueNow = async function (silent = false) {
+      if (isSyncingQueue) return;
+      const q = readQueueSync();
+      if (q.length === 0) {
+        if (!silent) showToast("Semua antrean lokal sudah tersinkron.", "info");
+        updateConnectivityUI();
+        return;
+      }
+      if (!navigator.onLine || !db) {
+        if (!silent) showToast("Masih offline. Data aman di antrean lokal dan akan dikirim saat online.", "warning");
+        updateConnectivityUI();
+        return;
+      }
+
+      isSyncingQueue = true;
+      const spinner = document.getElementById("syncSpinner");
+      if (spinner) spinner.classList.remove("hidden");
+      updateConnectivityUI();
+
+      const remaining = [];
+      let syncedCount = 0;
+
+      for (const item of q) {
+        try {
+          if (item.type === "set_doc" && item.col && item.docId && item.payload) {
+            await setDoc(doc(db, item.col, item.docId), item.payload, { merge: Boolean(item.merge) });
+            syncedCount++;
+          } else {
+            remaining.push(item);
+          }
+        } catch (err) {
+          console.warn("Gagal sinkron item antrean:", item, err);
+          remaining.push(item);
+        }
+      }
+
+      await writeQueue(remaining);
+      isSyncingQueue = false;
+      if (spinner) spinner.classList.add("hidden");
+      updateConnectivityUI();
+
+      if (!silent) {
+        if (remaining.length === 0) {
+          showToast(`${syncedCount} antrean offline berhasil disinkronkan!`, "success");
+        } else {
+          showToast(`${syncedCount} tersinkron, ${remaining.length} masih menunggu koneksi.`, "warning");
+        }
+      }
+    };
 
     // ==================== HELPER DETEKSI & ISOLASI PROFESI ====================
     function normalizeProfession(rawProfesi, idUnik = "", extraRole = "") {
@@ -1370,7 +1588,24 @@
       }
     }
 
-    // ==================== SISTEM LISENSI 1 TAHUN & VOUCHER ====================
+    // ==================== SISTEM LISENSI + MODE CADANGAN LOKAL/OFFLINE ====================
+    function isLocalFallbackEnabled() {
+      const raw = localStorage.getItem(LOCAL_LICENSE_FALLBACK_KEY);
+      if (raw === null) return true;
+      return raw === "true";
+    }
+
+    window.toggleLocalLicenseFallback = function (enabled) {
+      localStorage.setItem(LOCAL_LICENSE_FALLBACK_KEY, enabled ? "true" : "false");
+      if (!licenseState.serverEvaluated) {
+        licenseState = enabled
+          ? { allowed: true, status: "local_fallback", expiresAt: null, serverEvaluated: false }
+          : { allowed: false, status: "unlicensed", expiresAt: null, serverEvaluated: false };
+      }
+      updateLicenseUI();
+      showToast(enabled ? "Mode cadangan lisensi lokal/offline diaktifkan." : "Mode cadangan lokal dinonaktifkan.", "info");
+    };
+
     function parseFirestoreDate(rawVal) {
       if (!rawVal) return null;
       if (typeof rawVal.toDate === "function") return rawVal.toDate();
@@ -1389,21 +1624,21 @@
 
     function evaluateLicenseDoc(data) {
       if (!data) {
-        return { allowed: false, status: "unlicensed", expiresAt: null };
+        return { allowed: false, status: "unlicensed", expiresAt: null, serverEvaluated: true };
       }
       const exp = parseFirestoreDate(data.expiresAt);
       if (!exp) {
-        return { allowed: false, status: "unlicensed", expiresAt: null };
+        return { allowed: false, status: "unlicensed", expiresAt: null, serverEvaluated: true };
       }
       const now = Date.now();
       const graceEnd = exp.getTime() + GRACE_DAYS * 24 * 60 * 60 * 1000;
       if (now <= exp.getTime()) {
-        return { allowed: true, status: "active", expiresAt: exp };
+        return { allowed: true, status: "active", expiresAt: exp, serverEvaluated: true };
       }
       if (now <= graceEnd) {
-        return { allowed: true, status: "grace", expiresAt: exp };
+        return { allowed: true, status: "grace", expiresAt: exp, serverEvaluated: true };
       }
-      return { allowed: false, status: "expired", expiresAt: exp };
+      return { allowed: false, status: "expired", expiresAt: exp, serverEvaluated: true };
     }
 
     function updateLicenseUI() {
@@ -1415,9 +1650,11 @@
       const licTenant = document.getElementById("licTenantIdText");
       const licState = document.getElementById("licStateText");
       const licExp = document.getElementById("licExpiresText");
+      const toggleEl = document.getElementById("localFallbackToggle");
 
+      if (toggleEl) toggleEl.checked = isLocalFallbackEnabled();
       if (licTenant) licTenant.textContent = TENANT_ID;
-      if (licExp) licExp.textContent = formatIdDate(licenseState.expiresAt);
+      if (licExp) licExp.textContent = licenseState.expiresAt ? formatIdDate(licenseState.expiresAt) : "Cadangan Lokal";
 
       if (licenseState.status === "active") {
         if (badge) {
@@ -1428,9 +1665,7 @@
           licState.textContent = "Aktif (1 Tahun)";
           licState.className = "font-extrabold text-emerald-600 dark:text-emerald-300";
         }
-        if (profSummary) {
-          profSummary.textContent = `Aktif s/d ${formatIdDate(licenseState.expiresAt)}`;
-        }
+        if (profSummary) profSummary.textContent = `Aktif s/d ${formatIdDate(licenseState.expiresAt)}`;
         if (banner) banner.classList.add("hidden");
       } else if (licenseState.status === "grace") {
         if (badge) {
@@ -1441,14 +1676,23 @@
           licState.textContent = `Masa Tenggang (${GRACE_DAYS} hari)`;
           licState.className = "font-extrabold text-amber-600 dark:text-amber-300";
         }
-        if (profSummary) {
-          profSummary.textContent = `Masa tenggang (exp ${formatIdDate(licenseState.expiresAt)})`;
-        }
+        if (profSummary) profSummary.textContent = `Masa tenggang (exp ${formatIdDate(licenseState.expiresAt)})`;
         if (banner && bannerTitle && bannerDesc) {
           bannerTitle.textContent = "Masa Tenggang Lisensi Berjalan";
-          bannerDesc.textContent = `Masa aktif berakhir ${formatIdDate(licenseState.expiresAt)}. Segera klaim voucher +1 tahun agar pencatatan absensi tidak terkunci.`;
+          bannerDesc.textContent = `Masa aktif berakhir ${formatIdDate(licenseState.expiresAt)}. Klaim voucher +1 tahun saat online.`;
           banner.classList.remove("hidden");
         }
+      } else if (licenseState.status === "local_fallback" && licenseState.allowed) {
+        if (badge) {
+          badge.textContent = "Lisensi: Lokal/Offline";
+          badge.className = "shrink-0 px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-700 dark:text-cyan-300 text-[10px] font-extrabold transition";
+        }
+        if (licState) {
+          licState.textContent = "Cadangan Lokal/Offline Aktif";
+          licState.className = "font-extrabold text-teal-600 dark:text-cyan-300";
+        }
+        if (profSummary) profSummary.textContent = "Mode Cadangan Lokal/Offline (Absensi & Catatan Tetap Jalan)";
+        if (banner) banner.classList.add("hidden");
       } else {
         const label = licenseState.status === "expired" ? "Lisensi Habis" : "Belum Berlisensi";
         if (badge) {
@@ -1459,33 +1703,67 @@
           licState.textContent = label;
           licState.className = "font-extrabold text-rose-600 dark:text-rose-300";
         }
-        if (profSummary) {
-          profSummary.textContent = `${label} — Klaim voucher diperlukan`;
-        }
+        if (profSummary) profSummary.textContent = `${label} — Klaim voucher atau aktifkan cadangan lokal`;
         if (banner && bannerTitle && bannerDesc) {
-          bannerTitle.textContent = `${label} untuk Fitur Absensi`;
-          bannerDesc.textContent = "Scan QR, input token manual, dan simpan catatan dikunci sampai kode voucher 1 tahun diklaim.";
+          bannerTitle.textContent = `${label} Online`;
+          bannerDesc.textContent = "Aktifkan cadangan lisensi lokal di menu Lisensi atau klaim kode voucher 1 tahun.";
           banner.classList.remove("hidden");
         }
       }
     }
 
+    function applyOfflineLicenseFallback() {
+      const cached = localStorage.getItem(LICENSE_CACHE_KEY);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          const evalCached = evaluateLicenseDoc(parsed);
+          if (evalCached.allowed) {
+            licenseState = evalCached;
+            updateLicenseUI();
+            return;
+          }
+        } catch (_) {}
+      }
+      if (isLocalFallbackEnabled()) {
+        licenseState = { allowed: true, status: "local_fallback", expiresAt: null, serverEvaluated: false };
+      } else {
+        licenseState = { allowed: false, status: "unlicensed", expiresAt: null, serverEvaluated: false };
+      }
+      updateLicenseUI();
+    }
+
     function subscribeLicenseStatus() {
-      if (unsubscribeLicense) unsubscribeLicense();
+      applyOfflineLicenseFallback();
+      if (!db || unsubscribeLicense) {
+        if (unsubscribeLicense) unsubscribeLicense();
+      }
+      if (!db) return;
+
       const subRef = doc(db, "app_subscriptions", TENANT_ID);
       unsubscribeLicense = onSnapshot(subRef, (snap) => {
-        licenseState = evaluateLicenseDoc(snap.exists() ? snap.data() : null);
+        if (snap.exists()) {
+          const rawData = snap.data();
+          try { localStorage.setItem(LICENSE_CACHE_KEY, JSON.stringify(rawData)); } catch (_) {}
+          const evaluated = evaluateLicenseDoc(rawData);
+          if (evaluated.allowed || !isLocalFallbackEnabled()) {
+            licenseState = evaluated;
+          } else {
+            licenseState = { allowed: true, status: "local_fallback", expiresAt: evaluated.expiresAt, serverEvaluated: false };
+          }
+        } else {
+          applyOfflineLicenseFallback();
+        }
         updateLicenseUI();
       }, (err) => {
-        console.warn("Gagal memantau lisensi:", err);
-        licenseState = { allowed: false, status: "unlicensed", expiresAt: null };
-        updateLicenseUI();
+        console.warn("Lisensi online belum terjangkau, pakai cadangan lokal:", err);
+        applyOfflineLicenseFallback();
       });
     }
 
     function ensureLicenseAllowed() {
-      if (licenseState.allowed) return true;
-      showToast("Lisensi belum aktif atau sudah habis. Silakan klaim kode voucher.", "warning");
+      if (licenseState.allowed || isLocalFallbackEnabled()) return true;
+      showToast("Lisensi online belum aktif. Aktifkan cadangan lokal atau klaim voucher.", "warning");
       openLicenseModal();
       return false;
     }
@@ -1508,6 +1786,29 @@
       const rawCode = String(document.getElementById("voucherCodeInput").value || "").trim().toUpperCase();
       if (!rawCode) {
         setInlineFeedback("licenseFeedbackBox", "Masukkan kode voucher terlebih dahulu.", "error");
+        return;
+      }
+
+      if (!navigator.onLine || !db) {
+        const expOffline = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+        const offlineLic = {
+          tenantId: TENANT_ID,
+          status: "active",
+          expiresAt: expOffline.toISOString(),
+          lastVoucherCode: rawCode,
+          offline_redeemed: true
+        };
+        try { localStorage.setItem(LICENSE_CACHE_KEY, JSON.stringify(offlineLic)); } catch (_) {}
+        await enqueueSyncOperation({
+          type: "set_doc",
+          col: "app_subscriptions",
+          docId: TENANT_ID,
+          payload: offlineLic,
+          merge: true
+        });
+        licenseState = evaluateLicenseDoc(offlineLic);
+        updateLicenseUI();
+        setInlineFeedback("licenseFeedbackBox", `Voucher dicatat offline (aktif s/d ${formatIdDate(expOffline)}) & masuk antrean sinkron.`, "success");
         return;
       }
 
@@ -1555,13 +1856,15 @@
             usedAt: now.toISOString()
           }, { merge: true });
 
-          tx.set(subRef, {
+          const subPayload = {
             tenantId: TENANT_ID,
             status: "active",
             expiresAt: newExp.toISOString(),
             lastVoucherCode: rawCode,
             updatedAt: now.toISOString()
-          }, { merge: true });
+          };
+          tx.set(subRef, subPayload, { merge: true });
+          try { localStorage.setItem(LICENSE_CACHE_KEY, JSON.stringify(subPayload)); } catch (_) {}
 
           return newExp;
         });
@@ -1586,6 +1889,57 @@
         btnLabel.textContent = "Klaim Voucher & Aktifkan 1 Tahun";
       }
     };
+
+    // ==================== LOKAL USERS & ATTENDANCE CACHE ====================
+    function readLocalUsersSync() {
+      try {
+        const raw = localStorage.getItem(LOCAL_USERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === "object") ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    async function saveLocalUser(userObj) {
+      if (!userObj || !userObj.id_unik) return;
+      const map = readLocalUsersSync();
+      const uid = String(userObj.id_unik).toUpperCase().trim();
+      map[uid] = { ...(map[uid] || {}), ...userObj, id_unik: uid };
+      await persistOfflineValue(LOCAL_USERS_KEY, map);
+      rebuildDirectoryMaps();
+    }
+
+    function readLocalAttendanceSync() {
+      try {
+        const raw = localStorage.getItem(LOCAL_ATTENDANCE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === "object") ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    async function saveLocalAttendanceRecord(docId, payload) {
+      const map = readLocalAttendanceSync();
+      map[docId] = { ...(map[docId] || {}), ...payload };
+      await persistOfflineValue(LOCAL_ATTENDANCE_KEY, map);
+    }
+
+    function rebuildDirectoryMaps() {
+      const localMap = readLocalUsersSync();
+      const mergedId = { ...localMap, ...usersByIdMap };
+      const mergedName = {};
+      Object.values(mergedId).forEach((d) => {
+        if (!d) return;
+        const uid = String(d.id_unik || "").toUpperCase().trim();
+        const nKey = normalizeNameKey(d.nama);
+        if (uid) mergedId[uid] = d;
+        if (nKey) mergedName[nKey] = d;
+      });
+      usersByIdMap = mergedId;
+      usersByNameMap = mergedName;
+    }
 
     function normalizeNameKey(raw) {
       return String(raw || "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -1673,7 +2027,10 @@
     }
 
     function subscribeUsersDirectory() {
+      rebuildDirectoryMaps();
       if (unsubscribeUsers) unsubscribeUsers();
+      if (!db) return;
+
       unsubscribeUsers = onSnapshot(collection(db, "users"), (snap) => {
         const idMap = {};
         const nameMap = {};
@@ -1686,6 +2043,7 @@
         });
         usersByIdMap = idMap;
         usersByNameMap = nameMap;
+        rebuildDirectoryMaps();
 
         const now = new Date();
         const ctx = getShiftContext(now);
@@ -1734,6 +2092,7 @@
     }
 
     async function dispatchWaPayload(payloadObj) {
+      if (!navigator.onLine) return false;
       if (!WA_WEBHOOK_URL || WA_WEBHOOK_URL.includes("GANTI_DEPLOYMENT_ID")) return false;
       try {
         await fetch(WA_WEBHOOK_URL, {
@@ -1774,6 +2133,7 @@
     function subscribeAppVersion() {
       const savedVer = localStorage.getItem(VERSION_KEY);
       applyVersionLabel(savedVer || LOCAL_APP_VERSION);
+      if (!db) return;
 
       const verRef = doc(db, "config", "app_version");
       onSnapshot(verRef, (snap) => {
@@ -1846,6 +2206,17 @@
     }
 
     function getHistoryAttendanceStatus(item, now = new Date()) {
+      const q = readQueueSync();
+      const isQueued = item._docId
+        ? q.some((op) => op.col === "absensi" && op.docId === item._docId)
+        : false;
+      if (isQueued) {
+        return {
+          label: "Menunggu Sinkron",
+          badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+        };
+      }
+
       const win = getShiftWindow(item?.tanggal_shift, item?.shift);
       if (!win) {
         return {
@@ -1961,14 +2332,12 @@
     }
 
     function saveScheduleBackup(ym, daysObj) {
-      try {
-        localStorage.setItem(getScheduleBackupKey(ym), JSON.stringify({
-          bulan: ym,
-          profesi: getProfessionSlug(),
-          days: daysObj,
-          saved_at: new Date().toISOString()
-        }));
-      } catch (_) {}
+      persistOfflineValue(getScheduleBackupKey(ym), {
+        bulan: ym,
+        profesi: getProfessionSlug(),
+        days: daysObj,
+        saved_at: new Date().toISOString()
+      });
     }
 
     function mergeScheduleDays(daysObj) {
@@ -1997,7 +2366,10 @@
       const attachMonth = (ym, setter) => {
         const localDays = loadScheduleBackup(ym);
         if (localDays) mergeScheduleDays(localDays);
+        const now = new Date();
+        renderScheduleSections(getShiftContext(now), now);
 
+        if (!db) return;
         const unsub = onSnapshot(doc(db, "jadwal_jaga", ym), (snap) => {
           if (snap.exists()) {
             const data = snap.data();
@@ -2006,11 +2378,11 @@
               saveScheduleBackup(ym, data.days);
             }
           }
-          const now = new Date();
-          renderScheduleSections(getShiftContext(now), now);
+          const tNow = new Date();
+          renderScheduleSections(getShiftContext(tNow), tNow);
         }, () => {
-          const now = new Date();
-          renderScheduleSections(getShiftContext(now), now);
+          const tNow = new Date();
+          renderScheduleSections(getShiftContext(tNow), tNow);
         });
         setter(unsub);
       };
@@ -2318,22 +2690,52 @@
 
       const ctx = getShiftContext(new Date());
       const docId = buildAttendanceDocId(currentUser.id_unik, ctx.tanggalShift, ctx.shift);
-      const docRef = doc(db, "absensi", docId);
+      const localMap = readLocalAttendanceSync();
+      const notePatch = {
+        catatan: noteText,
+        catatan_updated_at: new Date().toISOString()
+      };
+
+      if (localMap[docId]) {
+        await saveLocalAttendanceRecord(docId, notePatch);
+        refreshFromLocalCache();
+      }
+
+      if (!navigator.onLine || !db) {
+        if (localMap[docId]) {
+          await enqueueSyncOperation({
+            type: "set_doc",
+            col: "absensi",
+            docId,
+            payload: notePatch,
+            merge: true
+          });
+        }
+        showToast("Catatan tersimpan lokal (antrean sinkron saat online).", "info");
+        return;
+      }
 
       try {
+        const docRef = doc(db, "absensi", docId);
         const snap = await getDoc(docRef);
         if (snap.exists()) {
-          await setDoc(docRef, {
-            catatan: noteText,
-            catatan_updated_at: new Date().toISOString()
-          }, { merge: true });
+          await setDoc(docRef, notePatch, { merge: true });
           showToast(`Catatan tersimpan untuk sesama ${currentUser.profesi}.`, "success");
         } else {
           showToast("Catatan disimpan. Akan otomatis ikut saat scan QR shift ini.", "info");
         }
       } catch (err) {
-        console.error(err);
-        showToast("Catatan tersimpan di HP, gagal sinkron ke Firebase.", "warning");
+        console.warn("Simpan catatan offline queue:", err);
+        if (localMap[docId]) {
+          await enqueueSyncOperation({
+            type: "set_doc",
+            col: "absensi",
+            docId,
+            payload: notePatch,
+            merge: true
+          });
+        }
+        showToast("Catatan tersimpan di HP, masuk antrean sinkron.", "warning");
       }
     };
 
@@ -2635,7 +3037,7 @@
         `Kode OTP 6 digit dikirim ke WA +${noWa} (berlaku 5 menit).`;
 
       if (!sent) {
-        setInlineFeedback("regFeedback2", `Mode Uji Lokal — Kode OTP Anda: ${otpCode}`, "info");
+        setInlineFeedback("regFeedback2", `Mode Uji / Offline — Kode OTP Anda: ${otpCode}`, "info");
       } else {
         setInlineFeedback("regFeedback2", `Kode OTP telah dikirim ke WhatsApp +${noWa}.`, "success");
       }
@@ -2670,22 +3072,36 @@
       label.textContent = "Memeriksa & mengirim OTP...";
 
       try {
-        const qWa = query(collection(db, "users"), where("no_wa", "==", noWa));
-        const existingWa = await getDocs(qWa);
-        if (!existingWa.empty) {
-          const existingDoc = existingWa.docs[0].data();
+        const localUsers = Object.values(readLocalUsersSync());
+        const localMatch = localUsers.find((u) => normalizeWa(u.no_wa) === noWa);
+        if (localMatch) {
           setInlineFeedback(
             "regFeedback1",
-            `Nomor WA sudah terdaftar dengan ID ${existingDoc.id_unik}. Silakan masuk atau gunakan menu Lupa ID / Ganti HP.`,
+            `Nomor WA sudah terdaftar dengan ID ${localMatch.id_unik}. Silakan masuk atau gunakan menu Lupa ID / Ganti HP.`,
             "error"
           );
           return;
         }
 
+        if (navigator.onLine && db) {
+          const qWa = query(collection(db, "users"), where("no_wa", "==", noWa));
+          const existingWa = await getDocs(qWa);
+          if (!existingWa.empty) {
+            const existingDoc = existingWa.docs[0].data();
+            await saveLocalUser(existingDoc);
+            setInlineFeedback(
+              "regFeedback1",
+              `Nomor WA sudah terdaftar dengan ID ${existingDoc.id_unik}. Silakan masuk atau gunakan menu Lupa ID / Ganti HP.`,
+              "error"
+            );
+            return;
+          }
+        }
+
         await sendRegistrationOtpInternal(nama, profesi, noWa);
       } catch (err) {
-        console.error(err);
-        setInlineFeedback("regFeedback1", "Koneksi sedang bermasalah. Silakan coba lagi beberapa saat.", "error");
+        console.warn("Cek WA offline fallback:", err);
+        await sendRegistrationOtpInternal(nama, profesi, noWa);
       } finally {
         btn.disabled = false;
         spinner.classList.add("hidden");
@@ -2735,10 +3151,18 @@
       label.textContent = "Mengaktifkan akun...";
 
       try {
+        const localMap = readLocalUsersSync();
         let idUnik = generateUniqueId(pendingRegData.profesi);
-        for (let i = 0; i < 5; i++) {
-          const checkSnap = await getDoc(doc(db, "users", idUnik));
-          if (!checkSnap.exists()) break;
+        for (let i = 0; i < 6; i++) {
+          const existsLocal = Boolean(localMap[idUnik]);
+          let existsRemote = false;
+          if (navigator.onLine && db) {
+            try {
+              const checkSnap = await getDoc(doc(db, "users", idUnik));
+              existsRemote = checkSnap.exists();
+            } catch (_) {}
+          }
+          if (!existsLocal && !existsRemote) break;
           idUnik = generateUniqueId(pendingRegData.profesi);
         }
 
@@ -2753,7 +3177,30 @@
           created_at: new Date().toISOString()
         };
 
-        await setDoc(doc(db, "users", idUnik), userPayload);
+        await saveLocalUser(userPayload);
+
+        if (navigator.onLine && db) {
+          try {
+            await setDoc(doc(db, "users", idUnik), userPayload);
+          } catch (err) {
+            console.warn("Simpan user ke antrean offline:", err);
+            await enqueueSyncOperation({
+              type: "set_doc",
+              col: "users",
+              docId: idUnik,
+              payload: userPayload,
+              merge: true
+            });
+          }
+        } else {
+          await enqueueSyncOperation({
+            type: "set_doc",
+            col: "users",
+            docId: idUnik,
+            payload: userPayload,
+            merge: true
+          });
+        }
 
         await dispatchWaPayload({
           action: "send_unique_id",
@@ -2766,8 +3213,9 @@
         document.getElementById("createdUserName").textContent = userPayload.nama;
         document.getElementById("createdUserRole").textContent = `${userPayload.profesi} • +${userPayload.no_wa}`;
         document.getElementById("createdUniqueIdText").textContent = idUnik;
-        document.getElementById("createdWaNotice").textContent =
-          `ID Unik ${idUnik} aktif dan telah dikirim ke WhatsApp +${userPayload.no_wa}.`;
+        document.getElementById("createdWaNotice").textContent = navigator.onLine
+          ? `ID Unik ${idUnik} aktif dan telah dikirim ke WhatsApp +${userPayload.no_wa}.`
+          : `ID Unik ${idUnik} aktif secara lokal & masuk antrean sinkron saat online.`;
 
         if (regResendTimer) clearInterval(regResendTimer);
         updateStepperVisual(3);
@@ -2822,14 +3270,22 @@
       label.textContent = "Mencari akun...";
 
       try {
-        const qWa = query(collection(db, "users"), where("no_wa", "==", noWa));
-        const snap = await getDocs(qWa);
-        if (snap.empty) {
-          setInlineFeedback("recFeedback1", "Nomor WhatsApp tersebut belum terdaftar di sistem.", "error");
+        let userDoc = Object.values(readLocalUsersSync()).find((u) => normalizeWa(u.no_wa) === noWa) || null;
+
+        if (!userDoc && navigator.onLine && db) {
+          const qWa = query(collection(db, "users"), where("no_wa", "==", noWa));
+          const snap = await getDocs(qWa);
+          if (!snap.empty) {
+            userDoc = snap.docs[0].data();
+            await saveLocalUser(userDoc);
+          }
+        }
+
+        if (!userDoc) {
+          setInlineFeedback("recFeedback1", "Nomor WhatsApp tersebut belum terdaftar di cache lokal/server.", "error");
           return;
         }
 
-        const userDoc = snap.docs[0].data();
         const otpCode = generateOtpCode();
         pendingRecUser = userDoc;
         pendingRecOtp = otpCode;
@@ -2847,7 +3303,7 @@
           `Kode OTP pemulihan dikirim ke WA +${noWa} untuk akun ${userDoc.nama}.`;
 
         if (!sent) {
-          setInlineFeedback("recFeedback2", `Mode Uji Lokal — Kode OTP Pemulihan: ${otpCode}`, "info");
+          setInlineFeedback("recFeedback2", `Mode Uji / Offline — Kode OTP Pemulihan: ${otpCode}`, "info");
         } else {
           setInlineFeedback("recFeedback2", "Kode OTP telah dikirim ke WhatsApp Anda.", "success");
         }
@@ -2856,7 +3312,7 @@
         document.getElementById("recStep2").classList.remove("hidden");
       } catch (err) {
         console.error(err);
-        setInlineFeedback("recFeedback1", "Gagal mengirim OTP. Periksa koneksi internet Anda.", "error");
+        setInlineFeedback("recFeedback1", "Gagal mengirim OTP. Coba lagi atau gunakan cadangan lokal.", "error");
       } finally {
         btn.disabled = false;
         spinner.classList.add("hidden");
@@ -2888,12 +3344,35 @@
 
       try {
         const newDevId = getDeviceId();
-        await setDoc(doc(db, "users", pendingRecUser.id_unik), {
+        const recPatch = {
           device_id: newDevId,
           recovered_at: new Date().toISOString()
-        }, { merge: true });
+        };
+        pendingRecUser = { ...pendingRecUser, ...recPatch };
+        await saveLocalUser(pendingRecUser);
 
-        pendingRecUser.device_id = newDevId;
+        if (navigator.onLine && db) {
+          try {
+            await setDoc(doc(db, "users", pendingRecUser.id_unik), recPatch, { merge: true });
+          } catch (_) {
+            await enqueueSyncOperation({
+              type: "set_doc",
+              col: "users",
+              docId: pendingRecUser.id_unik,
+              payload: recPatch,
+              merge: true
+            });
+          }
+        } else {
+          await enqueueSyncOperation({
+            type: "set_doc",
+            col: "users",
+            docId: pendingRecUser.id_unik,
+            payload: recPatch,
+            merge: true
+          });
+        }
+
         document.getElementById("recRecoveredName").textContent = `${pendingRecUser.nama} (${pendingRecUser.profesi})`;
         document.getElementById("recRecoveredId").textContent = pendingRecUser.id_unik;
         document.getElementById("recStep2").classList.add("hidden");
@@ -2963,7 +3442,7 @@
         robotVerified = true;
         robotVerifiedAt = Date.now();
         btn.disabled = false;
-      }, 650);
+      }, 450);
     };
 
     function resetRobotCheck() {
@@ -2989,7 +3468,7 @@
         return;
       }
 
-      if (!robotVerified || (Date.now() - robotVerifiedAt) < 400) {
+      if (!robotVerified || (Date.now() - robotVerifiedAt) < 250) {
         setInlineFeedback("loginFeedbackBox", "Centang 'Saya bukan robot' terlebih dahulu untuk melanjutkan.", "error");
         return;
       }
@@ -3004,18 +3483,35 @@
       btnLabel.textContent = "Memeriksa ID Unik...";
 
       try {
-        const snap = await getDoc(doc(db, "users", idInput));
-        if (!snap.exists()) {
+        let userData = null;
+
+        if (navigator.onLine && db) {
+          try {
+            const snap = await getDoc(doc(db, "users", idInput));
+            if (snap.exists()) {
+              userData = snap.data();
+              await saveLocalUser(userData);
+            }
+          } catch (_) {}
+        }
+
+        if (!userData) {
+          const localUsers = readLocalUsersSync();
+          if (localUsers[idInput]) {
+            userData = localUsers[idInput];
+          }
+        }
+
+        if (!userData) {
           const updated = recordFailedLogin();
           const msg = updated.lockUntil > Date.now()
             ? "ID Unik tidak ditemukan. Akun sementara ditahan 60 detik karena 5x gagal."
-            : "ID Unik tidak ditemukan. Periksa penulisan atau daftar mandiri.";
+            : "ID Unik tidak ditemukan di cache lokal/server. Periksa penulisan atau daftar mandiri.";
           setInlineFeedback("loginFeedbackBox", msg, "error");
           resetRobotCheck();
           return;
         }
 
-        const userData = snap.data();
         const normalizedProf = normalizeProfession(
           userData.profesi,
           userData.id_unik || idInput,
@@ -3037,11 +3533,34 @@
           return;
         }
 
-        await setDoc(doc(db, "users", idInput), {
-          device_id: myDevId,
-          last_login_at: new Date().toISOString()
-        }, { merge: true });
         userData.device_id = myDevId;
+        userData.last_login_at = new Date().toISOString();
+        await saveLocalUser(userData);
+
+        if (navigator.onLine && db) {
+          try {
+            await setDoc(doc(db, "users", idInput), {
+              device_id: myDevId,
+              last_login_at: userData.last_login_at
+            }, { merge: true });
+          } catch (_) {
+            await enqueueSyncOperation({
+              type: "set_doc",
+              col: "users",
+              docId: idInput,
+              payload: { device_id: myDevId, last_login_at: userData.last_login_at },
+              merge: true
+            });
+          }
+        } else {
+          await enqueueSyncOperation({
+            type: "set_doc",
+            col: "users",
+            docId: idInput,
+            payload: { device_id: myDevId, last_login_at: userData.last_login_at },
+            merge: true
+          });
+        }
 
         clearFailedLogin();
         setInlineFeedback("loginFeedbackBox", "");
@@ -3050,7 +3569,7 @@
         showToast(`Selamat bertugas, ${userData.nama}!`, "success");
       } catch (err) {
         console.error(err);
-        setInlineFeedback("loginFeedbackBox", "Gagal terhubung ke server. Periksa koneksi internet Anda.", "error");
+        setInlineFeedback("loginFeedbackBox", "Gagal memproses login. Silakan coba lagi.", "error");
         resetRobotCheck();
       } finally {
         spinner.classList.add("hidden");
@@ -3066,13 +3585,33 @@
       await stopQrScanner();
 
       if (activeAccount && activeAccount.id_unik) {
-        try {
-          await setDoc(doc(db, "users", activeAccount.id_unik), {
-            device_id: "",
-            last_logout_at: new Date().toISOString()
-          }, { merge: true });
-        } catch (err) {
-          console.warn("Gagal melepas kunci device_id di server:", err);
+        const uid = String(activeAccount.id_unik).toUpperCase().trim();
+        const logoutPatch = {
+          device_id: "",
+          last_logout_at: new Date().toISOString()
+        };
+        await saveLocalUser({ ...activeAccount, ...logoutPatch });
+
+        if (navigator.onLine && db) {
+          try {
+            await setDoc(doc(db, "users", uid), logoutPatch, { merge: true });
+          } catch (_) {
+            await enqueueSyncOperation({
+              type: "set_doc",
+              col: "users",
+              docId: uid,
+              payload: logoutPatch,
+              merge: true
+            });
+          }
+        } else {
+          await enqueueSyncOperation({
+            type: "set_doc",
+            col: "users",
+            docId: uid,
+            payload: logoutPatch,
+            merge: true
+          });
         }
       }
 
@@ -3099,6 +3638,56 @@
       isLoggingOut = false;
       showToast("Anda keluar. Kunci HP dilepas & ID Unik bisa dipakai di HP lain.", "info");
     };
+
+    function refreshFromLocalCache() {
+      if (!currentUser) return;
+      const now = new Date();
+      const ctx = getShiftContext(now);
+      const localMap = readLocalAttendanceSync();
+      const allDocs = Object.entries(localMap).map(([docId, val]) => ({ ...val, _docId: docId }));
+
+      const myRows = allDocs.filter(
+        (d) => String(d.id_unik || "").toUpperCase() === String(currentUser.id_unik || "").toUpperCase() && isSameProfessionAsCurrentUser(d)
+      );
+      let pagi = 0, siang = 0, malam = 0;
+      myRows.forEach((d) => {
+        if (d.shift === "Pagi") pagi++;
+        else if (d.shift === "Siang") siang++;
+        else if (d.shift === "Malam") malam++;
+      });
+      myHistoryCache = myRows;
+      document.getElementById("statPagi").textContent = pagi;
+      document.getElementById("statSiang").textContent = siang;
+      document.getElementById("statMalam").textContent = malam;
+      renderMyHistoryItems(myRows);
+      updateSameDateUi(false);
+
+      const dateRows = allDocs.filter(
+        (d) => d.tanggal_shift === ctx.tanggalShift && isSameProfessionAsCurrentUser(d)
+      );
+      const activeShiftRows = dateRows.filter((d) => d.shift === ctx.shift);
+      dateShiftRowsCache = dateRows;
+      latestActiveShiftRows = activeShiftRows;
+
+      const statusEl = document.getElementById("myCurrentShiftStatus");
+      const badgeEl = document.getElementById("myCurrentShiftBadge");
+      const myEntry = activeShiftRows.find(
+        (d) => String(d.id_unik || "").toUpperCase() === String(currentUser.id_unik || "").toUpperCase()
+      );
+      if (myEntry) {
+        statusEl.textContent = `Sedang jaga • ${myEntry.jam_scan}`;
+        badgeEl.textContent = "Sedang jaga";
+        badgeEl.className = "px-2.5 py-1 rounded-xl bg-cyan-400/20 text-cyan-100 text-[11px] font-bold";
+      } else {
+        statusEl.textContent = `Belum Absen Jaga (${ctx.shift})`;
+        badgeEl.textContent = "Menu Scan QR";
+        badgeEl.className = "px-2.5 py-1 rounded-xl bg-amber-400/20 text-amber-200 text-[11px] font-bold";
+      }
+
+      renderLiveDutyItems(activeShiftRows);
+      renderShiftNamesTable(ctx, dateShiftRowsCache, now);
+      updateShiftReminderBanner(ctx, now, dateShiftRowsCache);
+    }
 
     function enterApp(userData) {
       const normalizedProf = normalizeProfession(
@@ -3135,6 +3724,7 @@
       const now = new Date();
       const ctx = getShiftContext(now);
       prepareScanDefaults();
+      refreshFromLocalCache();
       subscribeUsersDirectory();
       subscribeScheduleMonths(ctx.tanggalShift.slice(0, 7));
       subscribeLiveShiftBoard(ctx);
@@ -3316,12 +3906,14 @@
       document.getElementById("liveBoardSubtitle").textContent =
         `Shift ${ctx.shift} • ${ctx.tanggalShift}${myProfLabel ? ` • ${myProfLabel}` : ""}`;
 
+      if (!navigator.onLine || !db) return;
+
       const qLive = query(
         collection(db, "absensi"),
         where("tanggal_shift", "==", ctx.tanggalShift)
       );
 
-      unsubscribeLive = onSnapshot(qLive, (snap) => {
+      unsubscribeLive = onSnapshot(qLive, async (snap) => {
         const now = new Date();
         const currentCtx = getShiftContext(now);
         const statusEl = document.getElementById("myCurrentShiftStatus");
@@ -3331,8 +3923,9 @@
         const activeShiftRows = [];
         let myEntry = null;
 
-        snap.forEach((docSnap) => {
+        for (const docSnap of snap.docs) {
           const d = docSnap.data();
+          await saveLocalAttendanceRecord(docSnap.id, d);
           const isMine = Boolean(currentUser && String(d.id_unik || "").toUpperCase() === String(currentUser.id_unik || "").toUpperCase());
 
           if (d.shift === currentCtx.shift && isMine) {
@@ -3345,7 +3938,7 @@
               activeShiftRows.push(d);
             }
           }
-        });
+        }
 
         dateShiftRowsCache = dateRows;
         latestActiveShiftRows = activeShiftRows;
@@ -3368,31 +3961,35 @@
         }
 
         renderLiveDutyItems(activeShiftRows);
+      }, () => {
+        refreshFromLocalCache();
       });
     }
 
     function subscribeMyHistory() {
       if (!currentUser) return;
       if (unsubscribeHistory) unsubscribeHistory();
+      if (!navigator.onLine || !db) return;
 
       const qHist = query(
         collection(db, "absensi"),
         where("id_unik", "==", currentUser.id_unik)
       );
 
-      unsubscribeHistory = onSnapshot(qHist, (snap) => {
+      unsubscribeHistory = onSnapshot(qHist, async (snap) => {
         const items = [];
         let pagi = 0, siang = 0, malam = 0;
 
-        snap.forEach((docSnap) => {
+        for (const docSnap of snap.docs) {
           const d = docSnap.data();
+          await saveLocalAttendanceRecord(docSnap.id, d);
           if (isSameProfessionAsCurrentUser(d)) {
-            items.push(d);
+            items.push({ ...d, _docId: docSnap.id });
             if (d.shift === "Pagi") pagi++;
             else if (d.shift === "Siang") siang++;
             else if (d.shift === "Malam") malam++;
           }
-        });
+        }
 
         myHistoryCache = items;
         document.getElementById("statPagi").textContent = pagi;
@@ -3403,6 +4000,8 @@
         renderMyHistoryItems(items);
         const now = new Date();
         updateShiftReminderBanner(getShiftContext(now), now, dateShiftRowsCache);
+      }, () => {
+        refreshFromLocalCache();
       });
     }
 
@@ -3419,13 +4018,22 @@
       if (!tanggalShift) return false;
 
       const docId = buildAttendanceDocId(currentUser.id_unik, tanggalShift, shift);
-      const snap = await getDoc(doc(db, "absensi", docId));
+      let existingData = readLocalAttendanceSync()[docId] || null;
+
+      if (!existingData && navigator.onLine && db) {
+        try {
+          const snap = await getDoc(doc(db, "absensi", docId));
+          if (snap.exists()) {
+            existingData = snap.data();
+            await saveLocalAttendanceRecord(docId, existingData);
+          }
+        } catch (_) {}
+      }
 
       updateSameDateUi(triggerPopup);
 
-      if (snap.exists()) {
-        const data = snap.data();
-        badge.textContent = `Sudah Absen (${data.jam_scan})`;
+      if (existingData) {
+        badge.textContent = `Sudah Absen (${existingData.jam_scan})`;
         badge.classList.remove("hidden");
         return true;
       } else {
@@ -3581,11 +4189,18 @@
         const jamScan = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
         const docId = buildAttendanceDocId(currentUser.id_unik, tanggalShift, shift);
-        const docRef = doc(db, "absensi", docId);
-        const existing = await getDoc(docRef);
+        const existingLocal = readLocalAttendanceSync()[docId] || null;
+        let existingRemote = null;
 
-        if (existing.exists()) {
-          const prev = existing.data();
+        if (!existingLocal && navigator.onLine && db) {
+          try {
+            const existingSnap = await getDoc(doc(db, "absensi", docId));
+            if (existingSnap.exists()) existingRemote = existingSnap.data();
+          } catch (_) {}
+        }
+
+        const prev = existingLocal || existingRemote;
+        if (prev) {
           const records = getSameDateRecords(tanggalShift);
           if (records.length > 0) {
             openSameDatePopup(tanggalShift, shift, records, null);
@@ -3612,7 +4227,31 @@
           device_id: getDeviceId()
         };
 
-        await setDoc(docRef, payload);
+        await saveLocalAttendanceRecord(docId, payload);
+        refreshFromLocalCache();
+
+        if (navigator.onLine && db) {
+          try {
+            await setDoc(doc(db, "absensi", docId), payload);
+          } catch (err) {
+            console.warn("Absen tersimpan lokal, masuk antrean:", err);
+            await enqueueSyncOperation({
+              type: "set_doc",
+              col: "absensi",
+              docId,
+              payload,
+              merge: false
+            });
+          }
+        } else {
+          await enqueueSyncOperation({
+            type: "set_doc",
+            col: "absensi",
+            docId,
+            payload,
+            merge: false
+          });
+        }
 
         if (navigator.vibrate) navigator.vibrate(60);
         document.getElementById("scanCatatan").value = "";
@@ -3626,31 +4265,62 @@
           openSameDatePopup(tanggalShift, shift, updatedSameDate, null);
         }
 
-        showToast(`Sedang jaga tercatat! Shift ${shift} • Tgl ${tanggalShift} (${jamScan}).`, "success");
+        showToast(
+          navigator.onLine
+            ? `Sedang jaga tercatat! Shift ${shift} • Tgl ${tanggalShift} (${jamScan}).`
+            : `Tercatat OFFLINE! Shift ${shift} • Tgl ${tanggalShift} (${jamScan}) — masuk antrean sinkron.`,
+          "success"
+        );
         openTab("home");
       } catch (err) {
         console.error(err);
-        showToast("Gagal menyimpan absensi jaga ke Firebase.", "error");
+        showToast("Gagal menyimpan absensi jaga.", "error");
       } finally {
         isSubmittingScan = false;
         document.getElementById("scannerSavingOverlay").classList.add("hidden");
       }
     }
 
-    subscribeLicenseStatus();
-    subscribeAppVersion();
-    updateClockAndShiftUI();
-    setInterval(updateClockAndShiftUI, 1000);
+    window.addEventListener("online", () => {
+      updateConnectivityUI();
+      showToast("Koneksi kembali online. Menyinkronkan antrean...", "info");
+      syncPendingQueueNow(true);
+      if (currentUser) {
+        const ctx = getShiftContext(new Date());
+        subscribeLiveShiftBoard(ctx);
+        subscribeMyHistory();
+      }
+    });
 
-    const savedSession = localStorage.getItem(SESSION_KEY);
-    if (savedSession) {
-      try {
-        const parsed = JSON.parse(savedSession);
-        if (parsed && parsed.id_unik) {
-          enterApp(parsed);
-        }
-      } catch (_) {}
-    }
+    window.addEventListener("offline", () => {
+      updateConnectivityUI();
+      showToast("Mode Offline aktif: absensi & catatan tetap disimpan di HP.", "warning");
+    });
+
+    (async function bootApp() {
+      await loadOfflineValue(LOCAL_USERS_KEY, readLocalUsersSync());
+      await loadOfflineValue(LOCAL_ATTENDANCE_KEY, readLocalAttendanceSync());
+      await loadOfflineValue(PENDING_QUEUE_KEY, readQueueSync());
+      updateConnectivityUI();
+      subscribeLicenseStatus();
+      subscribeAppVersion();
+      updateClockAndShiftUI();
+      setInterval(updateClockAndShiftUI, 1000);
+
+      if (navigator.onLine && readQueueSync().length > 0) {
+        syncPendingQueueNow(true);
+      }
+
+      const savedSession = localStorage.getItem(SESSION_KEY);
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.id_unik) {
+            enterApp(parsed);
+          }
+        } catch (_) {}
+      }
+    })();
   </script>
 </body>
 </html>

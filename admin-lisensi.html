@@ -18,10 +18,20 @@
   </script>
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    .spinner { animation: spinSlow 0.8s linear infinite; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
   <div class="max-w-3xl mx-auto px-4 py-6 space-y-5">
+
+    <!-- TOAST -->
+    <div id="adminToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] hidden">
+      <div id="adminToastBox" class="px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 border bg-slate-900 text-slate-100 border-slate-700">
+        <span id="adminToastIcon">ℹ️</span>
+        <span id="adminToastMsg">Pesan</span>
+      </div>
+    </div>
 
     <!-- HEADER -->
     <header class="rounded-3xl bg-gradient-to-br from-teal-700 via-cyan-800 to-slate-900 border border-teal-400/20 p-5 flex flex-wrap items-center justify-between gap-3 shadow-xl">
@@ -36,6 +46,21 @@
         ← Kembali ke Absensi
       </a>
     </header>
+
+    <!-- STATUS KONEKTIVITAS & ANTREAN OFFLINE -->
+    <div class="rounded-2xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px]">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="adminNetDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+        <span id="adminNetLabel" class="font-extrabold text-emerald-300 shrink-0">Online</span>
+        <span class="text-slate-500">•</span>
+        <span id="adminQueueLabel" class="font-mono font-bold text-amber-300 truncate">Antrean: 0 belum tersinkron</span>
+      </div>
+      <button id="btnAdminSyncNow" type="button" onclick="syncAdminQueueNow(false)"
+        class="shrink-0 px-3 py-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-extrabold flex items-center gap-1 transition">
+        <span id="adminSyncSpinner" class="hidden w-3 h-3 border-2 border-white border-t-transparent rounded-full spinner"></span>
+        <span>Sinkronkan Sekarang</span>
+      </button>
+    </div>
 
     <!-- KUNCI AKSES ADMIN LOKAL -->
     <section id="adminGateCard" class="rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-3">
@@ -86,6 +111,10 @@
             class="px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition">
             + Perpanjang Langsung 1 Tahun (365 Hari)
           </button>
+          <button type="button" onclick="simulateGracePeriod()"
+            class="px-4 py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition">
+            Simulasikan Masa Tenggang
+          </button>
           <button type="button" onclick="expireTenantSubscriptionNow()"
             class="px-4 py-2.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
             Simulasikan Lisensi Habis
@@ -100,9 +129,9 @@
           <h2 class="text-base font-extrabold text-white">Buat Kode Voucher Lisensi</h2>
         </div>
 
-        <form onsubmit="handleCreateVoucher(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Kode Voucher</label>
+        <form onsubmit="handleCreateVoucher(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-300 mb-1">Kode Voucher (bila buat 1 kode)</label>
             <div class="flex gap-1.5">
               <input id="newVoucherCode" type="text" required placeholder="UGD-2027-ABCD"
                 class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-800 border border-slate-700 text-xs font-mono font-extrabold uppercase focus:outline-none focus:ring-2 focus:ring-teal-500" />
@@ -120,14 +149,20 @@
           </div>
 
           <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Jumlah Kode</label>
+            <input id="newVoucherCount" type="number" min="1" max="20" value="1" required
+              class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-800 border border-slate-700 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+
+          <div class="sm:col-span-4">
             <label class="block text-xs font-bold text-slate-300 mb-1">Target Tenant ID</label>
             <input id="newVoucherTenant" type="text" value="puskesmas_sampanahan_absensi" required
               class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-800 border border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
 
-          <div class="sm:col-span-3 flex justify-end">
+          <div class="sm:col-span-4 flex justify-end">
             <button type="submit" class="px-5 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-lg shadow-teal-600/20 transition">
-              + Simpan Kode Voucher ke Firestore
+              + Simpan Kode Voucher
             </button>
           </div>
         </form>
@@ -135,14 +170,31 @@
 
       <!-- DAFTAR KODE VOUCHER -->
       <section class="rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-400">Koleksi license_codes</span>
             <h2 class="text-base font-extrabold text-white">Daftar Kode Voucher</h2>
           </div>
-          <span id="voucherCountBadge" class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-mono font-bold text-slate-300">
-            0 kode
-          </span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyAllUnusedVouchers()"
+              class="px-2.5 py-1 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 text-cyan-300 text-[11px] font-bold">
+              Salin Unused
+            </button>
+            <span id="voucherCountBadge" class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-mono font-bold text-slate-300">
+              0 kode
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-vfilter="all" onclick="setVoucherFilter('all')"
+            class="vfilter-btn px-3 py-1 rounded-xl bg-teal-600 text-white text-[11px] font-extrabold">Semua</button>
+          <button type="button" data-vfilter="unused" onclick="setVoucherFilter('unused')"
+            class="vfilter-btn px-3 py-1 rounded-xl bg-slate-800 text-slate-300 text-[11px] font-bold">Unused</button>
+          <button type="button" data-vfilter="used" onclick="setVoucherFilter('used')"
+            class="vfilter-btn px-3 py-1 rounded-xl bg-slate-800 text-slate-300 text-[11px] font-bold">Used</button>
+          <button type="button" data-vfilter="revoked" onclick="setVoucherFilter('revoked')"
+            class="vfilter-btn px-3 py-1 rounded-xl bg-slate-800 text-slate-300 text-[11px] font-bold">Revoked</button>
         </div>
 
         <div id="voucherListContainer" class="space-y-2.5">
@@ -155,7 +207,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, doc, setDoc, collection, onSnapshot, updateDoc
+      getFirestore, doc, getDoc, setDoc, collection, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -170,12 +222,181 @@
     const TENANT_ID = "puskesmas_sampanahan_absensi";
     const GRACE_DAYS = 3;
     const ADMIN_PIN = "2026";
+    const PENDING_QUEUE_KEY = "pending_sync_queue";
+    const LICENSE_CACHE_KEY = "ugd_license_cache_v1";
+    const ADMIN_VOUCHERS_KEY = "ugd_admin_vouchers_cache_v1";
+    const IDB_NAME = "ugd_absensi_offline_db";
+    const IDB_STORE = "kv_store";
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (_) {
+      db = null;
+    }
 
     let unsubSub = null;
     let unsubCodes = null;
+    let currentSubscriptionData = null;
+    let vouchersCache = [];
+    let activeVoucherFilter = "all";
+    let isSyncing = false;
+
+    function showAdminToast(msg, type = "info") {
+      const toast = document.getElementById("adminToast");
+      const box = document.getElementById("adminToastBox");
+      const icon = document.getElementById("adminToastIcon");
+      const text = document.getElementById("adminToastMsg");
+      const cls = {
+        success: "bg-teal-950/95 text-cyan-200 border-teal-500/40",
+        error: "bg-rose-950/95 text-rose-200 border-rose-500/40",
+        warning: "bg-amber-950/95 text-amber-200 border-amber-500/40",
+        info: "bg-slate-900/95 text-slate-100 border-slate-700"
+      };
+      const ico = { success: "✅", error: "⛔", warning: "⚠️", info: "ℹ️" };
+      box.className = `px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 border ${cls[type] || cls.info}`;
+      icon.textContent = ico[type] || "ℹ️";
+      text.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._adminToastTimer);
+      window._adminToastTimer = setTimeout(() => toast.classList.add("hidden"), 3200);
+    }
+
+    function openIdb() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+              req.result.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function persistKv(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+      const idb = await openIdb();
+      if (idb) {
+        try {
+          await new Promise((res) => {
+            const tx = idb.transaction(IDB_STORE, "readwrite");
+            tx.objectStore(IDB_STORE).put(val, key);
+            tx.oncomplete = () => res();
+            tx.onerror = () => res();
+          });
+        } catch (_) {}
+      }
+    }
+
+    function readQueueSync() {
+      try {
+        const raw = localStorage.getItem(PENDING_QUEUE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function writeQueue(arr) {
+      await persistKv(PENDING_QUEUE_KEY, Array.isArray(arr) ? arr : []);
+      updateAdminQueueUI();
+    }
+
+    async function enqueueOp(op) {
+      const q = readQueueSync();
+      q.push({
+        queue_id: "AQ-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        created_at: new Date().toISOString(),
+        ...op
+      });
+      await writeQueue(q);
+      if (navigator.onLine && db) {
+        syncAdminQueueNow(true);
+      }
+    }
+
+    function updateAdminQueueUI() {
+      const online = Boolean(navigator.onLine);
+      const q = readQueueSync();
+      const dot = document.getElementById("adminNetDot");
+      const lbl = document.getElementById("adminNetLabel");
+      const qLbl = document.getElementById("adminQueueLabel");
+      const btn = document.getElementById("btnAdminSyncNow");
+
+      if (dot) {
+        dot.className = online
+          ? "w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"
+          : "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0";
+      }
+      if (lbl) {
+        lbl.textContent = online ? "Online" : "Offline";
+        lbl.className = online ? "font-extrabold text-emerald-300 shrink-0" : "font-extrabold text-amber-300 shrink-0";
+      }
+      if (qLbl) {
+        qLbl.textContent = `Antrean: ${q.length} belum tersinkron`;
+      }
+      if (btn) {
+        btn.disabled = isSyncing || (!online && q.length === 0);
+      }
+    }
+
+    window.syncAdminQueueNow = async function (silent = false) {
+      if (isSyncing) return;
+      const q = readQueueSync();
+      if (q.length === 0) {
+        if (!silent) showAdminToast("Antrean sinkronisasi sudah kosong.", "info");
+        updateAdminQueueUI();
+        return;
+      }
+      if (!navigator.onLine || !db) {
+        if (!silent) showAdminToast("Masih offline. Perubahan aman di antrean lokal.", "warning");
+        updateAdminQueueUI();
+        return;
+      }
+
+      isSyncing = true;
+      const sp = document.getElementById("adminSyncSpinner");
+      if (sp) sp.classList.remove("hidden");
+      updateAdminQueueUI();
+
+      const remaining = [];
+      let okCount = 0;
+      for (const item of q) {
+        try {
+          if (item.type === "set_doc" && item.col && item.docId && item.payload) {
+            await setDoc(doc(db, item.col, item.docId), item.payload, { merge: Boolean(item.merge) });
+            okCount++;
+          } else {
+            remaining.push(item);
+          }
+        } catch (_) {
+          remaining.push(item);
+        }
+      }
+
+      await writeQueue(remaining);
+      isSyncing = false;
+      if (sp) sp.classList.add("hidden");
+      updateAdminQueueUI();
+
+      if (!silent) {
+        showAdminToast(
+          remaining.length === 0
+            ? `${okCount} item antrean berhasil disinkronkan.`
+            : `${okCount} tersinkron, ${remaining.length} masih menunggu koneksi.`,
+          remaining.length === 0 ? "success" : "warning"
+        );
+      }
+    };
 
     function parseDateVal(val) {
       if (!val) return null;
@@ -193,6 +414,68 @@
         hour: "2-digit",
         minute: "2-digit"
       });
+    }
+
+    function renderSubscriptionBox(data) {
+      currentSubscriptionData = data || null;
+      const exp = parseDateVal(data?.expiresAt);
+      const now = Date.now();
+      const graceEnd = exp ? exp.getTime() + GRACE_DAYS * 24 * 60 * 60 * 1000 : 0;
+
+      let label = "Belum Berlisensi";
+      let cls = "bg-rose-500/15 text-rose-300";
+      if (exp && now <= exp.getTime()) {
+        label = "Aktif";
+        cls = "bg-emerald-500/15 text-emerald-300";
+      } else if (exp && now <= graceEnd) {
+        label = "Masa Tenggang";
+        cls = "bg-amber-500/15 text-amber-300";
+      } else if (exp) {
+        label = "Kedaluwarsa";
+        cls = "bg-rose-500/15 text-rose-300";
+      }
+
+      const pill = document.getElementById("subStatusPill");
+      pill.textContent = label;
+      pill.className = `px-3 py-1 rounded-full text-xs font-extrabold ${cls}`;
+
+      document.getElementById("subTenantDisplay").textContent = data?.tenantId || TENANT_ID;
+      document.getElementById("subExpiresDisplay").textContent = fmtDate(exp);
+      document.getElementById("subLastVoucherDisplay").textContent = data?.lastVoucherCode || "-";
+    }
+
+    async function saveSubscriptionState(payload) {
+      renderSubscriptionBox(payload);
+      await persistKv(LICENSE_CACHE_KEY, payload);
+      if (navigator.onLine && db) {
+        try {
+          await setDoc(doc(db, "app_subscriptions", payload.tenantId || TENANT_ID), payload, { merge: true });
+          return true;
+        } catch (_) {}
+      }
+      await enqueueOp({
+        type: "set_doc",
+        col: "app_subscriptions",
+        docId: payload.tenantId || TENANT_ID,
+        payload,
+        merge: true
+      });
+      return false;
+    }
+
+    function loadLocalVouchers() {
+      try {
+        const raw = localStorage.getItem(ADMIN_VOUCHERS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function saveLocalVouchers(arr) {
+      vouchersCache = Array.isArray(arr) ? arr : [];
+      await persistKv(ADMIN_VOUCHERS_KEY, vouchersCache);
     }
 
     function randomVoucherCode() {
@@ -224,160 +507,285 @@
       startAdminSubscriptions();
     };
 
+    window.setVoucherFilter = function (filterKey) {
+      activeVoucherFilter = filterKey;
+      document.querySelectorAll(".vfilter-btn").forEach((btn) => {
+        const active = btn.dataset.vfilter === filterKey;
+        btn.className = active
+          ? "vfilter-btn px-3 py-1 rounded-xl bg-teal-600 text-white text-[11px] font-extrabold"
+          : "vfilter-btn px-3 py-1 rounded-xl bg-slate-800 text-slate-300 text-[11px] font-bold";
+      });
+      renderVoucherList();
+    };
+
+    function renderVoucherList() {
+      const sorted = [...vouchersCache].sort((a, b) =>
+        String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+      );
+      const filtered = activeVoucherFilter === "all"
+        ? sorted
+        : sorted.filter((v) => String(v.status || "unused") === activeVoucherFilter);
+
+      document.getElementById("voucherCountBadge").textContent = `${filtered.length}/${sorted.length} kode`;
+      const container = document.getElementById("voucherListContainer");
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tidak ada kode voucher untuk filter ini.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((it) => {
+        const st = String(it.status || "unused");
+        const badgeCls = st === "unused"
+          ? "bg-emerald-500/15 text-emerald-300"
+          : st === "used"
+            ? "bg-slate-700 text-slate-300"
+            : "bg-rose-500/15 text-rose-300";
+
+        return `
+          <div class="rounded-2xl bg-slate-800/75 border border-slate-700/70 p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-sm font-extrabold text-cyan-300">${it.code}</span>
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase ${badgeCls}">${st}</span>
+                <span class="text-[11px] text-slate-400">${it.durationDays || 365} hari</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">
+                Tenant: <span class="font-mono text-slate-300">${it.tenantId || TENANT_ID}</span>
+                ${it.usedByUser ? ` • Dipakai: <span class="font-mono text-slate-300">${it.usedByUser}</span>` : ""}
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="copyVoucherCode('${it.code}')"
+                class="px-2.5 py-1.5 rounded-xl bg-teal-600/20 hover:bg-teal-600/35 text-cyan-200 text-[11px] font-bold">
+                Salin
+              </button>
+              ${st === "unused" ? `
+                <button type="button" onclick="revokeVoucherCode('${it.code}')"
+                  class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold">
+                  Cabut
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function startAdminSubscriptions() {
       if (unsubSub) unsubSub();
       if (unsubCodes) unsubCodes();
 
-      unsubSub = onSnapshot(doc(db, "app_subscriptions", TENANT_ID), (snap) => {
-        const data = snap.exists() ? snap.data() : null;
-        const exp = parseDateVal(data?.expiresAt);
-        const now = Date.now();
-        const graceEnd = exp ? exp.getTime() + GRACE_DAYS * 24 * 60 * 60 * 1000 : 0;
+      try {
+        const cachedSub = localStorage.getItem(LICENSE_CACHE_KEY);
+        if (cachedSub) renderSubscriptionBox(JSON.parse(cachedSub));
+      } catch (_) {}
 
-        let label = "Belum Berlisensi";
-        let cls = "bg-rose-500/15 text-rose-300";
-        if (exp && now <= exp.getTime()) {
-          label = "Aktif";
-          cls = "bg-emerald-500/15 text-emerald-300";
-        } else if (exp && now <= graceEnd) {
-          label = "Masa Tenggang";
-          cls = "bg-amber-500/15 text-amber-300";
-        } else if (exp) {
-          label = "Kedaluwarsa";
-          cls = "bg-rose-500/15 text-rose-300";
+      vouchersCache = loadLocalVouchers();
+      renderVoucherList();
+
+      if (!db) return;
+
+      unsubSub = onSnapshot(doc(db, "app_subscriptions", TENANT_ID), async (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          renderSubscriptionBox(data);
+          await persistKv(LICENSE_CACHE_KEY, data);
         }
+      }, () => {});
 
-        const pill = document.getElementById("subStatusPill");
-        pill.textContent = label;
-        pill.className = `px-3 py-1 rounded-full text-xs font-extrabold ${cls}`;
-
-        document.getElementById("subTenantDisplay").textContent = TENANT_ID;
-        document.getElementById("subExpiresDisplay").textContent = fmtDate(exp);
-        document.getElementById("subLastVoucherDisplay").textContent = data?.lastVoucherCode || "-";
-      });
-
-      unsubCodes = onSnapshot(collection(db, "license_codes"), (snap) => {
-        const items = [];
+      unsubCodes = onSnapshot(collection(db, "license_codes"), async (snap) => {
+        const remoteMap = {};
         snap.forEach((d) => {
-          items.push({ code: d.id, ...(d.data() || {}) });
+          remoteMap[d.id] = { code: d.id, ...(d.data() || {}) };
         });
-        items.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
-
-        document.getElementById("voucherCountBadge").textContent = `${items.length} kode`;
-        const container = document.getElementById("voucherListContainer");
-        if (items.length === 0) {
-          container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada kode voucher. Buat kode baru di atas.</p>`;
-          return;
-        }
-
-        container.innerHTML = items.map((it) => {
-          const st = String(it.status || "unused");
-          const badgeCls = st === "unused"
-            ? "bg-emerald-500/15 text-emerald-300"
-            : st === "used"
-              ? "bg-slate-700 text-slate-300"
-              : "bg-rose-500/15 text-rose-300";
-
-          return `
-            <div class="rounded-2xl bg-slate-800/75 border border-slate-700/70 p-3.5 flex flex-wrap items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-mono text-sm font-extrabold text-cyan-300">${it.code}</span>
-                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase ${badgeCls}">${st}</span>
-                  <span class="text-[11px] text-slate-400">${it.durationDays || 365} hari</span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-1">
-                  Tenant: <span class="font-mono text-slate-300">${it.tenantId || TENANT_ID}</span>
-                  ${it.usedByUser ? ` • Dipakai: <span class="font-mono text-slate-300">${it.usedByUser}</span>` : ""}
-                </p>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="copyVoucherCode('${it.code}')"
-                  class="px-2.5 py-1.5 rounded-xl bg-teal-600/20 hover:bg-teal-600/35 text-cyan-200 text-[11px] font-bold">
-                  Salin
-                </button>
-                ${st === "unused" ? `
-                  <button type="button" onclick="revokeVoucherCode('${it.code}')"
-                    class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold">
-                    Cabut
-                  </button>
-                ` : ""}
-              </div>
-            </div>
-          `;
-        }).join("");
-      });
+        const mergedMap = {};
+        vouchersCache.forEach((v) => { if (v?.code) mergedMap[v.code] = v; });
+        Object.values(remoteMap).forEach((v) => { if (v?.code) mergedMap[v.code] = v; });
+        await saveLocalVouchers(Object.values(mergedMap));
+        renderVoucherList();
+      }, () => {});
     }
 
     window.copyVoucherCode = async function (code) {
       try {
         await navigator.clipboard.writeText(code);
-        alert(`Kode voucher ${code} disalin.`);
+        showAdminToast(`Kode voucher ${code} disalin.`, "success");
       } catch {
         prompt("Salin kode voucher:", code);
       }
     };
 
-    window.revokeVoucherCode = async function (code) {
-      try {
-        await updateDoc(doc(db, "license_codes", code), { status: "revoked" });
-      } catch (err) {
-        alert("Gagal mencabut voucher: " + (err?.message || err));
+    window.copyAllUnusedVouchers = async function () {
+      const unusedCodes = vouchersCache
+        .filter((v) => String(v.status || "unused") === "unused")
+        .map((v) => v.code);
+      if (unusedCodes.length === 0) {
+        showAdminToast("Tidak ada kode voucher unused.", "warning");
+        return;
       }
+      const text = unusedCodes.join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showAdminToast(`${unusedCodes.length} kode unused disalin.`, "success");
+      } catch {
+        prompt("Salin kode unused:", text);
+      }
+    };
+
+    window.revokeVoucherCode = async function (code) {
+      const nextList = vouchersCache.map((v) =>
+        v.code === code ? { ...v, status: "revoked", revokedAt: new Date().toISOString() } : v
+      );
+      await saveLocalVouchers(nextList);
+      renderVoucherList();
+
+      if (navigator.onLine && db) {
+        try {
+          await setDoc(doc(db, "license_codes", code), { status: "revoked", revokedAt: new Date().toISOString() }, { merge: true });
+          showAdminToast(`Voucher ${code} dicabut.`, "info");
+          return;
+        } catch (_) {}
+      }
+      await enqueueOp({
+        type: "set_doc",
+        col: "license_codes",
+        docId: code,
+        payload: { status: "revoked", revokedAt: new Date().toISOString() },
+        merge: true
+      });
+      showAdminToast(`Voucher ${code} dicabut (masuk antrean sinkron).`, "warning");
     };
 
     window.handleCreateVoucher = async function (e) {
       e.preventDefault();
-      const code = String(document.getElementById("newVoucherCode").value || "").trim().toUpperCase();
+      const baseCode = String(document.getElementById("newVoucherCode").value || "").trim().toUpperCase();
       const durationDays = Number(document.getElementById("newVoucherDays").value || 365);
+      const count = Math.min(20, Math.max(1, Number(document.getElementById("newVoucherCount").value || 1)));
       const tenantId = String(document.getElementById("newVoucherTenant").value || TENANT_ID).trim();
 
-      if (!code) return;
-      try {
-        await setDoc(doc(db, "license_codes", code), {
+      if (!baseCode) return;
+
+      const createdCodes = [];
+      const nextMap = {};
+      vouchersCache.forEach((v) => { if (v?.code) nextMap[v.code] = v; });
+
+      let syncedOnline = true;
+      for (let i = 0; i < count; i++) {
+        const code = count === 1 ? baseCode : randomVoucherCode();
+        const payload = {
           code,
           durationDays,
           tenantId,
           status: "unused",
           createdAt: new Date().toISOString()
-        }, { merge: true });
-        randomizeVoucherInput();
-        alert(`Voucher ${code} (${durationDays} hari) berhasil dibuat.`);
-      } catch (err) {
-        alert("Gagal menyimpan voucher: " + (err?.message || err));
+        };
+        nextMap[code] = payload;
+        createdCodes.push(code);
+
+        if (navigator.onLine && db) {
+          try {
+            await setDoc(doc(db, "license_codes", code), payload, { merge: true });
+          } catch (_) {
+            syncedOnline = false;
+            await enqueueOp({ type: "set_doc", col: "license_codes", docId: code, payload, merge: true });
+          }
+        } else {
+          syncedOnline = false;
+          await enqueueOp({ type: "set_doc", col: "license_codes", docId: code, payload, merge: true });
+        }
       }
+
+      await saveLocalVouchers(Object.values(nextMap));
+      renderVoucherList();
+      randomizeVoucherInput();
+
+      showAdminToast(
+        syncedOnline
+          ? `${createdCodes.length} kode voucher (${durationDays} hari) tersimpan.`
+          : `${createdCodes.length} voucher disimpan lokal & masuk antrean sinkron.`,
+        syncedOnline ? "success" : "warning"
+      );
     };
 
     window.extendTenantSubscription = async function (days) {
-      try {
-        const now = new Date();
-        const newExp = new Date(now.getTime() + Number(days) * 24 * 60 * 60 * 1000);
-        await setDoc(doc(db, "app_subscriptions", TENANT_ID), {
-          tenantId: TENANT_ID,
-          status: "active",
-          expiresAt: newExp.toISOString(),
-          updatedAt: now.toISOString()
-        }, { merge: true });
-        alert(`Lisensi diperpanjang +${days} hari sampai ${fmtDate(newExp)}.`);
-      } catch (err) {
-        alert("Gagal memperpanjang lisensi: " + (err?.message || err));
+      const now = new Date();
+      let baseTime = now.getTime();
+      if (navigator.onLine && db && !currentSubscriptionData) {
+        try {
+          const snap = await getDoc(doc(db, "app_subscriptions", TENANT_ID));
+          if (snap.exists()) currentSubscriptionData = snap.data();
+        } catch (_) {}
       }
+      const currExp = parseDateVal(currentSubscriptionData?.expiresAt);
+      if (currExp && currExp.getTime() > baseTime) {
+        baseTime = currExp.getTime();
+      }
+      const newExp = new Date(baseTime + Number(days) * 24 * 60 * 60 * 1000);
+      const payload = {
+        tenantId: TENANT_ID,
+        status: "active",
+        expiresAt: newExp.toISOString(),
+        updatedAt: now.toISOString()
+      };
+      const onlineOk = await saveSubscriptionState(payload);
+      showAdminToast(
+        onlineOk
+          ? `Lisensi diperpanjang +${days} hari sampai ${fmtDate(newExp)}.`
+          : `Perpanjangan +${days} hari disimpan lokal & masuk antrean sinkron.`,
+        onlineOk ? "success" : "warning"
+      );
+    };
+
+    window.simulateGracePeriod = async function () {
+      const oneDayAgo = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000);
+      const payload = {
+        tenantId: TENANT_ID,
+        status: "grace",
+        expiresAt: oneDayAgo.toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      const onlineOk = await saveSubscriptionState(payload);
+      showAdminToast(
+        onlineOk
+          ? `Lisensi disetel ke Masa Tenggang (${GRACE_DAYS} hari).`
+          : "Simulasi masa tenggang disimpan lokal & masuk antrean sinkron.",
+        "info"
+      );
     };
 
     window.expireTenantSubscriptionNow = async function () {
-      try {
-        const past = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
-        await setDoc(doc(db, "app_subscriptions", TENANT_ID), {
-          tenantId: TENANT_ID,
-          status: "expired",
-          expiresAt: past.toISOString(),
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-        alert("Status lisensi disetel kedaluwarsa (lewat masa tenggang).");
-      } catch (err) {
-        alert("Gagal mengubah status lisensi: " + (err?.message || err));
-      }
+      const past = new Date(Date.now() - (GRACE_DAYS + 5) * 24 * 60 * 60 * 1000);
+      const payload = {
+        tenantId: TENANT_ID,
+        status: "expired",
+        expiresAt: past.toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      const onlineOk = await saveSubscriptionState(payload);
+      showAdminToast(
+        onlineOk
+          ? "Status lisensi disetel kedaluwarsa (lewat masa tenggang)."
+          : "Simulasi lisensi habis disimpan lokal & masuk antrean sinkron.",
+        "warning"
+      );
     };
+
+    window.addEventListener("online", () => {
+      updateAdminQueueUI();
+      showAdminToast("Koneksi online kembali. Menyinkronkan antrean...", "info");
+      syncAdminQueueNow(true);
+    });
+
+    window.addEventListener("offline", () => {
+      updateAdminQueueUI();
+      showAdminToast("Mode offline aktif. Perubahan disimpan di antrean lokal.", "warning");
+    });
+
+    updateAdminQueueUI();
+    if (navigator.onLine && readQueueSync().length > 0) {
+      syncAdminQueueNow(true);
+    }
   </script>
 </body>
 </html>

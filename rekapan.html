@@ -120,14 +120,12 @@
         overflow-wrap: anywhere !important;
       }
 
-      /* Kolom 1: No */
       .jadwal-table th:first-child,
       .jadwal-table td:first-child {
         width: 18px !important;
         text-align: center !important;
       }
 
-      /* Kolom 2: Petugas */
       .jadwal-table th:nth-child(2),
       .jadwal-table td:nth-child(2) {
         width: 88px !important;
@@ -135,7 +133,6 @@
         padding-left: 3px !important;
       }
 
-      /* Kolom rekap di bagian kanan (Pagi, Siang, Malam, HB, Total, Nominal Cair, Status Cair) */
       .jadwal-table th:nth-last-child(8),
       .jadwal-table td:nth-last-child(8),
       .jadwal-table th:nth-last-child(7),
@@ -244,7 +241,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm sm:text-lg font-extrabold text-white leading-snug">Pencairan Uang Jaga Bulanan UGD</h1>
-            <span id="bendaharaVersionTag" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-mono font-bold">v1.4.1</span>
+            <span id="bendaharaVersionTag" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-mono font-bold">v1.5.0</span>
           </div>
           <p id="bendaharaSyncInfo" class="text-[11px] sm:text-xs text-slate-400 truncate mt-0.5">Sinkron real-time Firebase (users, absensi & pencairan_jaga)</p>
         </div>
@@ -342,13 +339,21 @@
       </div>
 
       <!-- PENGATURAN TANGGAL HARI BESAR -->
-      <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3 space-y-2">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3 space-y-2.5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           <div>
-            <p class="text-[11px] font-extrabold text-rose-300">Tanggal Hari Besar (Tahun & Bulan Sesuai Tanggal Dipilih)</p>
-            <p class="text-[11px] text-slate-400">Bisa memilih tanggal tahun ini maupun tahun depan; absensi pada tanggal tersebut memakai Tarif Hari Besar (<span class="font-mono font-bold text-rose-300">HB</span>).</p>
+            <p class="text-[11px] font-extrabold text-rose-300">Tanggal Hari Besar (Otomatis Tersimpan ke Firebase)</p>
+            <p class="text-[11px] text-slate-400">Tambah manual tanggal hari besar atau muat preset tahunan untuk bulan aktif (<span class="font-mono text-rose-300">pencairan_jaga/{bulan}</span>). Hari Minggu ditandai <span class="font-mono text-amber-300">M</span> di tabel.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="loadYearPresetForSelectedMonth(2026)"
+              class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-200 border border-slate-700 text-[11px] font-bold transition shrink-0">
+              📅 Preset 2026
+            </button>
+            <button type="button" onclick="loadYearPresetForSelectedMonth(2027)"
+              class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-200 border border-slate-700 text-[11px] font-bold transition shrink-0">
+              📅 Preset 2027
+            </button>
             <input id="inputTanggalHariBesar" type="date"
               class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono text-white" />
             <button type="button" onclick="addHolidayDate()"
@@ -439,11 +444,31 @@
       appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
     };
 
-    const LOCAL_APP_VERSION = "1.4.1";
+    const LOCAL_APP_VERSION = "1.5.0";
     const BENDAHARA_PIN = "BND2026";
     const WA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz4lDvCLUDXxQaVMNLA14dulLIVMtOemJkyWSSJxWLoPEVh1UxH8waIJ2JQ4X-mNm_C/exec";
     const BENDAHARA_SESSION_KEY = "ugd_bendahara_auth_v1";
     const BENDAHARA_TARIF_KEY = "ugd_bendahara_tarif_v1";
+
+    // Preset tanggal hari besar tahunan (dapat disesuaikan lewat tombol + Tambah / hapus chip)
+    const YEARLY_HOLIDAY_PRESETS = {
+      2026: [
+        "2026-01-01", "2026-01-16", "2026-02-17",
+        "2026-03-19", "2026-03-20", "2026-03-23", "2026-03-24",
+        "2026-04-03", "2026-04-05",
+        "2026-05-01", "2026-05-14", "2026-05-15", "2026-05-27", "2026-05-31",
+        "2026-06-01", "2026-06-16",
+        "2026-08-17", "2026-08-25",
+        "2026-12-24", "2026-12-25"
+      ],
+      2027: [
+        "2027-01-01", "2027-02-06", "2027-02-07",
+        "2027-03-08", "2027-03-09", "2027-03-10", "2027-03-26",
+        "2027-05-01", "2027-05-06", "2027-05-07", "2027-05-20",
+        "2027-06-01", "2027-06-16",
+        "2027-07-07", "2027-08-17", "2027-12-25"
+      ]
+    };
 
     const DEFAULT_CONFIG = {
       tarif_pagi: 100000,
@@ -544,13 +569,17 @@
       return new Date(year, month, 0).getDate();
     }
 
-    function getDayInitial(ymStr, dayNum) {
+    function getDayInfo(ymStr, dayNum) {
       const parts = String(ymStr || "").split("-");
       const year = Number(parts[0]) || new Date().getFullYear();
       const month = Number(parts[1]) || (new Date().getMonth() + 1);
       const d = new Date(year, month - 1, dayNum);
+      const dayOfWeek = d.getDay();
       const hariSingkat = ["M", "Sn", "Sl", "Rb", "Km", "Jm", "Sb"];
-      return hariSingkat[d.getDay()] || "";
+      return {
+        label: hariSingkat[dayOfWeek] || "",
+        isSunday: dayOfWeek === 0
+      };
     }
 
     function getMonthHolidays(bulan) {
@@ -607,7 +636,37 @@
       `).join("");
     }
 
-    window.addHolidayDate = function () {
+    window.loadYearPresetForSelectedMonth = async function (presetYear) {
+      const bulanInput = document.getElementById("bulanPencairan");
+      const currentMonth = bulanInput?.value || getCurrentYearMonth();
+      const currentMonthOnly = currentMonth.slice(5, 7);
+      const targetMonth = `${presetYear}-${currentMonthOnly}`;
+
+      const yearDates = YEARLY_HOLIDAY_PRESETS[presetYear] || [];
+      const matchingDates = yearDates.filter((d) => d.startsWith(`${targetMonth}-`));
+
+      if (!matchingDates.length) {
+        showToast(`Tidak ada tanggal preset hari besar untuk ${targetMonth}.`, "warning");
+        return;
+      }
+
+      if (bulanInput && bulanInput.value !== targetMonth) {
+        bulanInput.value = targetMonth;
+        userManuallyPickedMonth = targetMonth !== getCurrentYearMonth();
+        loadedFirestoreMonth = targetMonth;
+        subscribeMonthPayoutDoc(targetMonth);
+      } else {
+        loadedFirestoreMonth = targetMonth;
+      }
+
+      setMonthHolidays(targetMonth, [...getMonthHolidays(targetMonth), ...matchingDates]);
+      saveLocalConfig();
+      recalculatePayout();
+      await saveMonthlyPayoutBatch(false, targetMonth);
+      showToast(`Preset ${presetYear} untuk ${targetMonth} dimuat (${matchingDates.length} tgl) & tersimpan ke Firebase.`, "success");
+    };
+
+    window.addHolidayDate = async function () {
       const bulanInput = document.getElementById("bulanPencairan");
       const currentSelectedMonth = bulanInput?.value || getCurrentYearMonth();
       const input = document.getElementById("inputTanggalHariBesar");
@@ -630,21 +689,26 @@
       if (targetMonth !== currentSelectedMonth && bulanInput) {
         bulanInput.value = targetMonth;
         userManuallyPickedMonth = targetMonth !== getCurrentYearMonth();
-        loadedFirestoreMonth = "";
+        loadedFirestoreMonth = targetMonth;
         subscribeMonthPayoutDoc(targetMonth);
+      } else {
+        loadedFirestoreMonth = targetMonth;
       }
 
       saveLocalConfig();
       recalculatePayout();
-      showToast(`Tanggal hari besar ${normalizedYmd} tersimpan (${nextList.length} hari di ${targetMonth}).`, "success");
+      await saveMonthlyPayoutBatch(false, targetMonth);
+      showToast(`Tanggal hari besar ${normalizedYmd} tersimpan ke Firebase (${targetMonth}).`, "success");
     };
 
-    window.removeHolidayDate = function (ymd) {
+    window.removeHolidayDate = async function (ymd) {
       const targetMonth = String(ymd || "").slice(0, 7) || (document.getElementById("bulanPencairan").value || getCurrentYearMonth());
       setMonthHolidays(targetMonth, getMonthHolidays(targetMonth).filter((d) => d !== ymd));
+      loadedFirestoreMonth = targetMonth;
       saveLocalConfig();
       recalculatePayout();
-      showToast(`Tanggal hari besar ${ymd} dihapus.`, "info");
+      await saveMonthlyPayoutBatch(false, targetMonth);
+      showToast(`Tanggal hari besar ${ymd} dihapus & tersimpan ke Firebase.`, "info");
     };
 
     function updatePrintHeaderInfo() {
@@ -873,6 +937,10 @@
         const isFirstLoadForMonth = loadedFirestoreMonth !== bulan;
         loadedFirestoreMonth = bulan;
 
+        const localHolidays = getMonthHolidays(bulan);
+        const remoteHolidays = Array.isArray(data.tanggal_hari_besar) ? data.tanggal_hari_besar : [];
+        const mergedHolidays = Array.from(new Set([...localHolidays, ...remoteHolidays])).sort();
+
         const mergedCfg = {
           tarif_pagi: typeof data.tarif_pagi === "number" ? data.tarif_pagi : loadSavedLocalConfig().tarif_pagi,
           tarif_siang: typeof data.tarif_siang === "number" ? data.tarif_siang : loadSavedLocalConfig().tarif_siang,
@@ -880,13 +948,15 @@
           tarif_hari_besar: typeof data.tarif_hari_besar === "number" ? data.tarif_hari_besar : loadSavedLocalConfig().tarif_hari_besar,
           holidays_by_month: {
             ...holidayDatesByMonth,
-            [bulan]: Array.isArray(data.tanggal_hari_besar) ? data.tanggal_hari_besar : getMonthHolidays(bulan)
+            [bulan]: mergedHolidays
           }
         };
 
         if (isFirstLoadForMonth) {
           applyConfigToInputs(mergedCfg, bulan);
           saveLocalConfig();
+        } else {
+          setMonthHolidays(bulan, mergedHolidays);
         }
 
         if (Array.isArray(data.rincian)) {
@@ -1095,14 +1165,28 @@
       const thead = document.getElementById("jadwalMatrixHead");
       const dayThs = Array.from({ length: daysInMonth }, (_, i) => {
         const d = i + 1;
-        const h = getDayInitial(bulan, d);
+        const info = getDayInfo(bulan, d);
         const ymd = `${bulan}-${String(d).padStart(2, "0")}`;
         const isHb = holidaySet.has(ymd);
-        const thBg = isHb ? "bg-rose-950/80 border-rose-500/40" : "";
-        const dayColor = isHb ? "text-rose-300" : "text-white";
+        const thBg = isHb
+          ? "bg-rose-950/80 border-rose-500/40"
+          : info.isSunday
+            ? "bg-amber-950/35"
+            : "";
+        const dayColor = isHb
+          ? "text-rose-300"
+          : info.isSunday
+            ? "text-amber-300"
+            : "text-white";
+        const subLabel = isHb ? "HB" : info.label;
+        const subColor = isHb
+          ? "text-rose-300"
+          : info.isSunday
+            ? "text-amber-300/90"
+            : "text-slate-400";
         return `<th class="py-1.5 px-1 text-center w-8 sm:w-9 min-w-[32px] sm:min-w-[36px] ${thBg}">
           <div class="font-mono font-extrabold ${dayColor} text-[10px] sm:text-[11px]">${String(d).padStart(2, "0")}</div>
-          <div class="text-[9px] font-semibold text-slate-400 leading-none mt-0.5">${isHb ? "HB" : h}</div>
+          <div class="text-[9px] font-semibold ${subColor} leading-none mt-0.5">${subLabel}</div>
         </th>`;
       }).join("");
 
@@ -1224,8 +1308,8 @@
       }
     };
 
-    window.saveMonthlyPayoutBatch = async function (showSuccessToast = true) {
-      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+    window.saveMonthlyPayoutBatch = async function (showSuccessToast = true, targetMonthOverride = "") {
+      const bulan = targetMonthOverride || document.getElementById("bulanPencairan").value || getCurrentYearMonth();
       const cfg = saveLocalConfig();
       const totalDibagikan = payoutRowsCache.reduce((sum, r) => sum + r.nominal, 0);
 
@@ -1252,7 +1336,7 @@
             is_cair: r.is_cair
           })),
           updated_at: new Date().toISOString()
-        });
+        }, { merge: true });
         if (showSuccessToast) {
           showToast(`Tarif & rekap pencairan bulan ${bulan} tersimpan.`, "success");
         }

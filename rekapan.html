@@ -244,7 +244,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm sm:text-lg font-extrabold text-white leading-snug">Pencairan Uang Jaga Bulanan UGD</h1>
-            <span id="bendaharaVersionTag" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-mono font-bold">v1.4.0</span>
+            <span id="bendaharaVersionTag" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-[11px] font-mono font-bold">v1.4.1</span>
           </div>
           <p id="bendaharaSyncInfo" class="text-[11px] sm:text-xs text-slate-400 truncate mt-0.5">Sinkron real-time Firebase (users, absensi & pencairan_jaga)</p>
         </div>
@@ -345,8 +345,8 @@
       <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3 space-y-2">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <p class="text-[11px] font-extrabold text-rose-300">Tanggal Hari Besar pada Bulan Terpilih</p>
-            <p class="text-[11px] text-slate-400">Absensi di tanggal hari besar memakai Tarif Hari Besar dan ditandai <span class="font-mono font-bold text-rose-300">HB</span>.</p>
+            <p class="text-[11px] font-extrabold text-rose-300">Tanggal Hari Besar (Tahun & Bulan Sesuai Tanggal Dipilih)</p>
+            <p class="text-[11px] text-slate-400">Bisa memilih tanggal tahun ini maupun tahun depan; absensi pada tanggal tersebut memakai Tarif Hari Besar (<span class="font-mono font-bold text-rose-300">HB</span>).</p>
           </div>
           <div class="flex items-center gap-2">
             <input id="inputTanggalHariBesar" type="date"
@@ -439,7 +439,7 @@
       appId: "1:1019622789771:web:c315aa1051d94c6b8cfa8e"
     };
 
-    const LOCAL_APP_VERSION = "1.4.0";
+    const LOCAL_APP_VERSION = "1.4.1";
     const BENDAHARA_PIN = "BND2026";
     const WA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz4lDvCLUDXxQaVMNLA14dulLIVMtOemJkyWSSJxWLoPEVh1UxH8waIJ2JQ4X-mNm_C/exec";
     const BENDAHARA_SESSION_KEY = "ugd_bendahara_auth_v1";
@@ -450,7 +450,7 @@
       tarif_siang: 100000,
       tarif_malam: 125000,
       tarif_hari_besar: 150000,
-      tanggal_hari_besar: []
+      holidays_by_month: {}
     };
 
     const app = initializeApp(firebaseConfig);
@@ -558,22 +558,36 @@
       return Array.isArray(arr) ? arr : [];
     }
 
+    function normalizeHolidayItem(item, fallbackMonth) {
+      const s = String(item || "").trim();
+      const isoMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (isoMatch) {
+        const y = isoMatch[1];
+        const m = String(Number(isoMatch[2])).padStart(2, "0");
+        const d = String(Number(isoMatch[3])).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      const dayNum = Number(s);
+      const ym = fallbackMonth || getCurrentYearMonth();
+      if (Number.isInteger(dayNum) && dayNum >= 1 && dayNum <= getDaysInYearMonth(ym)) {
+        return `${ym}-${String(dayNum).padStart(2, "0")}`;
+      }
+      return "";
+    }
+
     function setMonthHolidays(bulan, list) {
+      const targetMonth = bulan || getCurrentYearMonth();
       const cleaned = Array.from(new Set(
         (Array.isArray(list) ? list : [])
-          .map((item) => {
-            const s = String(item || "").trim();
-            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-            const dayNum = Number(s);
-            if (dayNum >= 1 && dayNum <= getDaysInYearMonth(bulan)) {
-              return `${bulan}-${String(dayNum).padStart(2, "0")}`;
-            }
-            return "";
-          })
-          .filter((ymd) => ymd.startsWith(`${bulan}-`))
+          .map((item) => normalizeHolidayItem(item, targetMonth))
+          .filter((ymd) => /^\d{4}-\d{2}-\d{2}$/.test(ymd) && ymd.startsWith(`${targetMonth}-`))
       )).sort();
-      holidayDatesByMonth[bulan] = cleaned;
-      renderHolidayChips(bulan);
+
+      holidayDatesByMonth[targetMonth] = cleaned;
+      const activeMonth = document.getElementById("bulanPencairan")?.value || getCurrentYearMonth();
+      if (activeMonth === targetMonth) {
+        renderHolidayChips(activeMonth);
+      }
       return cleaned;
     }
 
@@ -594,29 +608,40 @@
     }
 
     window.addHolidayDate = function () {
-      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
+      const bulanInput = document.getElementById("bulanPencairan");
+      const currentSelectedMonth = bulanInput?.value || getCurrentYearMonth();
       const input = document.getElementById("inputTanggalHariBesar");
-      let val = (input?.value || "").trim();
-      if (!val) {
+      const rawVal = (input?.value || "").trim();
+      if (!rawVal) {
         showToast("Pilih tanggal hari besar terlebih dahulu.", "warning");
         return;
       }
-      if (!val.startsWith(`${bulan}-`)) {
-        const dayPart = val.split("-")[2];
-        if (dayPart) {
-          val = `${bulan}-${dayPart}`;
-        }
+
+      const normalizedYmd = normalizeHolidayItem(rawVal, currentSelectedMonth);
+      if (!normalizedYmd) {
+        showToast("Format tanggal tidak valid.", "warning");
+        return;
       }
-      const nextList = setMonthHolidays(bulan, [...getMonthHolidays(bulan), val]);
+
+      const targetMonth = normalizedYmd.slice(0, 7);
+      const nextList = setMonthHolidays(targetMonth, [...getMonthHolidays(targetMonth), normalizedYmd]);
       if (input) input.value = "";
+
+      if (targetMonth !== currentSelectedMonth && bulanInput) {
+        bulanInput.value = targetMonth;
+        userManuallyPickedMonth = targetMonth !== getCurrentYearMonth();
+        loadedFirestoreMonth = "";
+        subscribeMonthPayoutDoc(targetMonth);
+      }
+
       saveLocalConfig();
       recalculatePayout();
-      showToast(`Tanggal hari besar (${val}) ditambahkan (${nextList.length} hari).`, "success");
+      showToast(`Tanggal hari besar ${normalizedYmd} tersimpan (${nextList.length} hari di ${targetMonth}).`, "success");
     };
 
     window.removeHolidayDate = function (ymd) {
-      const bulan = document.getElementById("bulanPencairan").value || getCurrentYearMonth();
-      setMonthHolidays(bulan, getMonthHolidays(bulan).filter((d) => d !== ymd));
+      const targetMonth = String(ymd || "").slice(0, 7) || (document.getElementById("bulanPencairan").value || getCurrentYearMonth());
+      setMonthHolidays(targetMonth, getMonthHolidays(targetMonth).filter((d) => d !== ymd));
       saveLocalConfig();
       recalculatePayout();
       showToast(`Tanggal hari besar ${ymd} dihapus.`, "info");
@@ -676,12 +701,27 @@
         const raw = localStorage.getItem(BENDAHARA_TARIF_KEY);
         if (!raw) return { ...DEFAULT_CONFIG };
         const parsed = JSON.parse(raw);
+        const byMonth = (parsed.holidays_by_month && typeof parsed.holidays_by_month === "object")
+          ? { ...parsed.holidays_by_month }
+          : {};
+
+        if (Array.isArray(parsed.tanggal_hari_besar)) {
+          parsed.tanggal_hari_besar.forEach((item) => {
+            const norm = normalizeHolidayItem(item, getCurrentYearMonth());
+            if (norm) {
+              const ym = norm.slice(0, 7);
+              if (!Array.isArray(byMonth[ym])) byMonth[ym] = [];
+              if (!byMonth[ym].includes(norm)) byMonth[ym].push(norm);
+            }
+          });
+        }
+
         return {
           tarif_pagi: Number.isFinite(Number(parsed.tarif_pagi)) ? Number(parsed.tarif_pagi) : DEFAULT_CONFIG.tarif_pagi,
           tarif_siang: Number.isFinite(Number(parsed.tarif_siang)) ? Number(parsed.tarif_siang) : DEFAULT_CONFIG.tarif_siang,
           tarif_malam: Number.isFinite(Number(parsed.tarif_malam)) ? Number(parsed.tarif_malam) : DEFAULT_CONFIG.tarif_malam,
           tarif_hari_besar: Number.isFinite(Number(parsed.tarif_hari_besar)) ? Number(parsed.tarif_hari_besar) : DEFAULT_CONFIG.tarif_hari_besar,
-          tanggal_hari_besar: Array.isArray(parsed.tanggal_hari_besar) ? parsed.tanggal_hari_besar : []
+          holidays_by_month: byMonth
         };
       } catch (_) {
         return { ...DEFAULT_CONFIG };
@@ -706,22 +746,30 @@
       if (hbEl && document.activeElement !== hbEl && typeof cfg.tarif_hari_besar === "number") {
         hbEl.value = cfg.tarif_hari_besar;
       }
-      const activeMonth = bulan || document.getElementById("bulanPencairan")?.value || getCurrentYearMonth();
-      if (Array.isArray(cfg.tanggal_hari_besar)) {
-        setMonthHolidays(activeMonth, cfg.tanggal_hari_besar);
-      } else {
-        renderHolidayChips(activeMonth);
+
+      if (cfg.holidays_by_month && typeof cfg.holidays_by_month === "object") {
+        Object.entries(cfg.holidays_by_month).forEach(([ym, list]) => {
+          const existing = getMonthHolidays(ym);
+          setMonthHolidays(ym, [...existing, ...(Array.isArray(list) ? list : [])]);
+        });
       }
+
+      const activeMonth = bulan || document.getElementById("bulanPencairan")?.value || getCurrentYearMonth();
+      renderHolidayChips(activeMonth);
     }
 
     function saveLocalConfig() {
       const bulan = document.getElementById("bulanPencairan")?.value || getCurrentYearMonth();
+      const mergedByMonth = { ...holidayDatesByMonth };
+      mergedByMonth[bulan] = getMonthHolidays(bulan);
+
       const cfg = {
         tarif_pagi: Math.max(0, Number(document.getElementById("tarifPagiInput").value || 0)),
         tarif_siang: Math.max(0, Number(document.getElementById("tarifSiangInput").value || 0)),
         tarif_malam: Math.max(0, Number(document.getElementById("tarifMalamInput").value || 0)),
         tarif_hari_besar: Math.max(0, Number(document.getElementById("tarifHariBesarInput").value || 0)),
-        tanggal_hari_besar: getMonthHolidays(bulan)
+        tanggal_hari_besar: getMonthHolidays(bulan),
+        holidays_by_month: mergedByMonth
       };
       localStorage.setItem(BENDAHARA_TARIF_KEY, JSON.stringify(cfg));
       return cfg;
@@ -830,12 +878,15 @@
           tarif_siang: typeof data.tarif_siang === "number" ? data.tarif_siang : loadSavedLocalConfig().tarif_siang,
           tarif_malam: typeof data.tarif_malam === "number" ? data.tarif_malam : loadSavedLocalConfig().tarif_malam,
           tarif_hari_besar: typeof data.tarif_hari_besar === "number" ? data.tarif_hari_besar : loadSavedLocalConfig().tarif_hari_besar,
-          tanggal_hari_besar: Array.isArray(data.tanggal_hari_besar) ? data.tanggal_hari_besar : getMonthHolidays(bulan)
+          holidays_by_month: {
+            ...holidayDatesByMonth,
+            [bulan]: Array.isArray(data.tanggal_hari_besar) ? data.tanggal_hari_besar : getMonthHolidays(bulan)
+          }
         };
 
         if (isFirstLoadForMonth) {
-          localStorage.setItem(BENDAHARA_TARIF_KEY, JSON.stringify(mergedCfg));
           applyConfigToInputs(mergedCfg, bulan);
+          saveLocalConfig();
         }
 
         if (Array.isArray(data.rincian)) {
@@ -1186,7 +1237,7 @@
           tarif_siang: cfg.tarif_siang,
           tarif_malam: cfg.tarif_malam,
           tarif_hari_besar: cfg.tarif_hari_besar,
-          tanggal_hari_besar: cfg.tanggal_hari_besar,
+          tanggal_hari_besar: getMonthHolidays(bulan),
           total_dibagikan: totalDibagikan,
           rincian: payoutRowsCache.map((r) => ({
             id_unik: r.id_unik,

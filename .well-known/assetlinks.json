@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "id.my.absensiugd.twa",
+        "sha256_cert_fingerprints": ["D7:AE:07:F6:AC:11:8A:FD:F7:32:18:6A:36:CC:74:48:8A:37:9D:CF:D0:A5:D8:B5:8F:D9:91:E6:C1:68:BC:64"]
+      }
+    }]

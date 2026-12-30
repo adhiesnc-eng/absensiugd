@@ -1,7 +1,10 @@
-var CACHE_NAME = "ugd-absensi-jaga-v10";
-var PRECACHE_URLS = [
+const CACHE_NAME = "ugd-absensi-jaga-v11";
+const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./manifest.json",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
   "./bidan.html",
   "./superadmin.html",
   "./karo.html",
@@ -43,22 +46,30 @@ self.addEventListener("activate", function (event) {
 
 self.addEventListener("fetch", function (event) {
   if (event.request.method !== "GET") return;
-  var reqUrl = event.request.url || "";
-  if (reqUrl.indexOf("firestore.googleapis.com") !== -1 || reqUrl.indexOf("google.com/macros") !== -1) {
+  const reqUrl = event.request.url || "";
+
+  if (
+    reqUrl.indexOf("firestore.googleapis.com") !== -1 ||
+    reqUrl.indexOf("identitytoolkit.googleapis.com") !== -1 ||
+    reqUrl.indexOf("securetoken.googleapis.com") !== -1 ||
+    reqUrl.indexOf("google.com/macros") !== -1
+  ) {
     return;
   }
 
   event.respondWith(
     fetch(event.request).then(function (networkResponse) {
       if (networkResponse && (networkResponse.status === 200 || networkResponse.type === "opaque")) {
-        var cloned = networkResponse.clone();
+        const cloned = networkResponse.clone();
         caches.open(CACHE_NAME).then(function (cache) {
           cache.put(event.request, cloned);
         });
       }
       return networkResponse;
     }).catch(function () {
-      return caches.match(event.request);
+      return caches.match(event.request).then(function (cached) {
+        return cached || new Response("Offline", { status: 503, statusText: "Service Unavailable" });
+      });
     })
   );
 });
